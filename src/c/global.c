@@ -1,5 +1,6 @@
-#include "header/tes.h"
+#include "global.h"
 
-void tes() {
+void tes()
+{
     printf("Hello, World TES!\n");
 }
