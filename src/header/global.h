@@ -6,14 +6,14 @@
 #define true 1
 #define false 0
 
-typedef struct
-{
+typedef struct {
     char Username[50]; /* username */
     char Password[50]; /* password */
     int Id;            /* id akun */
     char Role[10];     /* role akun */
 } Akun;
 
-boolean IsLogin; /* status login akun */
+extern boolean IsLogin;  /* status login akun */
+extern Akun CurrentUser; /* akun pengguna saat ini */
 
 #endif
