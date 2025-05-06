@@ -20,8 +20,10 @@ int main() {
             logout(&akun, &isLogin);
         } else if (strcmp(input, "REGISTER") == 0) {
             regist(&tabeldata);
-        } else {
+        } else if (strcmp(input, "EXIT") == 0) {
             break;
+        } else {
+            printf("Perintah tidak dikenali, silahkan coba lagi!\n");
         }
     }
     return 0;
