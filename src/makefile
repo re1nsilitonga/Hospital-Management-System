@@ -1,31 +1,17 @@
-# Compiler and flags
 CC = gcc
-CFLAGS = -g -Wall -I../src/header
+CFLAGS = -Iheader -Ic
+SRC = c/function.c c/listdin.c c/set.c main.c
+OBJ = $(SRC:.c=.o)
+EXEC = main
 
-# Paths
-SRC_DIR = ../src/c
-HEADER_DIR = ../src/header
-BUILD_DIR = build
-SRCS = main.c $(wildcard c/*.c)
-HEADERS = $(wildcard $(HEADER_DIR)/*.h)
-OBJS = $(SRCS:.c=.o)
+all: $(EXEC)
 
-# Target binary
-TARGET = main
+$(EXEC): $(OBJ)
+	$(CC) -o $(EXEC) $(OBJ)
 
-# Default target
-all: $(TARGET)
-
-# Link object files into executable
-$(TARGET): $(OBJS)
-	$(CC) $(OBJS) -o $(TARGET)
-
-# Compile each .c file into .o
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c $(HEADERS)
-	@mkdir -p $(BUILD_DIR)
+# Rule untuk meng-compile .c menjadi .o
+%.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# Clean build
 clean:
-	rm -rf $(BUILD_DIR)
-	rm -f $(TARGET)
+	rm -f c/*.o *.o $(EXEC)

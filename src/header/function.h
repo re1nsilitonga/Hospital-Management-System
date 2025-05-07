@@ -21,5 +21,6 @@ void logout(Akun *CurrentUser, boolean *isLogin);
 void regist(dataAkun *da);
 
 void forgotPassword(dataAkun *da);
+void help(Akun *akun, boolean *isLogin);
 
 #endif
