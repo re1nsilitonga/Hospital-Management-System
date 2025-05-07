@@ -1,4 +1,4 @@
-#include "function.h"
+#include "auth.h"
 
 void stripNewline(char *input)
 {
@@ -210,13 +210,13 @@ void help(Akun *akun, boolean *isLogin)
     else
     {
         printf("=========== HELP ===========\n\n");
-        if (strcmp(akun->Role, "Dokter") == 0)
+        if (strcmp(akun->Role, "dokter") == 0)
         {
             printf("Halo Dokter %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
             printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
             printf("DIAGNOSIS: Melakukan diagnosis penyakit pasien berdasarkan kondisi tubuh pasien\n");
         }
-        else if (strcmp(akun->Role, "Manager") == 0)
+        else if (strcmp(akun->Role, "manager") == 0)
         {
             printf("Halo Manager %s. Kenapa kamu memanggil command HELP? Kan kamu manager, tapi yasudahlah kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
             printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
