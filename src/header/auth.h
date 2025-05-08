@@ -1,5 +1,5 @@
-#ifndef FUNCTION_H
-#define FUNCTION_H
+#ifndef AUTH_H
+#define AUTH_H
 
 #include "boolean.h"
 #include "listdin.h"
@@ -21,5 +21,6 @@ void logout(Akun *CurrentUser, boolean *isLogin);
 void regist(dataAkun *da);
 
 void forgotPassword(dataAkun *da);
+void help(Akun *akun, boolean *isLogin);
 
 #endif
