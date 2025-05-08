@@ -3,13 +3,13 @@
 void readData(FILE *file, char *dest, int maxLen) {
     int i = 0;
     char c;
-    while ((c = fgetc(file)) != EOF && c != ',' && c != '\n' &&
+    while ((c = fgetc(file)) != EOF && c != ';' && c != '\n' &&
            i < maxLen - 1) {
         dest[i++] = c;
     }
     dest[i] = '\0';
 
-    if (c != ',' && c != '\n' && c != EOF) {
+    if (c != ';' && c != '\n' && c != EOF) {
         ungetc(c, file);
     }
 }
