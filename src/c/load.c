@@ -14,14 +14,14 @@ void readData(FILE *file, char *dest, int maxLen) {
     }
 }
 
-void loadData(dataAkun *da, const char *folder) {
+boolean loadData(dataAkun *da, const char *folder) {
     char path[256];
     snprintf(path, sizeof(path), "%s/user.csv", folder);
 
     FILE *file = fopen(path, "r");
     if (!file) {
         perror("Gagal membuka file");
-        return;
+        return false;
     }
 
     char temp[256];
@@ -89,4 +89,5 @@ void loadData(dataAkun *da, const char *folder) {
     }
 
     fclose(file);
+    return true;
 }

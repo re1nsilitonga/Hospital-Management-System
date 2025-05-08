@@ -9,6 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-void loadData(dataAkun *da, const char *folder);
+boolean loadData(dataAkun *da, const char *folder);
 
 #endif

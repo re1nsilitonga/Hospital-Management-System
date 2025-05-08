@@ -21,7 +21,10 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    loadData(&tabeldata, folder);
+    if (!loadData(&tabeldata, folder)) {
+        free(tabeldata.data);
+        return 1;
+    }
 
     boolean isLogin = false;
     Akun akun;
