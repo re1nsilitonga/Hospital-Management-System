@@ -1,6 +1,7 @@
 #include "auth.h"
 #include "listdin.h"
 #include "set.h"
+#include "load.h"
 
 int main(int argc, char *argv[])
 {
