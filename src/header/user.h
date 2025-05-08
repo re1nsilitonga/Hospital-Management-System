@@ -2,17 +2,29 @@
 #define USER_H
 
 typedef struct {
-    char Username[50]; /* username */
-    char Password[50]; /* password */
-    int Id;            /* id akun */
-    char Role[10];     /* role akun */
-                       // Harus diisi detak, saturasi
+    char Username[50];
+    char Password[50];
+    int Id;
+    char Role[10];
+    char RiwayatPenyakit[100];
+
+    float SuhuTubuh;
+    int TekananDarahSistolik;
+    int TekananDarahDiastolik;
+    int DetakJantung;
+    float SaturasiOksigen;
+    int KadarGulaDarah;
+    float BeratBadan;
+    int TinggiBadan;
+    int KadarKolesterol;
+    int KadarKolesterolLDL;
+    int Trombosit;
 } Akun;
 
 typedef struct {
     Akun *data;
     int jumlah;
     int kapasitas;
-} dataAkun; // basically listdinamis
+} dataAkun;
 
 #endif
