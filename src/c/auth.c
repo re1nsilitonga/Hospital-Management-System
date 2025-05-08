@@ -189,4 +189,94 @@ void help(Akun *akun, boolean *isLogin)
     printf("Jangan lupa untuk memasukkan input yang valid\n");
 }
 
-void forgotPassword(dataAkun *da);
+void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
+{
+    char username[100], password[100], kodeUnik[200], kodeUnikInput[200];
+    boolean usernameFound = false;
+
+    // Get username input
+    printf("Username: ");
+    scanf("%99s", username);
+    flushInput();
+
+    // Generate kode unik using Run-Length Encoding
+    int len = strlen(username);
+    int index = 0;
+    for (int i = 0; i < len; i++)
+    {
+        int count = 1;
+        while (i + 1 < len && username[i] == username[i + 1])
+        {
+            count++;
+            i++;
+        }
+        if (count > 1)
+        {
+            index += sprintf(&kodeUnik[index], "%d", count);
+        }
+        kodeUnik[index++] = username[i];
+    }
+    kodeUnik[index] = '\0';
+
+    // Check if username exists first
+    for (int i = 0; i < da->jumlah; i++)
+    {
+        if (strcmp(da->data[i].Username, username) == 0)
+        {
+            usernameFound = true;
+            break;
+        }
+    }
+
+    if (!usernameFound)
+    {
+        printf("Username tidak terdaftar!\n");
+        return;
+    }
+
+    // Get kode unik input
+    printf("Masukkan Kode Unik: ");
+    scanf("%199s", kodeUnikInput);
+    flushInput();
+
+    // Verify kode unik
+    if (strcmp(kodeUnik, kodeUnikInput) != 0)
+    {
+        printf("Kode unik salah!\n");
+        return;
+    }
+
+    // Find user in database
+    for (int i = 0; i < da->jumlah; i++)
+    {
+        if (strcmp(da->data[i].Username, username) == 0)
+        {
+            // Determine user role for proper greeting
+            const char *rolePrefix;
+            if (strcmp(da->data[i].Role, "dokter") == 0)
+            {
+                rolePrefix = "Dokter";
+            }
+            else if (strcmp(da->data[i].Role, "manager") == 0)
+            {
+                rolePrefix = "Manager";
+            }
+            else
+            {
+                rolePrefix = "Pasien";
+            }
+
+            printf("\nHalo %s %s, silakan daftarkan ulang password anda!\n",
+                   rolePrefix, da->data[i].Username);
+
+            // Get new password
+            printf("Password Baru: ");
+            scanf("%99s", password);
+            flushInput();
+
+            // Update password
+            strcpy(da->data[i].Password, password);
+            return;
+        }
+    }
+}

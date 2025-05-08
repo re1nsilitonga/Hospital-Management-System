@@ -5,7 +5,8 @@
 
 int main(int argc, char *argv[])
 {
-    if (argc < 2) {
+    if (argc < 2)
+    {
         fprintf(stderr, "Usage: %s <nama_folder>\n", argv[0]);
         return 1;
     }
@@ -16,12 +17,14 @@ int main(int argc, char *argv[])
     tabeldata.jumlah = 0;
     tabeldata.kapasitas = 10;
     tabeldata.data = malloc(tabeldata.kapasitas * sizeof(Akun));
-    if (!tabeldata.data) {
+    if (!tabeldata.data)
+    {
         perror("Gagal alokasi memori");
         return 1;
     }
 
-    if (!loadData(&tabeldata, folder)) {
+    if (!loadData(&tabeldata, folder))
+    {
         free(tabeldata.data);
         return 1;
     }
@@ -50,6 +53,10 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "HELP") == 0)
         {
             help(&akun, &isLogin);
+        }
+        else if (strcmp(input, "LUPA_PASSWORD") == 0)
+        {
+            forgotPassword(&tabeldata, &akun, &isLogin);
         }
         else
         {
