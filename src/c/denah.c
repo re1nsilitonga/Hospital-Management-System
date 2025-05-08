@@ -1,0 +1,72 @@
+#include <stdio.h>
+#include "denah.h"
+
+// Fungsi untuk menampilkan denah rumah sakit
+void LIHAT_DENAH(Denah *hospital) {
+    // Print header kolom angka
+    printf("    ");
+    for (int j = 0; j < hospital->lebar; j++) {
+        printf("  %d   ", j + 1);
+    }
+    printf("\n");
+
+    for (int i = 0; i < hospital->panjang; i++) {
+        // Garis horizontal
+        printf("  ");
+        for (int j = 0; j < hospital->lebar; j++) {
+            printf("+-----");
+        }
+        printf("+\n");
+
+        // Baris dengan label huruf di kiri
+        printf("%c ", 'A' + i);
+        for (int j = 0; j < hospital->lebar; j++) {
+            printf("| %-4s", hospital->grid[i][j].kode);
+        }
+        printf("|\n");
+    }
+
+    // Garis penutup terakhir
+    printf("  ");
+    for (int j = 0; j < hospital->lebar; j++) {
+        printf("+-----");
+    }
+    printf("+\n");
+}
+
+Ruangan* cariRuangan(Denah *hospital, const char *kode) {
+    for (int i = 0; i < hospital->panjang; i++) {
+        for (int j = 0; j < hospital->lebar; j++) {
+            if (strcmp(hospital->grid[i][j].kode, kode) == 0) {
+                return &hospital->grid[i][j];
+            }
+        }
+    }
+    return NULL; // Tidak ditemukan
+}
+
+// Fungsi untuk menampilkan informasi ruangan tertentu
+void LIHAT_RUANGAN(Denah *hospital, const char *kode) {
+    Ruangan *ruangan = cariRuangan(hospital, kode);
+    if (!ruangan) {
+        printf("Ruangan dengan kode %s tidak ditemukan!\n", kode);
+        return;
+    }
+
+    printf("== Informasi Ruangan %s ==\n", ruangan->kode);
+
+    if (ruangan->dokter) {
+        printf("Dokter: %s\n", ruangan->dokter->Username);
+    } else {
+        printf("Dokter: Tidak ada\n");
+    }
+
+    if (ruangan->jumlahPasien > 0) {
+        printf("Pasien:\n");
+        for (int i = 0; i < ruangan->jumlahPasien; i++) {
+            printf("- %s\n", ruangan->pasien[i]->Username);
+        }
+    } else {
+        printf("Pasien: Tidak ada\n");
+    }
+}

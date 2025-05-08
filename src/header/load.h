@@ -5,10 +5,13 @@
 #include "listdin.h"
 #include "set.h"
 #include "user.h"
+#include "map.h"
+#include "denah.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-boolean loadData(dataAkun *da, const char *folder);
+boolean loadData(dataAkun *da, const char *folder, Map *map);
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, Map *map);
 
 #endif
