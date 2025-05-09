@@ -15,21 +15,21 @@ int main(int argc, char *argv[])
 
     const char *folder = argv[1];
 
-    // Alokasi memori untuk tabel data akun
+    // Alokasi memori untuk tabel data akun, inisialisasi map, dan denah
     dataAkun tabeldata;
     tabeldata.jumlah = 0;
     tabeldata.kapasitas = 10;
     tabeldata.data = malloc(tabeldata.kapasitas * sizeof(Akun));
+
+    Map akunMap;
+    createMap(&akunMap);
+    Denah hospital;
+    
     if (!tabeldata.data)
     {
         perror("Gagal alokasi memori");
         return 1;
     }
-
-    // Inisialisasi map untuk pencarian akun berdasarkan ID
-    Map akunMap;
-    createMap(&akunMap);
-    Denah hospital;
 
     // Load data akun dan masukkan ke map
     if (!loadData(&tabeldata, folder, &akunMap, &hospital))
