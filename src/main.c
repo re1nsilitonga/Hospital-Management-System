@@ -31,7 +31,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    // Load data akun dan masukkan ke map
+    // Load data akun lalu masukkan ke map dan denah
     if (!loadData(&tabeldata, folder, &akunMap, &hospital))
     {
         free(tabeldata.data);
