@@ -1,13 +1,10 @@
 #include "exit.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "save.h"
-
-extern boolean IsLogin;
-extern Akun CurrentUser;
+#include "auth.h"
 
 void Exit() {
-    printf(">>> EXIT");
+    printf(">>> EXIT\n");
     if (IsLogin) {
         char respon;
         int inputvalid = 0;
@@ -16,7 +13,7 @@ void Exit() {
             respon = getchar();
             while (getchar() != '\n');
             if (respon == 'y' || respon == 'Y') {
-                Save();
+                saveData(&da);
                 inputvalid=1;
             } 
             else if (respon == 'n' || respon == 'N') {
