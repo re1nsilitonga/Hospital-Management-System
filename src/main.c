@@ -29,19 +29,11 @@ int main(int argc, char *argv[])
     // Inisialisasi map untuk pencarian akun berdasarkan ID
     Map akunMap;
     createMap(&akunMap);
+    Denah hospital;
 
     // Load data akun dan masukkan ke map
-    if (!loadData(&tabeldata, folder, &akunMap))
+    if (!loadData(&tabeldata, folder, &akunMap, &hospital))
     {
-        free(tabeldata.data);
-        return 1;
-    }
-
-    // Load data rumah sakit
-    Denah hospital;
-    if (!loadHospitalData(&hospital, folder, &tabeldata, &akunMap))
-    {
-        fprintf(stderr, "Gagal memuat data rumah sakit\n");
         free(tabeldata.data);
         return 1;
     }
@@ -67,7 +59,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "REGISTER") == 0)
         {
-            regist(&tabeldata);
+            regist(&tabeldata, isLogin);
         }
         else if (strcmp(input, "HELP") == 0)
         {
@@ -81,7 +73,6 @@ int main(int argc, char *argv[])
             LIHAT_DENAH(&hospital);
         }
         else if (strncmp(input, "LIHAT_RUANGAN", 13) == 0) {
-            // Lewati "LIHAT_RUANGAN" dan spasi
             int i = 13;
             while (input[i] == ' ') i++; // skip spasi
 

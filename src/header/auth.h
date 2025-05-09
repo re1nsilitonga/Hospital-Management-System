@@ -17,7 +17,7 @@ void saveData(dataAkun *da);
 
 void login(dataAkun *da, Akun *akun, boolean *isLogin);
 void logout(Akun *CurrentUser, boolean *isLogin);
-void regist(dataAkun *da);
+void regist(dataAkun *da, boolean isLogin);
 
 void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin);
 void help(Akun *akun, boolean *isLogin);

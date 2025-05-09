@@ -111,8 +111,12 @@ void toLowerString(char *str)
 }
 
 // OTW DIUBAH
-void regist(dataAkun *da)
+void regist(dataAkun *da, boolean isLogin)
 {
+    if (isLogin) {
+        printf("Anda tidak bisa melakukan registrasi karena sudah login!\n");
+        return;
+    }
     char username[100], password[100];
     printf("Username: ");
     scanf("%s", username);
