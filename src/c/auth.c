@@ -88,13 +88,14 @@ void logout(Akun *CurrentUser, boolean *isLogin)
     printf("Logout berhasil! Sampai jumpa!\n");
 }
 
-// Prosedur menambahkan account ke ahir array
+// Prosedur menambahkan account ke akhir array
 void registerAccount(dataAkun *da, Akun akun) { insertLast(da, akun); }
 
 // Fungsi mengubah char kapital menjadi char kecil
 char toLower(char c)
 {
-    if (c >= 'A' && c <= 'Z')
+    // Berdasarkan ASCII
+    if (c >= 'A' && c <= 'Z') // Jika ada kapital
     {
         return c + ('a' - 'A');
     }
@@ -110,13 +111,23 @@ void toLowerString(char *str)
     }
 }
 
-// OTW DIUBAH
+// Fungsi cek apakah suatu string mengandung angka
+int containsNumber(const char *str) {
+    for (int i = 0; str[i] != '\0'; ++i){
+        if (str[i] >= '0' && str[i] <= '9') return 1; // Jika ada angka
+    }
+    return 0; // Jika tidak ada angka
+}
+
+// Prosedur register akun untuk pasien
 void regist(dataAkun *da, boolean isLogin)
 {
+    // Jika pengguna sudah login maka tidak bisa register
     if (isLogin) {
-        printf("Anda tidak bisa melakukan registrasi karena sudah login!\n");
+        printf("Anda tidak bisa melakukan registrasi karena sudah login! Silahkan log out terlebih dahulu.\n");
         return;
     }
+    // Pengguana belum login maka membaca input pengguna
     char username[100], password[100];
     printf("Username: ");
     scanf("%s", username);
@@ -124,34 +135,46 @@ void regist(dataAkun *da, boolean isLogin)
     scanf("%s", password);
     flushInput();
 
+    // Inisialisasi set
     Set st;
     createSet(&st, 100);
-
+    // Username dari array load dataAkun di copy ke dalam set 
     for (int i = 0; i < da->jumlah; i++)
     {
         char lower[100];
         strcpy(lower, da->data[i].Username);
-        toLowerString(lower);
-        insertSet(&st, lower);
+        toLowerString(lower); // Case insensitive (menjadi huruf kecil semua)
+        insertSet(&st, lower); // Ditambahkan ke set apabila username bersifat unik sehingga tidak ada yang sama
+    }
+
+    // Apabila mengandung angka maka tidak bisa register
+    if (containsNumber(username)){
+        printf("Username tidak boleh mengandung angka! Silahkan coba yang lain.\n");
+        freeSet(&st);
+        return;
     }
 
     char usernameLower[100];
     strcpy(usernameLower, username);
-    toLowerString(usernameLower);
+    toLowerString(usernameLower); // Input pengguna diubah menjadi huruf kecil semua
 
-    if (containsSet(&st, usernameLower))
+    // Validasi apabila di dalam set sudah ada username yang sama dengan input pengguna
+    if (containsSet(&st, usernameLower)) // Jika ada yang sama
     {
-        printf("Username sudah digunakan. Silakan coba yang lain.\n");
+        printf("Registrasi gagal! Username %s sudah digunakan. Silakan coba yang lain.\n", username);
+        freeSet(&st);
         return;
     }
+
+    // Jika belum ada tambahkan ke array dataAkun
     Akun akunBaru;
     akunBaru.Id = da->jumlah + 1;
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);
     strcpy(akunBaru.Role, "pasien");
-
     registerAccount(da, akunBaru);
-    printf("Registrasi berhasil!\n");
+    printf("Registrasi berhasil! Pasien %s telah ditambahkan.\n", username);
+    freeSet(&st);
 }
 
 // Prosedur menampilkan daftar command yang dapat diakses pengguna berdasarkan role
