@@ -255,6 +255,7 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
 
     // Jika manager maka membaca input pengguna
     char username[100], ruangan[100];
+    int ID;
     printf("Username: ");
     scanf("%s", username);
     printf("Ruangan: ");
@@ -263,9 +264,9 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
 
     // Validasi bahwa username terdaftar di dataAkun dan role dokter
     boolean isDokterValid = false;
-    for (int i = 0; i < dAkun->jumlah; i++) {
-        if (strcmp(dAkun->data[i].Username, username) == 0 && strcmp(dAkun->data[i].Role, "dokter") == 0) {
-            int ID = dAkun->data[i].Id;
+    for (int i = 0; i < da->jumlah; i++) {
+        if (strcmp(da->data[i].Username, username) == 0 && strcmp(da->data[i].Role, "dokter") == 0) {
+            ID = da->data[i].Id;
             isDokterValid = true; // Tepat maka jadi true
             break;
         }
