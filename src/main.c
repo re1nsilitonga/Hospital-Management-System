@@ -92,6 +92,9 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "TAMBAH_DOKTER") == 0){
             TambahDokter(&tabeldata, &akun, isLogin);
         }
+        else if (strcmp(input, "ASSIGN_DOKTER") == 0){
+            AssignDokter(&hospital, &tabeldata, &akun, isLogin);
+        }
         else
         {
             break;
