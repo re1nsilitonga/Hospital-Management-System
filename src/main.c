@@ -119,7 +119,7 @@ int main(int argc, char *argv[])
     return 0;
 
     free(daftarAkun.data);
-    for (int i = 0; i < hospital.rows; i++) {
+    for (int i = 0; i < hospital.panjang; i++) {
         free(hospital.grid[i]);
     }
     free(hospital.grid);
