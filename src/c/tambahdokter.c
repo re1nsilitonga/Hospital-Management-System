@@ -1,3 +1,5 @@
+#include "tambahdokter.h"
+
 void AssignDokter(Hospital *hospital, dataAkun *dAkun, Akun *CurrentUser, boolean isLogin) {
     if (!isLogin) {
         printf("Silakan login terlebih dahulu untuk mengakses menu ini.\n");
