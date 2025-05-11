@@ -4,6 +4,7 @@
 #include "map.h"
 #include "load.h"
 #include "denah.h"
+#include "tambahdokter.h"
 
 int main(int argc, char *argv[])
 {
@@ -24,6 +25,11 @@ int main(int argc, char *argv[])
     Map akunMap;
     createMap(&akunMap);
     Denah hospital;
+    
+    dataAkun daftarAkun;
+    daftarAkun.jumlah = 0;
+    daftarAkun.kapasitas = 100;
+    daftarAkun.data = (Akun *)malloc(sizeof(Akun) * daftarAkun.kapasitas);
     
     if (!tabeldata.data)
     {
@@ -94,6 +100,12 @@ int main(int argc, char *argv[])
             break;
         }
     }
+    else if (strcmp(input, "TAMBAH_DOKTER") == 0) {
+        TambahDokter(&tabeldata, &akun, isLogin);
+    }
+    else if (strcmp(input, "ASSIGN_DOKTER") == 0){
+        AssignDokter(&hospital, &tabeldata, &akun, isLogin);
+    }
 
     // Membersihkan memori
     free(tabeldata.data);
@@ -105,3 +117,5 @@ int main(int argc, char *argv[])
 
     return 0;
 }
+
+int main(){}
