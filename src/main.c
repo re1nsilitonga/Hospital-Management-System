@@ -117,6 +117,14 @@ int main(int argc, char *argv[])
     free(hospital.grid);
 
     return 0;
+
+    free(daftarAkun.data);
+    for (int i = 0; i < hospital.rows; i++) {
+        free(hospital.grid[i]);
+    }
+    free(hospital.grid);
+
+    return 0;
 }
 
 
