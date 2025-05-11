@@ -8,6 +8,6 @@ void toLowerString(char *str);
 int containsNumber(const char *str);
 
 void TambahDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin);
-void AssignDokter(dataAssign *dAssign, dataAkun *dAkun);
+void AssignDokter(Hospital *hospital, dataAkun *dAkun, Akun *CurrentUser, boolean isLogin);
 
 #endif
