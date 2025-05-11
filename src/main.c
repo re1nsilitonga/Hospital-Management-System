@@ -4,7 +4,6 @@
 #include "map.h"
 #include "load.h"
 #include "denah.h"
-#include "tambahdokter.h"
 
 int main(int argc, char *argv[])
 {
@@ -25,11 +24,6 @@ int main(int argc, char *argv[])
     Map akunMap;
     createMap(&akunMap);
     Denah hospital;
-    
-    dataAkun daftarAkun;
-    daftarAkun.jumlah = 0;
-    daftarAkun.kapasitas = 100;
-    daftarAkun.data = (Akun *)malloc(sizeof(Akun) * daftarAkun.kapasitas);
     
     if (!tabeldata.data)
     {
@@ -95,15 +89,14 @@ int main(int argc, char *argv[])
                 printf("Kode ruangan tidak ditemukan!\n");
             }
         }
-        else if (strcmp(input, "TAMBAH_DOKTER") == 0) {
-            TambahDokter(&tabeldata, &akun, &isLogin);
+        else if (strcmp(input, "TAMBAH_DOKTER") == 0){
+            TambahDokter(&tabeldata, &akun, isLogin);
         }
         else
         {
             break;
         }
     }
-    
 
     // Membersihkan memori
     free(tabeldata.data);
@@ -114,14 +107,4 @@ int main(int argc, char *argv[])
     free(hospital.grid);
 
     return 0;
-
-    free(daftarAkun.data);
-    for (int i = 0; i < hospital.panjang; i++) {
-        free(hospital.grid[i]);
-    }
-    free(hospital.grid);
-
-    return 0;
 }
-
-
