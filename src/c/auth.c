@@ -240,8 +240,6 @@ void TambahDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
     freeSet(&st);
 }
 
-#include "auth.h"
-
 void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLogin) {
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin)) {
