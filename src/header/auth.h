@@ -4,6 +4,7 @@
 #include "boolean.h"
 #include "listdin.h"
 #include "set.h"
+#include "denah.h"
 #include "user.h"
 #include <stdio.h>
 #include <stdlib.h>
