@@ -303,7 +303,8 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
 
     // Cek apakah ruangan input sudah diisi dokter lain
     boolean ruanganSudahTerisi = ((hospital->grid[baris][kolom].dokter != NULL) && (strlen(hospital->grid[baris][kolom].dokter->Username) > 0)); // Ada dokter
-    char *CurrentDokter = hospital->grid[baris][kolom].dokter->Username; 
+    char *CurrentDokter = (hospital->grid[baris][kolom].dokter != NULL) ? hospital->grid[baris][kolom].dokter->Username : "(kosong)";
+
 
     if (dokterSudahDiassign && ruanganSudahTerisi) { // Dokter input sudah diassign dan ruangan input sudah ada dokter lain
         printf("Dokter %s sudah menempati ruangan %s!\n", username, CurrentRuangan);
@@ -314,6 +315,9 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
         printf("Dokter %s sudah menempati ruangan %s!\n", CurrentDokter, ruangan);
         printf("Silakan cari ruangan lain untuk dokter %s.\n", username);
     } else { // Ruangan input kosong dan dokter input belum diassign
+        if (hospital->grid[baris][kolom].dokter == NULL) {
+            hospital->grid[baris][kolom].dokter = malloc(sizeof(Akun));
+        }
         strcpy(hospital->grid[baris][kolom].dokter->Username, username);
         strcpy(hospital->grid[baris][kolom].dokter->Role, "dokter");
         hospital->grid[baris][kolom].dokter->Id = ID; 
