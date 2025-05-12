@@ -240,6 +240,8 @@ void TambahDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
     freeSet(&st);
 }
 
+#include "auth.h"
+
 void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLogin) {
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin)) {
@@ -281,7 +283,7 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
     int kolom = atoi(&ruangan[1]) - 1;
 
     // Validasi apakah ruangan valid
-    if (baris < 0 || baris >= hospital->rows || kolom < 0 || kolom >= hospital->cols) {
+    if (baris < 0 || baris >= hospital->panjang || kolom < 0 || kolom >= hospital->lebar) {
         printf("Ruangan %s tidak valid!\n", ruangan);
         return;
     }
@@ -290,9 +292,9 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
     char CurrentRuangan[10];
     boolean dokterSudahDiassign = false;
     // Menelusuri seluruh "ruangan" untuk mengecek dokter yang ada di ruangan
-    for (int i = 0; i < hospital->rows; i++) {
-        for (int j = 0; j < hospital->cols; j++) {
-            if (strcmp(hospital->grid[i][j].dokter->Username, username) == 0) { // Jika username dokter input dapat ditemukan
+    for (int i = 0; i < hospital->panjang; i++) {
+        for (int j = 0; j < hospital->lebar; j++) {
+            if (hospital->grid[i][j].dokter != NULL && strcmp(hospital->grid[i][j].dokter->Username, username) == 0) { // Jika username dokter input dapat ditemukan
                 sprintf(CurrentRuangan, "%c%d", 'A' + i, j + 1); // Maka sudah di assign di ruangan bersangkutan
                 dokterSudahDiassign = true;
                 break;
@@ -302,7 +304,7 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
     }
 
     // Cek apakah ruangan input sudah diisi dokter lain
-    boolean ruanganSudahTerisi = strlen(hospital->grid[baris][kolom].dokter->Username) > 0; // Ada dokter
+    boolean ruanganSudahTerisi = ((hospital->grid[baris][kolom].dokter != NULL) && (strlen(hospital->grid[baris][kolom].dokter->Username) > 0)); // Ada dokter
     char *CurrentDokter = hospital->grid[baris][kolom].dokter->Username; 
 
     if (dokterSudahDiassign && ruanganSudahTerisi) { // Dokter input sudah diassign dan ruangan input sudah ada dokter lain
@@ -315,6 +317,7 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
         printf("Silakan cari ruangan lain untuk dokter %s.\n", username);
     } else { // Ruangan input kosong dan dokter input belum diassign
         strcpy(hospital->grid[baris][kolom].dokter->Username, username);
+        strcpy(hospital->grid[baris][kolom].dokter->Role, "dokter");
         hospital->grid[baris][kolom].dokter->Id = ID; 
         printf("Dokter %s berhasil diassign ke ruangan %s!\n", username, ruangan);
     }
