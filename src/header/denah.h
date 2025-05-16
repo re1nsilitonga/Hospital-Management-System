@@ -7,14 +7,16 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct {
-    char kode[10];
+typedef struct
+{
+    char kode[12];
     int jumlahPasien;
     Akun *dokter;
     Akun **pasien;
 } Ruangan;
 
-typedef struct {
+typedef struct
+{
     int panjang, lebar, kapasitasRuang;
     Ruangan **grid;
 } Denah;
