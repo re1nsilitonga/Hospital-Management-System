@@ -1,11 +1,23 @@
 #ifndef LISTDIN_H
 #define LISTDIN_H
 #include "user.h"
+#include "obat.h"
+#include "penyakit.h"
 
-void createTable(dataAkun *da, int kapasitas);
+void createTableAkun(dataAkun *da, int kapasitas);
+void dealocateTableAkun(dataAkun *da);
+void insertLastAkun(dataAkun *da, Akun akun);
 
-void dealocateTable(dataAkun *da);
+void createTableObat(dataObat *do_, int kapasitas);
+void dealocateTableObat(dataObat *do_);
+void insertLastObat(dataObat *do_, Obat obat);
 
-void insertLast(dataAkun *da, Akun akun);
+void createTablePenyakit(dataPenyakit *dp, int kapasitas);
+void dealocateTablePenyakit(dataPenyakit *dp);
+void insertLastPenyakit(dataPenyakit *dp, Penyakit penyakit);
+
+void createTableObatPenyakit(dataObatPenyakit *dop, int kapasitas);
+void dealocateTableObatPenyakit(dataObatPenyakit *dop);
+void insertLastObatPenyakit(dataObatPenyakit *dop, ObatPenyakit op);
 
 #endif

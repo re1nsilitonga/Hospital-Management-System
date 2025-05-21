@@ -10,7 +10,7 @@
 
 typedef struct
 {
-    char kode[12];
+    char kode[13];
     int jumlahPasien;
     Akun *dokter;
     Akun **pasien;

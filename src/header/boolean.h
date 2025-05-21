@@ -1,5 +1,5 @@
-#ifndef GLOBAL_H
-#define GLOBAL_H
+#ifndef BOOLEAN_H
+#define BOOLEAN_H
 #include <stdio.h>
 #include <stdlib.h>
 
