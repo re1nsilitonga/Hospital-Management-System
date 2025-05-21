@@ -1,4 +1,5 @@
 #include "auth.h"
+#include "user.h"
 #include "listdin.h"
 #include "set.h"
 #include "map.h"
@@ -6,6 +7,8 @@
 #include "denah.h"
 #include "queue.h"
 #include "manajer.h"
+#include "exit.h"
+#include "save.h"
 #include <stdio.h>
 
 int main(int argc, char *argv[])
@@ -43,7 +46,8 @@ int main(int argc, char *argv[])
 
     boolean isLogin = false;
     Akun akun;
-
+    initAkun(&akun);
+    
     // Menu utama
     for (;;)
     {
@@ -110,6 +114,18 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "LIHAT_ANTRIAN") == 0)
         {
             LIHAT_ANTRIAN(&hospital, &akun, isLogin);
+        }
+        else if (strcmp(input, "EXIT") == 0) {
+            Exit(folder, tabeldata);
+        }
+        else if (strcmp(input, "SAVE") == 0) {
+            char folderName[100];
+            printf("Masukkan nama folder: ");
+            if (fgets(folderName, sizeof(folderName), stdin)) {
+                // Buang newline jika ada
+                folderName[strcspn(folderName, "\n")] = 0;
+                Save(folderName, tabeldata);
+            }
         }
         else
         {

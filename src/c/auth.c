@@ -173,6 +173,7 @@ void regist(dataAkun *da, boolean isLogin)
 
     // Jika belum ada tambahkan ke array dataAkun
     Akun akunBaru;
+    initAkun(&akunBaru);
     akunBaru.Id = da->jumlah + 1;
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);
@@ -239,6 +240,7 @@ void TambahDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
     // Jika belum ada tambahkan ke array dataAkun
     Akun akunBaru;
+    initAkun(&akunBaru);
     akunBaru.Id = da->jumlah + 1;
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);

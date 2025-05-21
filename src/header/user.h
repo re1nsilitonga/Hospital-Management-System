@@ -27,4 +27,6 @@ typedef struct {
     int kapasitas;
 } dataAkun;
 
+void initAkun(Akun *a);
+
 #endif
