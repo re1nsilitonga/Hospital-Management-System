@@ -14,8 +14,6 @@ void stripNewline(char *input);
 void registerAccount(dataAkun *da, Akun akun);
 int findAccount(dataAkun *da, const char username[]);
 
-void saveData(dataAkun *da);
-
 void login(dataAkun *da, Akun *akun, boolean *isLogin);
 void logout(Akun *CurrentUser, boolean *isLogin);
 void regist(dataAkun *da, boolean isLogin);

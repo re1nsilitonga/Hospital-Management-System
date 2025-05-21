@@ -1,7 +1,8 @@
 #ifndef PENYAKIT_H
 #define PENYAKIT_H
 
-typedef struct {
+typedef struct
+{
     int Id;
     char NamaPenyakit[50];
     float SuhuTubuhMin;
@@ -26,7 +27,8 @@ typedef struct {
     int TrombositMax;
 } Penyakit;
 
-typedef struct {
+typedef struct
+{
     Penyakit *data;
     int jumlah;
     int kapasitas;

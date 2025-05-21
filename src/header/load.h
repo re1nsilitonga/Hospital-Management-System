@@ -13,8 +13,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital);
-boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, Map *map);
-boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, Map *map);
+boolean loadData(dataAkun *da, const char *folder, MapAkun *mapAkun, Denah *hospital, dataPenyakit *daPenyakit, MapPenyakit *mapPenyakit, MapObat *mapObat, MapObatPenyakit *mapObatPenyakit);
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *mapAkun);
+boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, MapPenyakit *mapPenyakit);
+boolean loadDataObat(dataPenyakit *daPenyakit, const char *folder, MapObat *mapObat);
+boolean loadDataObatPenyakit(dataPenyakit *daPenyakit, const char *folder, MapObatPenyakit *mapObatPenyakit);
 
 #endif
