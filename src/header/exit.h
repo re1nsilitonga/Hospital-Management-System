@@ -1,8 +1,12 @@
 #ifndef EXIT_H
 #define EXIT_H
 
-#include "save.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include "auth.h"
+#include "user.h"
+#include "boolean.h"
 
-void Exit(const char *folder, dataAkun tabeldata);
+void Exit(boolean IsLogin, dataAkun *da);
 
 #endif

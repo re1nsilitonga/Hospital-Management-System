@@ -41,18 +41,54 @@ int main(int argc, char *argv[])
     }
 
     const char *folder = argv[1];
+    
+    // Alokasi memori untuk tabel data akun, tabel penyakit, tabel obat, inisialisasi map, dan denah
+    dataAkun tabelAkun;
+    createTable(&tabelAkun, 1000);
 
-    // Alokasi memori untuk tabel data akun, inisialisasi map, dan denah
-    dataAkun tabeldata;
-    createTable(&tabeldata, 1000);
+    dataPenyakit tabelPenyakit;
+    createTable(&tabelPenyakit, 1000);
 
-    Map akunMap;
-    createMap(&akunMap);
+    dataObat tabelObat;
+    createTable(&tabelObat, 1000);
+
+    dataObatPenyakit tabelObatPenyakit;
+    createTable(&tabelObatPenyakit, 1000);
+
+    MapAkun akunMap;
+    createMapAkun(&akunMap);
+    MapPenyakit penyakitMap;
+    createMapPenyakit(&penyakitMap);
+    MapObat obatMap;
+    createMapObat(&obatMap);
+    MapObatPenyakit obatPenyakitMap;
+    createMapObatPenyakit(&obatPenyakitMap);
     Denah hospital;
 
-    if (!tabeldata.data)
+    if (!tabelAkun.data)
     {
         perror("Gagal alokasi memori");
+        return 1;
+    }
+    if (!tabelPenyakit.data)
+    {
+        perror("Gagal alokasi memori");
+        free(tabelAkun.data);
+        return 1;
+    }
+    if (!tabelObat.data)
+    {
+        perror("Gagal alokasi memori");
+        free(tabelAkun.data);
+        free(tabelPenyakit.data);
+        return 1;
+    }
+    if (!tabelObatPenyakit.data)
+    {
+        perror("Gagal alokasi memori");
+        free(tabelAkun.data);
+        free(tabelPenyakit.data);
+        free(tabelObat.data);
         return 1;
     }
 
@@ -115,10 +151,14 @@ int main(int argc, char *argv[])
     printf("- Save : Menyimpan data ke folder\n");
     printf("- Exit : Keluar dari aplikasi\n\n");
 
-    // Load data akun lalu masukkan ke map dan denah
-    if (!loadData(&tabeldata, folder, &akunMap, &hospital))
+    // Load data akun, penyakit, obat, obatpenyakit lalu masukkan ke map dan denah
+    if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &obatMap, &obatPenyakitMap))
     {
-        free(tabeldata.data);
+        fprintf(stderr, "Gagal memuat data dari folder %s\n", folder);
+        free(tabelAkun.data);
+        free(tabelPenyakit.data);
+        free(tabelObat.data);
+        free(tabelObatPenyakit.data);
         return 1;
     }
 
@@ -139,7 +179,7 @@ int main(int argc, char *argv[])
 
         if (strcmp(input, "Login") == 0)
         {
-            login(&tabeldata, &akun, &isLogin);
+            login(&tabelAkun, &akun, &isLogin);
         }
         else if (strcmp(input, "Logout") == 0)
         {
@@ -147,7 +187,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Register") == 0)
         {
-            regist(&tabeldata, isLogin);
+            regist(&tabelAkun, isLogin);
         }
         else if (strcmp(input, "Help") == 0)
         {
@@ -155,7 +195,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Lupa_password") == 0)
         {
-            forgotPassword(&tabeldata, &akun, &isLogin);
+            forgotPassword(&tabelAkun, &akun, &isLogin);
         }
         else if (strcmp(input, "Lihat_denah") == 0)
         {
@@ -186,11 +226,11 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Tambah_dokter") == 0)
         {
-            TambahDokter(&tabeldata, &akun, isLogin);
+            TambahDokter(&tabelAkun, &akun, isLogin);
         }
         else if (strcmp(input, "Assign_dokter") == 0)
         {
-            AssignDokter(&hospital, &tabeldata, &akun, isLogin);
+            AssignDokter(&hospital, &tabelAkun, &akun, isLogin);
         }
         else if (strcmp(input, "Lihat_antrian") == 0)
         {
@@ -214,7 +254,7 @@ int main(int argc, char *argv[])
     }
 
     // Membersihkan memori
-    free(tabeldata.data);
+    free(tabelAkun.data);
     for (int i = 0; i < hospital.panjang; ++i)
     {
         free(hospital.grid[i]);

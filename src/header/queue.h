@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define INITIAL_CAPACITY 10
+#define INITIAL_CAPACITY 1000
 
 typedef struct
 {
