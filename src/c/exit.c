@@ -26,7 +26,6 @@ void Exit(boolean IsLogin, dataAkun *da)
                 printf("Input tidak valid. Silakan masukkan ulang 'y' atau 'n'!\n");
             }
         }
-        printf("Terima kasih telah menggunakan program ini. Sampai jumpa!\n");
     }
     else
     {

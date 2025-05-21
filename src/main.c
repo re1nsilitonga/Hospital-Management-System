@@ -12,18 +12,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <locale.h>
-#include <string.h>  // Untuk strlen, strcasecmp
+#include <string.h> // Untuk strlen, strcasecmp
 
 // Fungsi bantu buat ubah string input jadi Capitalize (depannya kapital, sisanya kecil)
-void capitalizeCommand(char *str) {
+void capitalizeCommand(char *str)
+{
     int i = 0;
-    while (str[i]) {
-        if (i == 0) {
-            if (str[i] >= 'a' && str[i] <= 'z') {
+    while (str[i])
+    {
+        if (i == 0)
+        {
+            if (str[i] >= 'a' && str[i] <= 'z')
+            {
                 str[i] = str[i] - 'a' + 'A';
             }
-        } else {
-            if (str[i] >= 'A' && str[i] <= 'Z') {
+        }
+        else
+        {
+            if (str[i] >= 'A' && str[i] <= 'Z')
+            {
                 str[i] = str[i] - 'A' + 'a';
             }
         }
@@ -41,7 +48,7 @@ int main(int argc, char *argv[])
     }
 
     const char *folder = argv[1];
-    
+
     // Alokasi memori untuk tabel data akun, tabel penyakit, tabel obat, inisialisasi map, dan denah
     dataAkun tabelAkun;
     createTable(&tabelAkun, 1000);
@@ -92,11 +99,11 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    #ifdef _WIN32
-        system("cls");
-    #else
-        system("clear");
-    #endif
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
 
     // ASCII Art
     const char *ascii_art[] = {
@@ -105,29 +112,35 @@ int main(int argc, char *argv[])
         "██████╔╝██║   ██║██╔████╔██║███████║███████║    ███████╗███████║█████╔╝ ██║   ██║       ██╔██╗ ██║██║██╔████╔██║██║   ██║██╔██╗ ██║███████╗",
         "██╔══██╗██║   ██║██║╚██╔╝██║██╔══██║██╔══██║    ╚════██║██╔══██║██╔═██╗ ██║   ██║       ██║╚██╗██║██║██║╚██╔╝██║██║   ██║██║╚██╗██║╚════██║",
         "██║  ██║╚██████╔╝██║ ╚═╝ ██║██║  ██║██║  ██║    ███████║██║  ██║██║  ██╗██║   ██║       ██║ ╚████║██║██║ ╚═╝ ██║╚██████╔╝██║ ╚████║███████║",
-        "╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝    ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝   ╚═╝       ╚═╝  ╚═══╝╚═╝╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝"
-    };
+        "╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝    ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝   ╚═╝       ╚═╝  ╚═══╝╚═╝╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝"};
 
     int color_gradient[] = {21, 27, 33, 39, 45, 51, 50, 49, 48, 82, 118, 154, 190, 226};
     int num_colors = sizeof(color_gradient) / sizeof(color_gradient[0]);
 
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 6; i++)
+    {
         const char *line = ascii_art[i];
         int len = strlen(line);
-        for (int j = 0; j < len; j++) {
+        for (int j = 0; j < len; j++)
+        {
             unsigned char c = line[j];
 
-            if ((unsigned char)c >= 0xC0) {
+            if ((unsigned char)c >= 0xC0)
+            {
                 int color = color_gradient[(j * num_colors) / len];
                 printf("\033[38;5;%dm", color);
-                while ((line[j] & 0xC0) == 0x80 || (line[j] & 0xC0) == 0xC0) {
+                while ((line[j] & 0xC0) == 0x80 || (line[j] & 0xC0) == 0xC0)
+                {
                     printf("%c", line[j]);
                     j++;
-                    if ((line[j] & 0xC0) != 0x80) break;
+                    if ((line[j] & 0xC0) != 0x80)
+                        break;
                 }
                 printf("\033[0m");
-                j--; 
-            } else {
+                j--;
+            }
+            else
+            {
                 printf("%c", c);
             }
         }
@@ -171,7 +184,8 @@ int main(int argc, char *argv[])
     {
         char input[100];
         printf(">>> ");
-        if (!fgets(input, sizeof(input), stdin)) break;
+        if (!fgets(input, sizeof(input), stdin))
+            break;
         stripNewline(input);
 
         // Ubah input jadi Capitalize di awal kata, sisanya kecil
@@ -199,10 +213,15 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Lihat_denah") == 0)
         {
-            LIHAT_DENAH(&hospital);
+            LIHAT_DENAH(&hospital, isLogin);
         }
         else if (strncmp(input, "Lihat_ruangan", 13) == 0)
         {
+            if (!isLogin)
+            {
+                printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+                continue;
+            }
             int i = 13;
             while (input[i] == ' ')
                 i++; // skip spasi
@@ -211,13 +230,14 @@ int main(int argc, char *argv[])
             int j = 0;
             while (input[i] != '\0' && input[i] != '\n' && input[i] != ' ' && j < 9)
             {
+                capitalizeCommand(&input[i]);
                 kode[j++] = input[i++];
             }
             kode[j] = '\0'; // null-terminate
 
             if (j > 0)
             {
-                LIHAT_RUANGAN(&hospital, kode);
+                LIHAT_RUANGAN(&hospital, kode, isLogin);
             }
             else
             {
@@ -232,19 +252,22 @@ int main(int argc, char *argv[])
         {
             AssignDokter(&hospital, &tabelAkun, &akun, isLogin);
         }
-        else if (strcmp(input, "Lihat_antrian") == 0)
+        else if (strcmp(input, "Lihat_semua_antrian") == 0)
         {
             LIHAT_ANTRIAN(&hospital, &akun, isLogin);
         }
-        else if (strcmp(input, "Exit") == 0) {
-            Exit(folder, tabeldata);
+        else if (strcmp(input, "Exit") == 0)
+        {
+            Exit(folder, tabelAkun.data);
         }
-        else if (strcmp(input, "Save") == 0) {
+        else if (strcmp(input, "Save") == 0)
+        {
             char folderName[100];
             printf("Masukkan nama folder: ");
-            if (fgets(folderName, sizeof(folderName), stdin)) {
+            if (fgets(folderName, sizeof(folderName), stdin))
+            {
                 folderName[strcspn(folderName, "\n")] = 0;
-                Save(folderName, tabeldata);
+                Save(folderName, tabelAkun);
             }
         }
         else

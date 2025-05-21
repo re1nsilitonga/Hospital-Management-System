@@ -23,8 +23,8 @@ typedef struct
     Ruangan **grid;
 } Denah;
 
-void LIHAT_DENAH(Denah *hospital);
-void LIHAT_RUANGAN(Denah *hospital, const char *kode);
+void LIHAT_DENAH(Denah *hospital, boolean isLogin);
+void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin);
 void createGrid(int nRows, int nCols, Ruangan ***grid);
 
 #endif

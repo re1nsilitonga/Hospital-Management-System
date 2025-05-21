@@ -20,8 +20,6 @@ void readData(FILE *file, char *dest, int maxLen)
     {
         ungetc(c, file);
     }
-    // Debug print
-    printf("[DEBUG] readData: '%s'\n", dest);
 }
 
 void readDataPenyakit(const char *line, char *dest, int maxLen, int *pos)
@@ -46,7 +44,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
         printf("Gagal membuka file %s\n", filename);
         exit(1);
     }
-    printf("[DEBUG] Membuka config: %s\n", filename);
 
     char line[256];
     int line_number = 0;
@@ -57,7 +54,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
     {
         line[strcspn(line, "\n")] = '\0';
         line_number++;
-        printf("[DEBUG] Line %d: %s\n", line_number, line);
 
         if (line_number == 1)
         {
@@ -66,7 +62,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
             while (line[i] != ' ')
                 i++;
             hospital->lebar = atoi(&line[i + 1]);
-            printf("[DEBUG] Grid size: %d x %d\n", hospital->panjang, hospital->lebar);
             createGrid(hospital->panjang, hospital->lebar, &hospital->grid);
         }
         else if (line_number == 2)
@@ -80,7 +75,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
             {
                 kapasitasAntrian = atoi(&line[i + 1]);
             }
-            printf("[DEBUG] Kapasitas Ruang: %d, Kapasitas Antrian: %d\n", hospital->kapasitasRuang, kapasitasAntrian);
         }
         else if (line_number >= 3 && line_number < 3 + hospital->panjang * hospital->lebar)
         {
@@ -104,12 +98,7 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
                 ruang->dokter = mapGetAkun(map, doctor_id);
                 if (ruang->dokter == NULL)
                 {
-                    printf("[DEBUG] Dokter dengan ID %d tidak ditemukan!\n", doctor_id);
                     continue;
-                }
-                else
-                {
-                    printf("[DEBUG] Ruangan %s: Dokter ID %d ditemukan\n", ruang->kode, doctor_id);
                 }
             }
             while (line[pos] != ' ' && line[pos] != '\0')
@@ -125,7 +114,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
                 printf("Gagal mengalokasikan memori untuk pasien\n");
                 exit(1);
             }
-            printf("[DEBUG] Ruangan %s: Alokasi memori pasien %d\n", ruang->kode, hospital->kapasitasRuang);
 
             int pasien_count = 0;
 
@@ -144,7 +132,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
                     {
                         ruang->pasien[pasien_count] = pasien;
                         pasien_count++;
-                        printf("[DEBUG] Ruangan %s: Tambah pasien ID %d\n", ruang->kode, pasien_id);
                     }
                 }
                 while (line[pos] != ' ' && line[pos] != '\0')
@@ -166,7 +153,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
                     if (pasien != NULL)
                     {
                         enqueue(&ruang->antrian, pasien);
-                        printf("[DEBUG] Ruangan %s: Tambah antrian pasien ID %d\n", ruang->kode, pasien_id);
                     }
                 }
                 while (line[pos] != ' ' && line[pos] != '\0')
@@ -178,11 +164,9 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map)
         {
             // Kode untuk memproses inventory obat bisa ditambahkan di sini
             // Biasanya ini dilakukan di fungsi terpisah
-            printf("[DEBUG] Inventory line: %s\n", line);
         }
     }
     fclose(file);
-    printf("[DEBUG] Selesai membaca config\n");
 }
 
 boolean loadData(dataAkun *da, const char *folder, MapAkun *mapAkun, Denah *hospital, dataPenyakit *daPenyakit, MapPenyakit *mapPenyakit, MapObat *mapObat, MapObatPenyakit *mapObatPenyakit)
@@ -196,7 +180,6 @@ boolean loadData(dataAkun *da, const char *folder, MapAkun *mapAkun, Denah *hosp
         perror("Gagal membuka file");
         return false;
     }
-    printf("[DEBUG] Membuka user.csv: %s\n", path);
 
     char temp[256];
     fgets(temp, sizeof(temp), file); // Skip header
@@ -212,7 +195,6 @@ boolean loadData(dataAkun *da, const char *folder, MapAkun *mapAkun, Denah *hosp
                 perror("Gagal realokasi memori");
                 exit(EXIT_FAILURE);
             }
-            printf("[DEBUG] Realokasi dataAkun ke %d\n", da->kapasitas);
         }
 
         Akun akun;
@@ -223,7 +205,6 @@ boolean loadData(dataAkun *da, const char *folder, MapAkun *mapAkun, Denah *hosp
         if (feof(file))
             break; // Keluar jika sudah EOF
         akun.Id = atoi(buffer);
-        printf("[DEBUG] Membaca akun ID: %d\n", akun.Id);
 
         readData(file, akun.Username, sizeof(akun.Username));
         readData(file, akun.Password, sizeof(akun.Password));
@@ -268,7 +249,6 @@ boolean loadData(dataAkun *da, const char *folder, MapAkun *mapAkun, Denah *hosp
 
         // Insert akun ke dalam Map
         insertMapAkun(mapAkun, akun.Id, &da->data[da->jumlah - 1]);
-        printf("[DEBUG] Akun ID %d dimasukkan ke MapAkun\n", akun.Id);
 
         // Cek apakah sudah mencapai EOF setelah membaca semua field
         int c = fgetc(file);
@@ -281,33 +261,28 @@ boolean loadData(dataAkun *da, const char *folder, MapAkun *mapAkun, Denah *hosp
     }
 
     fclose(file);
-    printf("[DEBUG] Selesai membaca user.csv\n");
 
     // Setelah akun dimuat, muat data rumah sakit
     if (!loadHospitalData(hospital, folder, da, mapAkun))
     {
-        printf("[DEBUG] Gagal loadHospitalData\n");
         return false;
     }
 
     // Setelah hospital, load data penyakit
     if (!loadDataPenyakit(daPenyakit, folder, mapPenyakit))
     {
-        printf("[DEBUG] Gagal loadDataPenyakit\n");
         return false;
     }
 
     // Setelah penyakit, load data obat
     if (loadDataObat(daPenyakit, folder, mapObat) == false)
     {
-        printf("[DEBUG] Gagal loadDataObat\n");
         return false;
     }
 
     // Setelah obat, load data obat penyakit
     if (loadDataObatPenyakit(daPenyakit, folder, mapObatPenyakit) == false)
     {
-        printf("[DEBUG] Gagal loadDataObatPenyakit\n");
         return false;
     }
 
@@ -319,7 +294,6 @@ boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapA
     char path[256];
     snprintf(path, sizeof(path), "%s/config.txt", folder);
 
-    printf("[DEBUG] loadHospitalData: %s\n", path);
     read_config(path, hospital, map);
     return true;
 }
@@ -363,7 +337,6 @@ boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, MapPenyak
         readDataPenyakit(line, buf, sizeof(buf), &pos);
         if (buf[0] == '\0')
         {
-            printf("[DEBUG] Baris penyakit kosong atau tidak valid, dilewati.\n");
             continue;
         }
         penyakit.Id = atoi(buf);
@@ -422,7 +395,6 @@ boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, MapPenyak
 
         daPenyakit->data[daPenyakit->jumlah++] = penyakit;
         insertMapPenyakit(map, penyakit.Id, &daPenyakit->data[daPenyakit->jumlah - 1]);
-        printf("[DEBUG] Penyakit ID %d (%s) dimuat\n", penyakit.Id, penyakit.NamaPenyakit);
     }
 
     fclose(file);
@@ -471,7 +443,6 @@ boolean loadDataObat(dataPenyakit *daPenyakit, const char *folder, MapObat *mapO
 
         // Masukkan ke map
         insertMapObat(mapObat, obat.id, &obat);
-        // printf("[DEBUG] Obat ID %d (%s) dimuat\n", obat.id, obat.nama);
     }
 
     fclose(file);
@@ -532,7 +503,6 @@ boolean loadDataObatPenyakit(dataPenyakit *daPenyakit, const char *folder, MapOb
         // Masukkan ke map, gunakan kombinasi unik misal: key = obat_id*1000 + penyakit_id
         int key = op.obat.id * 1000 + op.penyakit.Id;
         insertMapObatPenyakit(mapObatPenyakit, key, &op);
-        // printf("[DEBUG] Relasi Obat %d - Penyakit %d urutan %d dimuat\n", op.obat.id, op.penyakit.Id, op.urutan_minum);
     }
 
     fclose(file);

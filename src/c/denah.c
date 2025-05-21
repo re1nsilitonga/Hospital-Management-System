@@ -2,8 +2,15 @@
 #include "denah.h"
 
 // Fungsi untuk menampilkan denah rumah sakit
-void LIHAT_DENAH(Denah *hospital)
+void LIHAT_DENAH(Denah *hospital, boolean isLogin)
 {
+    // Jika pengguna belum login maka tidak bisa akses
+    if (!(isLogin))
+    {
+        printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+        return;
+    }
+
     // Print header kolom angka
     printf("    ");
     for (int j = 0; j < hospital->lebar; j++)
@@ -56,8 +63,15 @@ Ruangan *cariRuangan(Denah *hospital, const char *kode)
 }
 
 // Fungsi untuk menampilkan informasi ruangan tertentu
-void LIHAT_RUANGAN(Denah *hospital, const char *kode)
+void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
 {
+    // Jika pengguna belum login maka tidak bisa akses
+    if (!(isLogin))
+    {
+        printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+        return;
+    }
+
     Ruangan *ruangan = cariRuangan(hospital, kode);
     if (!ruangan)
     {
