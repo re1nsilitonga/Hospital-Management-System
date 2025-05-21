@@ -10,9 +10,30 @@
 #include "exit.h"
 #include "save.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <locale.h>
+#include <string.h>  // Untuk strlen, strcasecmp
+
+// Fungsi bantu buat ubah string input jadi Capitalize (depannya kapital, sisanya kecil)
+void capitalizeCommand(char *str) {
+    int i = 0;
+    while (str[i]) {
+        if (i == 0) {
+            if (str[i] >= 'a' && str[i] <= 'z') {
+                str[i] = str[i] - 'a' + 'A';
+            }
+        } else {
+            if (str[i] >= 'A' && str[i] <= 'Z') {
+                str[i] = str[i] - 'A' + 'a';
+            }
+        }
+        i++;
+    }
+}
 
 int main(int argc, char *argv[])
 {
+    setlocale(LC_ALL, "");
     if (argc < 2)
     {
         fprintf(stderr, "Usage: %s <nama_folder>\n", argv[0]);
@@ -23,9 +44,7 @@ int main(int argc, char *argv[])
 
     // Alokasi memori untuk tabel data akun, inisialisasi map, dan denah
     dataAkun tabeldata;
-    tabeldata.jumlah = 0;
-    tabeldata.kapasitas = 15;
-    tabeldata.data = malloc(tabeldata.kapasitas * sizeof(Akun));
+    createTable(&tabeldata, 1000);
 
     Map akunMap;
     createMap(&akunMap);
@@ -37,6 +56,65 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+
+    // ASCII Art
+    const char *ascii_art[] = {
+        "██████╗ ██╗   ██╗███╗   ███╗ █████╗ ██╗  ██╗    ███████╗ █████╗ ██╗  ██╗██╗████████╗    ███╗   ██╗██╗███╗   ███╗ ██████╗ ███╗   ██╗███████╗",
+        "██╔══██╗██║   ██║████╗ ████║██╔══██╗██║  ██║    ██╔════╝██╔══██╗██║ ██╔╝██║╚══██╔══╝    ████╗  ██║██║████╗ ████║██╔═══██╗████╗  ██║██╔════╝",
+        "██████╔╝██║   ██║██╔████╔██║███████║███████║    ███████╗███████║█████╔╝ ██║   ██║       ██╔██╗ ██║██║██╔████╔██║██║   ██║██╔██╗ ██║███████╗",
+        "██╔══██╗██║   ██║██║╚██╔╝██║██╔══██║██╔══██║    ╚════██║██╔══██║██╔═██╗ ██║   ██║       ██║╚██╗██║██║██║╚██╔╝██║██║   ██║██║╚██╗██║╚════██║",
+        "██║  ██║╚██████╔╝██║ ╚═╝ ██║██║  ██║██║  ██║    ███████║██║  ██║██║  ██╗██║   ██║       ██║ ╚████║██║██║ ╚═╝ ██║╚██████╔╝██║ ╚████║███████║",
+        "╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝    ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝╚═╝   ╚═╝       ╚═╝  ╚═══╝╚═╝╚═╝     ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚══════╝"
+    };
+
+    int color_gradient[] = {21, 27, 33, 39, 45, 51, 50, 49, 48, 82, 118, 154, 190, 226};
+    int num_colors = sizeof(color_gradient) / sizeof(color_gradient[0]);
+
+    for (int i = 0; i < 6; i++) {
+        const char *line = ascii_art[i];
+        int len = strlen(line);
+        for (int j = 0; j < len; j++) {
+            unsigned char c = line[j];
+
+            if ((unsigned char)c >= 0xC0) {
+                int color = color_gradient[(j * num_colors) / len];
+                printf("\033[38;5;%dm", color);
+                while ((line[j] & 0xC0) == 0x80 || (line[j] & 0xC0) == 0xC0) {
+                    printf("%c", line[j]);
+                    j++;
+                    if ((line[j] & 0xC0) != 0x80) break;
+                }
+                printf("\033[0m");
+                j--; 
+            } else {
+                printf("%c", c);
+            }
+        }
+        printf("\n");
+    }
+
+    // Template message sistem hospital setelah ASCII art
+    printf("\n");
+    printf("Selamat datang di Sistem Informasi Rumah Sakit\n");
+    printf("Silakan masukkan perintah berikut sesuai kebutuhan:\n");
+    printf("- Login : Untuk masuk ke akun Anda\n");
+    printf("- Logout : Untuk keluar dari akun Anda\n");
+    printf("- Register : Untuk membuat akun baru\n");
+    printf("- Help : Menampilkan bantuan perintah\n");
+    printf("- Lupa_password : Untuk reset password akun\n");
+    printf("- Lihat_denah : Melihat denah rumah sakit\n");
+    printf("- Lihat_ruangan <kode> : Melihat detail ruangan berdasarkan kode\n");
+    printf("- Tambah_dokter : Menambahkan dokter baru\n");
+    printf("- Assign_dokter : Menugaskan dokter ke ruangan\n");
+    printf("- Lihat_antrian : Melihat antrian pasien\n");
+    printf("- Save : Menyimpan data ke folder\n");
+    printf("- Exit : Keluar dari aplikasi\n\n");
+
     // Load data akun lalu masukkan ke map dan denah
     if (!loadData(&tabeldata, folder, &akunMap, &hospital))
     {
@@ -47,40 +125,43 @@ int main(int argc, char *argv[])
     boolean isLogin = false;
     Akun akun;
     initAkun(&akun);
-    
+
     // Menu utama
     for (;;)
     {
         char input[100];
         printf(">>> ");
-        fgets(input, sizeof(input), stdin);
+        if (!fgets(input, sizeof(input), stdin)) break;
         stripNewline(input);
 
-        if (strcmp(input, "LOGIN") == 0)
+        // Ubah input jadi Capitalize di awal kata, sisanya kecil
+        capitalizeCommand(input);
+
+        if (strcmp(input, "Login") == 0)
         {
             login(&tabeldata, &akun, &isLogin);
         }
-        else if (strcmp(input, "LOGOUT") == 0)
+        else if (strcmp(input, "Logout") == 0)
         {
             logout(&akun, &isLogin);
         }
-        else if (strcmp(input, "REGISTER") == 0)
+        else if (strcmp(input, "Register") == 0)
         {
             regist(&tabeldata, isLogin);
         }
-        else if (strcmp(input, "HELP") == 0)
+        else if (strcmp(input, "Help") == 0)
         {
             help(&akun, &isLogin);
         }
-        else if (strcmp(input, "LUPA_PASSWORD") == 0)
+        else if (strcmp(input, "Lupa_password") == 0)
         {
             forgotPassword(&tabeldata, &akun, &isLogin);
         }
-        else if (strcmp(input, "LIHAT_DENAH") == 0)
+        else if (strcmp(input, "Lihat_denah") == 0)
         {
             LIHAT_DENAH(&hospital);
         }
-        else if (strncmp(input, "LIHAT_RUANGAN", 13) == 0)
+        else if (strncmp(input, "Lihat_ruangan", 13) == 0)
         {
             int i = 13;
             while (input[i] == ' ')
@@ -103,26 +184,25 @@ int main(int argc, char *argv[])
                 printf("Kode ruangan tidak ditemukan!\n");
             }
         }
-        else if (strcmp(input, "TAMBAH_DOKTER") == 0)
+        else if (strcmp(input, "Tambah_dokter") == 0)
         {
             TambahDokter(&tabeldata, &akun, isLogin);
         }
-        else if (strcmp(input, "ASSIGN_DOKTER") == 0)
+        else if (strcmp(input, "Assign_dokter") == 0)
         {
             AssignDokter(&hospital, &tabeldata, &akun, isLogin);
         }
-        else if (strcmp(input, "LIHAT_ANTRIAN") == 0)
+        else if (strcmp(input, "Lihat_antrian") == 0)
         {
             LIHAT_ANTRIAN(&hospital, &akun, isLogin);
         }
-        else if (strcmp(input, "EXIT") == 0) {
+        else if (strcmp(input, "Exit") == 0) {
             Exit(folder, tabeldata);
         }
-        else if (strcmp(input, "SAVE") == 0) {
+        else if (strcmp(input, "Save") == 0) {
             char folderName[100];
             printf("Masukkan nama folder: ");
             if (fgets(folderName, sizeof(folderName), stdin)) {
-                // Buang newline jika ada
                 folderName[strcspn(folderName, "\n")] = 0;
                 Save(folderName, tabeldata);
             }
