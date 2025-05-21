@@ -7,6 +7,7 @@
 #include "user.h"
 #include "map.h"
 #include "denah.h"
+#include "queue.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

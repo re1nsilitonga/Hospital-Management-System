@@ -4,6 +4,9 @@
 #include "map.h"
 #include "load.h"
 #include "denah.h"
+#include "queue.h"
+#include "manajer.h"
+#include <stdio.h>
 
 int main(int argc, char *argv[])
 {
@@ -18,13 +21,13 @@ int main(int argc, char *argv[])
     // Alokasi memori untuk tabel data akun, inisialisasi map, dan denah
     dataAkun tabeldata;
     tabeldata.jumlah = 0;
-    tabeldata.kapasitas = 10;
+    tabeldata.kapasitas = 15;
     tabeldata.data = malloc(tabeldata.kapasitas * sizeof(Akun));
 
     Map akunMap;
     createMap(&akunMap);
     Denah hospital;
-    
+
     if (!tabeldata.data)
     {
         perror("Gagal alokasi memori");
@@ -69,31 +72,44 @@ int main(int argc, char *argv[])
         {
             forgotPassword(&tabeldata, &akun, &isLogin);
         }
-        else if (strcmp(input, "LIHAT_DENAH") == 0) {
+        else if (strcmp(input, "LIHAT_DENAH") == 0)
+        {
             LIHAT_DENAH(&hospital);
         }
-        else if (strncmp(input, "LIHAT_RUANGAN", 13) == 0) {
+        else if (strncmp(input, "LIHAT_RUANGAN", 13) == 0)
+        {
             int i = 13;
-            while (input[i] == ' ') i++; // skip spasi
+            while (input[i] == ' ')
+                i++; // skip spasi
 
             char kode[10];
             int j = 0;
-            while (input[i] != '\0' && input[i] != '\n' && input[i] != ' ' && j < 9) {
+            while (input[i] != '\0' && input[i] != '\n' && input[i] != ' ' && j < 9)
+            {
                 kode[j++] = input[i++];
             }
             kode[j] = '\0'; // null-terminate
 
-            if (j > 0) {
+            if (j > 0)
+            {
                 LIHAT_RUANGAN(&hospital, kode);
-            } else {
+            }
+            else
+            {
                 printf("Kode ruangan tidak ditemukan!\n");
             }
         }
-        else if (strcmp(input, "TAMBAH_DOKTER") == 0){
+        else if (strcmp(input, "TAMBAH_DOKTER") == 0)
+        {
             TambahDokter(&tabeldata, &akun, isLogin);
         }
-        else if (strcmp(input, "ASSIGN_DOKTER") == 0){
+        else if (strcmp(input, "ASSIGN_DOKTER") == 0)
+        {
             AssignDokter(&hospital, &tabeldata, &akun, isLogin);
+        }
+        else if (strcmp(input, "LIHAT_ANTRIAN") == 0)
+        {
+            LIHAT_ANTRIAN(&hospital, &akun, isLogin);
         }
         else
         {

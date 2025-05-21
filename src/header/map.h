@@ -3,17 +3,20 @@
 
 #include "user.h"
 #include "boolean.h"
+#include <string.h>
 
 #define MAP_CAPACITY 100007
 #define MAP_LOAD_FACTOR 0.7
 
-typedef struct {
+typedef struct
+{
     int key;
     Akun *value;
     boolean occupied;
 } MapEntry;
 
-typedef struct {
+typedef struct
+{
     MapEntry *data;
     int capacity;
     int size;

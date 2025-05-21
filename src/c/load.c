@@ -2,26 +2,123 @@
 #include "denah.h"
 #include "map.h"
 #include "user.h"
+#include "queue.h"
+#include <stdio.h>
 
-void readData(FILE *file, char *dest, int maxLen) {
+void readData(FILE *file, char *dest, int maxLen)
+{
     int i = 0;
     char c;
-    while ((c = fgetc(file)) != EOF && c != ';' && c != '\n' && i < maxLen - 1) {
+    while ((c = fgetc(file)) != EOF && c != ';' && c != '\n' && i < maxLen - 1)
+    {
         dest[i++] = c;
     }
     dest[i] = '\0';
 
-    if (c != ';' && c != '\n' && c != EOF) {
+    if (c != ';' && c != '\n' && c != EOF)
+    {
         ungetc(c, file);
     }
 }
 
-boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital) {
+void read_config(const char *filename, Denah *hospital, Map *map)
+{
+    FILE *file = fopen(filename, "r");
+    if (file == NULL)
+    {
+        printf("Gagal membuka file %s\n", filename);
+        exit(1);
+    }
+
+    char line[256];
+    int line_number = 0;
+    int ruangan_count = 0;
+
+    while (fgets(line, sizeof(line), file))
+    {
+        line[strcspn(line, "\n")] = '\0';
+        line_number++;
+
+        if (line_number == 1)
+        {
+            int i = 0;
+            hospital->panjang = atoi(&line[i]);
+            while (line[i] != ' ')
+                i++;
+            hospital->lebar = atoi(&line[i + 1]);
+
+            createGrid(hospital->panjang, hospital->lebar, &hospital->grid);
+        }
+        else if (line_number == 2)
+        {
+            hospital->kapasitasRuang = atoi(line);
+        }
+        else if (line_number >= 3 && line_number < 3 + hospital->panjang * hospital->lebar)
+        {
+            int idx = ruangan_count++;
+            int i = idx / hospital->lebar;
+            int j = idx % hospital->lebar;
+
+            Ruangan *ruang = &hospital->grid[i][j];
+            ruang->dokter = NULL;
+            ruang->pasien = NULL;
+            ruang->jumlahPasien = 0;
+            sprintf(ruang->kode, "%c%d", 'A' + i, j + 1);
+
+            int pos = 0;
+            int doctor_id = atoi(&line[pos]);
+            if (doctor_id != 0)
+            {
+                ruang->dokter = mapGet(map, doctor_id);
+                if (ruang->dokter == NULL)
+                {
+                    printf("Dokter dengan ID %d tidak ditemukan!\n", doctor_id);
+                    continue;
+                }
+            }
+
+            while (line[pos] != ' ' && line[pos] != '\0')
+                pos++;
+            if (line[pos] == '\0')
+                continue;
+            pos++;
+
+            ruang->pasien = malloc(hospital->kapasitasRuang * sizeof(Akun *));
+            int pasien_count = 0;
+
+            while (line[pos] != '\0')
+            {
+                while (line[pos] == ' ')
+                    pos++;
+                if (line[pos] == '\0')
+                    break;
+
+                int pasien_id = atoi(&line[pos]);
+                if (pasien_id != 0)
+                {
+                    ruang->pasien[pasien_count] = mapGet(map, pasien_id);
+                    pasien_count++;
+                }
+
+                while (line[pos] != ' ' && line[pos] != '\0')
+                    pos++;
+            }
+
+            ruang->jumlahPasien = pasien_count;
+        }
+    }
+
+    fclose(file);
+}
+
+boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital)
+{
     char path[256];
     snprintf(path, sizeof(path), "%s/user.csv", folder);
 
     FILE *file = fopen(path, "r");
-    if (!file) {
+    if (!file)
+    {
         perror("Gagal membuka file");
         return false;
     }
@@ -29,11 +126,14 @@ boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital) {
     char temp[256];
     fgets(temp, sizeof(temp), file); // Skip header
 
-    while (1) {
-        if (da->jumlah == da->kapasitas) {
+    while (1)
+    {
+        if (da->jumlah == da->kapasitas)
+        {
             da->kapasitas *= 2;
             da->data = realloc(da->data, da->kapasitas * sizeof(Akun));
-            if (!da->data) {
+            if (!da->data)
+            {
                 perror("Gagal realokasi memori");
                 exit(EXIT_FAILURE);
             }
@@ -44,9 +144,10 @@ boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital) {
 
         // Baca ID
         readData(file, buffer, sizeof(buffer));
-        if (feof(file)) break; // Keluar jika sudah EOF
+        if (feof(file))
+            break; // Keluar jika sudah EOF
         akun.Id = atoi(buffer);
-        
+
         readData(file, akun.Username, sizeof(akun.Username));
         readData(file, akun.Password, sizeof(akun.Password));
         readData(file, akun.Role, sizeof(akun.Role));
@@ -93,116 +194,31 @@ boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital) {
 
         // Cek apakah sudah mencapai EOF setelah membaca semua field
         int c = fgetc(file);
-        if (c == EOF) break;
-        
+        if (c == EOF)
+            break;
+
         // Jika bukan newline, kembalikan karakter ke stream
-        if (c != '\n') ungetc(c, file);
+        if (c != '\n')
+            ungetc(c, file);
     }
 
     fclose(file);
 
     // Setelah akun dimuat, muat data rumah sakit
-    if (!loadHospitalData(hospital, folder, da, map)) {
+    if (!loadHospitalData(hospital, folder, da, map))
+    {
         return false;
     }
 
     return true;
 }
 
-boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, Map *map) {
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, Map *map)
+{
     char path[256];
     snprintf(path, sizeof(path), "%s/config.txt", folder);
 
-    FILE *file = fopen(path, "r");
-    if (!file) {
-        perror("Gagal membuka file");
-        return false;
-    }
-
-    char temp[256];
-
-    // Membaca ukuran denah rumah sakit
-    readData(file, temp, sizeof(temp)); 
-    int panjang = 0, lebar = 0;
-    int index = 0;
-    while (temp[index] != ' ' && temp[index] != '\0') {
-        panjang = panjang * 10 + (temp[index++] - '0');
-    }
-    index++;
-    while (temp[index] != '\0') {
-        lebar = lebar * 10 + (temp[index++] - '0');
-    }
-    hospital->panjang = panjang;
-    hospital->lebar = lebar;
-
-    // Inisialisasi grid
-    hospital->grid = malloc(hospital->panjang * sizeof(Ruangan*));
-    for (int i = 0; i < hospital->panjang; ++i) {
-        hospital->grid[i] = malloc(hospital->lebar * sizeof(Ruangan));
-    }
-
-    // Membaca kapasitas ruang
-    readData(file, temp, sizeof(temp)); // Contoh: "3"
-    int kapasitasRuang = 0;
-    index = 0;
-    while (temp[index] != '\0') {
-        kapasitasRuang = kapasitasRuang * 10 + (temp[index++] - '0');
-    }
-    hospital->kapasitasRuang = kapasitasRuang;
-
-    // Membaca data ruangan
-    for (int i = 0; i < hospital->panjang; ++i) {
-        for (int j = 0; j < hospital->lebar; ++j) {
-            readData(file, temp, sizeof(temp)); // Contoh: "5 1 2 3"
-            Ruangan *ruangan = &hospital->grid[i][j];
-
-            // Set kode ruangan: kolom = huruf, baris = angka (A1, B1, dst.)
-            char kolom = 'A' + j;
-            snprintf(ruangan->kode, sizeof(ruangan->kode), "%c%d", kolom, i + 1);
-
-            // Parsing dokter + pasien dari satu baris
-            index = 0;
-
-            // Ambil ID dokter
-            int dokterId = 0;
-            while (temp[index] != ' ' && temp[index] != '\0') {
-                dokterId = dokterId * 10 + (temp[index++] - '0');
-            }
-            if (dokterId == 0) {
-                // Tidak ada dokter, ruangan kosong
-                ruangan->dokter = NULL;
-                ruangan->pasien = NULL;
-                ruangan->jumlahPasien = 0;
-                continue;
-            }
-
-            ruangan->dokter = mapGet(map, dokterId);
-
-            // Lewati spasi
-            if (temp[index] == ' ') index++;
-
-            // Alokasi array pasien
-            ruangan->pasien = malloc(hospital->kapasitasRuang * sizeof(Akun*));
-            ruangan->jumlahPasien = 0;
-
-            // Ambil ID pasien satu per satu
-            while (temp[index] != '\0') {
-                int pasienId = 0;
-                while (temp[index] != ' ' && temp[index] != '\0') {
-                    pasienId = pasienId * 10 + (temp[index++] - '0');
-                }
-
-                Akun *pasien = mapGet(map, pasienId);
-
-                if (pasien != NULL) {
-                    ruangan->pasien[ruangan->jumlahPasien++] = pasien;
-                }
-
-                if (temp[index] == ' ') index++;
-            }
-        }
-    }
-
-    fclose(file);
+    read_config(path, hospital, map);
+    createQueue(&hospital->grid[0][0].antrian);
     return true;
 }

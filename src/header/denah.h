@@ -4,6 +4,7 @@
 #include "user.h"
 #include "boolean.h"
 #include "map.h"
+#include "queue.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -13,6 +14,7 @@ typedef struct
     int jumlahPasien;
     Akun *dokter;
     Akun **pasien;
+    Queue antrian;
 } Ruangan;
 
 typedef struct
@@ -23,5 +25,6 @@ typedef struct
 
 void LIHAT_DENAH(Denah *hospital);
 void LIHAT_RUANGAN(Denah *hospital, const char *kode);
+void createGrid(int nRows, int nCols, Ruangan ***grid);
 
 #endif
