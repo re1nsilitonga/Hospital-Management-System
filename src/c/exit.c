@@ -32,5 +32,6 @@ void Exit(boolean IsLogin, dataAkun *da)
     {
         printf("Keluar dari program...\n");
     }
-    exit(0);
+    printf("Terima kasih telah menggunakan program ini. Sampai jumpa!\n");
+    return;
 }
