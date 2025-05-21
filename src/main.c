@@ -28,6 +28,11 @@ int main(int argc, char *argv[])
     createMap(&akunMap);
     Denah hospital;
 
+    dataPenyakit tabelpenyakit;
+    tabelpenyakit.jumlah = 0;
+    tabelpenyakit.kapasitas = 1000;
+    tabelpenyakit.data = malloc(tabelpenyakit.kapasitas * sizeof(Penyakit));
+
     if (!tabeldata.data)
     {
         perror("Gagal alokasi memori");

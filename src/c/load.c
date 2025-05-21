@@ -111,8 +111,7 @@ void read_config(const char *filename, Denah *hospital, Map *map)
     fclose(file);
 }
 
-boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital)
-{
+boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital, dataPenyakit *daPenyakit){
     char path[256];
     snprintf(path, sizeof(path), "%s/user.csv", folder);
 
@@ -210,6 +209,13 @@ boolean loadData(dataAkun *da, const char *folder, Map *map, Denah *hospital)
         return false;
     }
 
+    // Setelah hospital, load data penyakit 
+    if (!loadDataPenyakit(daPenyakit, folder, map))
+    {
+        return false;
+    }
+    return true;
+
     return true;
 }
 
@@ -221,4 +227,135 @@ boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, Map 
     read_config(path, hospital, map);
     createQueue(&hospital->grid[0][0].antrian);
     return true;
+}
+
+boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, Map *map) {
+    char path[256];
+    snprintf(path, sizeof(path), "%s/penyakit.csv", folder);
+
+    FILE *file = fopen(path, "r");
+    if (!file) {
+        perror("Gagal membuka file");
+        return false;
+    }
+
+    char temp[256];
+    fgets(temp, sizeof(temp), file); // Skip header
+
+    while (1) {
+        if (daPenyakit->jumlah == daPenyakit->kapasitas) {
+            daPenyakit->kapasitas *= 2;
+            daPenyakit->data = realloc(daPenyakit->data, daPenyakit->kapasitas * sizeof(Penyakit));
+            if (!daPenyakit->data) {
+                perror("Gagal realokasi memori");
+                exit(EXIT_FAILURE);
+            }
+        }
+
+        Penyakit penyakit;
+        char buffer[100];
+
+        // Baca ID
+        readData(file, buffer, sizeof(buffer));
+        if (feof(file)) break; // Keluar jika sudah EOF
+        penyakit.Id = atoi(buffer);
+        
+        // Baca nama penyakit
+        readData(file, penyakit.NamaPenyakit, sizeof(penyakit.NamaPenyakit));
+
+        // Baca suhu tubuh min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.SuhuTubuhMin = buffer[0] ? atof(buffer) : -1;
+
+        // Baca suhu tubuh max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.SuhuTubuhMax = buffer[0] ? atof(buffer) : -1;
+
+        // Baca tekanan darah sistolik min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TekananDarahSistolikMin = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca tekanan darah sistolik max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TekananDarahSistolikMax = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca tekanan darah diastolik min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TekananDarahDiastolikMin = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca tekanan darah diastolik max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TekananDarahDiastolikMax = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca detak jantung min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.DetakJantungMin = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca detak jantung max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.DetakJantungMax = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca saturasi oksigen min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.SaturasiOksigenMin = buffer[0] ? atof(buffer) : -1;
+
+        // Baca saturasi oksigen max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.SaturasiOksigenMax = buffer[0] ? atof(buffer) : -1;
+
+        // Baca kadar gula darah min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.KadarGulaDarahMin = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca kadar gula darah max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.KadarGulaDarahMax = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca kadar berat badan min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.BeratBadanMin = buffer[0] ? atof(buffer) : -1;
+
+        // Baca kadar berat badan max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.BeratBadanMax = buffer[0] ? atof(buffer) : -1;
+
+        // Baca kadar tinggi badan min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TinggiBadanMin = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca kadar tinggi badan max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TinggiBadanMax = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca kadar kadar kolesterol min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.KadarKolesterolMin = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca kadar kadar kolesterol max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.KadarKolesterolMax = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca kadar kadar trombosit min
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TrombositMin = buffer[0] ? atoi(buffer) : -1;
+
+        // Baca kadar kadar trombosit max
+        readData(file, buffer, sizeof(buffer));
+        penyakit.TrombositMax = buffer[0] ? atoi(buffer) : -1;
+
+        // Menyimpan akun ke array dan meningkatkan jumlah
+        daPenyakit->data[daPenyakit->jumlah++] = penyakit;
+
+        // Insert akun ke dalam Map
+        insertMap(map, penyakit.Id, &daPenyakit->data[daPenyakit->jumlah - 1]);
+
+        // Cek apakah sudah mencapai EOF setelah membaca semua field
+        int c = fgetc(file);
+        if (c == EOF) break;
+        
+        // Jika bukan newline, kembalikan karakter ke stream
+        if (c != '\n') ungetc(c, file);
+    }
+
+    fclose(file);
 }
