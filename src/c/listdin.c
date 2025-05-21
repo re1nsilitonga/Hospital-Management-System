@@ -1,29 +1,122 @@
-#include "listdin.h"
 #include <stdio.h>
-#include <stdlib.h>
+#include "listdin.h"
 
-void createTable(dataAkun *da, int kapasitas) {
+void createTablePenyakit(dataPenyakit *dp, int kapasitas)
+{
+    dp->data = (Penyakit *)malloc(kapasitas * sizeof(Penyakit));
+    dp->jumlah = 0;
+    dp->kapasitas = kapasitas;
+}
+
+void dealocateTablePenyakit(dataPenyakit *dp)
+{
+    free(dp->data);
+    dp->jumlah = 0;
+    dp->kapasitas = 0;
+}
+
+void insertLastPenyakit(dataPenyakit *dp, Penyakit penyakit)
+{
+    if (dp->jumlah == dp->kapasitas)
+    {
+        dp->kapasitas *= 2;
+        dp->data = realloc(dp->data, dp->kapasitas * sizeof(Penyakit));
+        if (dp->data == NULL)
+        {
+            printf("Memory allocation failed!\n");
+            exit(1);
+        }
+    }
+    dp->data[dp->jumlah] = penyakit;
+    dp->jumlah++;
+}
+
+void createTableObat(dataObat *do_, int kapasitas)
+{
+    do_->data = (Obat *)malloc(kapasitas * sizeof(Obat));
+    do_->jumlah = 0;
+    do_->kapasitas = kapasitas;
+}
+
+void dealocateTableObat(dataObat *do_)
+{
+    free(do_->data);
+    do_->jumlah = 0;
+    do_->kapasitas = 0;
+}
+
+void insertLastObat(dataObat *do_, Obat obat)
+{
+    if (do_->jumlah == do_->kapasitas)
+    {
+        do_->kapasitas *= 2;
+        do_->data = realloc(do_->data, do_->kapasitas * sizeof(Obat));
+        if (do_->data == NULL)
+        {
+            printf("Memory allocation failed!\n");
+            exit(1);
+        }
+    }
+    do_->data[do_->jumlah] = obat;
+    do_->jumlah++;
+}
+
+void createTableObatPenyakit(dataObatPenyakit *dop, int kapasitas)
+{
+    dop->data = (ObatPenyakit *)malloc(kapasitas * sizeof(ObatPenyakit));
+    dop->jumlah = 0;
+    dop->kapasitas = kapasitas;
+}
+
+void dealocateTableObatPenyakit(dataObatPenyakit *dop)
+{
+    free(dop->data);
+    dop->jumlah = 0;
+    dop->kapasitas = 0;
+}
+
+void insertLastObatPenyakit(dataObatPenyakit *dop, ObatPenyakit op)
+{
+    if (dop->jumlah == dop->kapasitas)
+    {
+        dop->kapasitas *= 2;
+        dop->data = realloc(dop->data, dop->kapasitas * sizeof(ObatPenyakit));
+        if (dop->data == NULL)
+        {
+            printf("Memory allocation failed!\n");
+            exit(1);
+        }
+    }
+    dop->data[dop->jumlah] = op;
+    dop->jumlah++;
+}
+
+void createTableAkun(dataAkun *da, int kapasitas)
+{
     da->data = (Akun *)malloc(kapasitas * sizeof(Akun));
     da->jumlah = 0;
     da->kapasitas = kapasitas;
 }
 
-void dealocateTable(dataAkun *da) {
+void dealocateTableAkun(dataAkun *da)
+{
     free(da->data);
     da->jumlah = 0;
     da->kapasitas = 0;
 }
 
-void insertLast(dataAkun *da, Akun akun) {
-    if (da->jumlah == da->kapasitas) {
+void insertLastAkun(dataAkun *da, Akun akun)
+{
+    if (da->jumlah == da->kapasitas)
+    {
         da->kapasitas *= 2;
         da->data = realloc(da->data, da->kapasitas * sizeof(Akun));
-        if (da->data == NULL) {
+        if (da->data == NULL)
+        {
             printf("Memory allocation failed!\n");
             exit(1);
         }
     }
-
     da->data[da->jumlah] = akun;
     da->jumlah++;
 }

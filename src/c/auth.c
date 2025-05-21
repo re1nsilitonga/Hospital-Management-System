@@ -89,7 +89,7 @@ void logout(Akun *CurrentUser, boolean *isLogin)
 }
 
 // Prosedur menambahkan account ke akhir array
-void registerAccount(dataAkun *da, Akun akun) { insertLast(da, akun); }
+void registerAccount(dataAkun *da, Akun akun) { insertLastAkun(da, akun); }
 
 // Fungsi mengubah char kapital menjadi char kecil
 char toLower(char c)

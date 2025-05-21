@@ -51,16 +51,16 @@ int main(int argc, char *argv[])
 
     // Alokasi memori untuk tabel data akun, tabel penyakit, tabel obat, inisialisasi map, dan denah
     dataAkun tabelAkun;
-    createTable(&tabelAkun, 1000);
+    createTableAkun(&tabelAkun, 1000);
 
     dataPenyakit tabelPenyakit;
-    createTable(&tabelPenyakit, 1000);
+    createTablePenyakit(&tabelPenyakit, 1000);
 
     dataObat tabelObat;
-    createTable(&tabelObat, 1000);
+    createTableObat(&tabelObat, 1000);
 
     dataObatPenyakit tabelObatPenyakit;
-    createTable(&tabelObatPenyakit, 1000);
+    createTableObatPenyakit(&tabelObatPenyakit, 1000);
 
     MapAkun akunMap;
     createMapAkun(&akunMap);
@@ -160,12 +160,12 @@ int main(int argc, char *argv[])
     printf("- Lihat_ruangan <kode> : Melihat detail ruangan berdasarkan kode\n");
     printf("- Tambah_dokter : Menambahkan dokter baru\n");
     printf("- Assign_dokter : Menugaskan dokter ke ruangan\n");
-    printf("- Lihat_antrian : Melihat antrian pasien\n");
+    printf("- Lihat_semua_antrian : Melihat antrian pasien\n");
     printf("- Save : Menyimpan data ke folder\n");
     printf("- Exit : Keluar dari aplikasi\n\n");
 
     // Load data akun, penyakit, obat, obatpenyakit lalu masukkan ke map dan denah
-    if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &obatMap, &obatPenyakitMap))
+    if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &tabelObat, &obatMap, &tabelObatPenyakit, &obatPenyakitMap))
     {
         fprintf(stderr, "Gagal memuat data dari folder %s\n", folder);
         free(tabelAkun.data);
@@ -258,7 +258,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Exit") == 0)
         {
-            Exit(folder, tabelAkun.data);
+            Exit(isLogin, &tabelAkun);
         }
         else if (strcmp(input, "Save") == 0)
         {

@@ -1,7 +1,10 @@
 #ifndef USER_H
 #define USER_H
 
-typedef struct {
+#include "obat.h"
+
+typedef struct
+{
     char Username[50];
     char Password[50];
     int Id;
@@ -19,9 +22,13 @@ typedef struct {
     int KadarKolesterol;
     int KadarKolesterolLDL;
     int Trombosit;
+
+    Obat **inventoryObat;
+    int jumlahObat;
 } Akun;
 
-typedef struct {
+typedef struct
+{
     Akun *data;
     int jumlah;
     int kapasitas;
