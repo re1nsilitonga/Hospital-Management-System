@@ -273,6 +273,10 @@ int main(int argc, char *argv[])
         {
             MinumObat(&akun, isLogin, &DPP);
         }
+        else if(strcmp(input, "Penawar") == 0)
+        {
+            Penawar(&akun, isLogin, &DPP);
+        }
         else if (strcmp(input, "Exit") == 0)
         {
             Exit(isLogin, &tabelAkun);

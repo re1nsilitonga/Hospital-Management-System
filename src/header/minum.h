@@ -7,5 +7,6 @@
 #include "dataperut.h"
 
 void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien);
+void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien);
 
 #endif
