@@ -133,6 +133,12 @@ void createMapObatPenyakit(MapObatPenyakit *map)
     map->size = 0;
 }
 
+void createMapLinkedListQueue(MapLinkedListQueue *map) {
+    map->data = calloc(MAP_CAPACITY, sizeof(MapEntryLinkedListQueue));
+    map->capacity = MAP_CAPACITY;
+    map->size = 0;
+}
+
 void insertMapAkun(MapAkun *map, int key, Akun *value)
 {
     if ((float)map->size / map->capacity > MAP_LOAD_FACTOR)
@@ -221,6 +227,38 @@ void insertMapObatPenyakit(MapObatPenyakit *map, int key, ObatPenyakit *value)
     map->data[idx] = (MapEntryObatPenyakit){key, value, true};
 }
 
+void insertMapLinkedListQueue(MapLinkedListQueue *map, int key, LinkedListQueue *value) {
+    if ((float)map->size / map->capacity > MAP_LOAD_FACTOR) {
+        int new_capacity = _nextPrime(map->capacity * 2);
+        MapEntryLinkedListQueue *new_data = calloc(new_capacity, sizeof(MapEntryLinkedListQueue));
+        for (int i = 0; i < map->capacity; i++) {
+            if (map->data[i].occupied) {
+                int new_idx = map->data[i].key % new_capacity;
+                while (new_data[new_idx].occupied) {
+                    new_idx = (new_idx + 1) % new_capacity;
+                }
+                new_data[new_idx] = map->data[i];
+            }
+        }
+        free(map->data);
+        map->data = new_data;
+        map->capacity = new_capacity;
+    }
+
+    int idx = key % map->capacity;
+    int start_idx = idx;
+    while (map->data[idx].occupied && map->data[idx].key != key) {
+        idx = (idx + 1) % map->capacity;
+        if (idx == start_idx) {
+            fprintf(stderr, "MapLinkedListQueue penuh! Gagal insert key %d\n", key);
+            return;
+        }
+    }
+    if (!map->data[idx].occupied)
+        map->size++;
+    map->data[idx] = (MapEntryLinkedListQueue){key, value, true};
+}
+
 Akun *mapGetAkun(MapAkun *map, int key)
 {
     int idx = key % map->capacity;
@@ -289,6 +327,20 @@ ObatPenyakit *mapGetObatPenyakit(MapObatPenyakit *map, int key)
     return NULL;
 }
 
+LinkedListQueue *mapGetLinkedListQueue(MapLinkedListQueue *map, int key) {
+    int idx = key % map->capacity;
+    int start_idx = idx;
+    while (map->data[idx].occupied) {
+        if (map->data[idx].key == key) {
+            return map->data[idx].value;
+        }
+        idx = (idx + 1) % map->capacity;
+        if (idx == start_idx)
+            break;
+    }
+    return NULL;
+}
+
 void freeMapAkun(MapAkun *map)
 {
     free(map->data);
@@ -315,6 +367,13 @@ void freeMapObat(MapObat *map)
 
 void freeMapObatPenyakit(MapObatPenyakit *map)
 {
+    free(map->data);
+    map->data = NULL;
+    map->capacity = 0;
+    map->size = 0;
+}
+
+void freeMapLinkedListQueue(MapLinkedListQueue *map) {
     free(map->data);
     map->data = NULL;
     map->capacity = 0;
