@@ -7,6 +7,7 @@
 #include "denah.h"
 #include "queue.h"
 #include "manajer.h"
+#include "minum.h"
 #include "exit.h"
 #include "save.h"
 #include <stdio.h>
@@ -62,6 +63,16 @@ int main(int argc, char *argv[])
     dataObatPenyakit tabelObatPenyakit;
     createTableObatPenyakit(&tabelObatPenyakit, 1000);
 
+    DataPerutPasien DPP;
+    createTablePerutPasien(&DPP, 1000);
+    for (int i = 0; i < tabelAkun.jumlah; i++) {
+        if (strcmp(tabelAkun.data[i].Role, "pasien") == 0) {
+            DPP.data[DPP.jumlah].IdPasien = tabelAkun.data[i].Id;
+            CreateEmpty(&(DPP.data[DPP.jumlah].Perut));
+            DPP.jumlah++;
+        }
+    }
+    
     MapAkun akunMap;
     createMapAkun(&akunMap);
     MapPenyakit penyakitMap;
@@ -255,6 +266,10 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "Lihat_semua_antrian") == 0)
         {
             LIHAT_ANTRIAN(&hospital, &akun, isLogin);
+        }
+        else if (strcmp(input, "Minum_obat") == 0)
+        {
+            MinumObat(&akun, isLogin, &DPP);
         }
         else if (strcmp(input, "Exit") == 0)
         {
