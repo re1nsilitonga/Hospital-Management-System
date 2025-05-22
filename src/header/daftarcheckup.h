@@ -8,7 +8,7 @@
 #include "denah.h"
 
 typedef struct {
-    Map doctorQueues;
+    MapLinkedListQueue doctorQueues;
 } DoctorQueueMap;
 
 extern dataAkun tabelAkun;
