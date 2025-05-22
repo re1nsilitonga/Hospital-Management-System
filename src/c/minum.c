@@ -1,0 +1,57 @@
+#include "minum.h"
+
+void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien){
+    // Jika pengguna belum login maka tidak bisa akses
+    if (!(isLogin)) {
+        printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+        return;
+    }
+    // Jika pengguna sudah log in maka perlu validasi role
+    if (strcmp(CurrentUser->Role, "pasien") != 0){ // Bukan manager
+        printf("Menu ini hanya dapat diakses oleh pasien!\n");
+        return;
+    }
+
+    // Jika pengguna adalah pasien
+    if (CurrentUser->inventoryObat.jumlah == 0) {
+        printf("Kamu tidak memiliki obat di inventory.\n");
+        return;
+    }
+
+    printf("============ DAFTAR OBAT ============\n");
+    for (int i = 0 ; i < CurrentUser->inventoryObat.jumlah; i++){
+        printf("%d. %s\n", i+1, CurrentUser->inventoryObat.data[i].nama);
+    }
+    printf(">>> Pilih obat untuk diminum: ");
+    int pilihan;
+    scanf("%d", &pilihan);
+    flushInput();
+    pilihan = pilihan - 1;
+
+    // Jika pilihan tidak valid
+    if(pilihan < 0 || pilihan >= CurrentUser->inventoryObat.jumlah){
+        printf("Pilihan tidak valid.\n");
+        return;
+    }
+
+    // Pilihan valid
+    Obat obatDipilih = CurrentUser->inventoryObat.data[pilihan];
+    boolean found = false;
+    for (int i = 0; i < DaPerutPasien->jumlah; i++) {
+        if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id) {
+            Push(&(DaPerutPasien->data[i].Perut), obatDipilih);
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        printf("Data perut pasien tidak ditemukan.\n");
+        return;
+    }
+
+    // Hapus obat dari inventory
+    DeleteObatAt(&(CurrentUser->inventoryObat), pilihan);
+
+    printf("GLEKGLEKGLEK... %s berhasil diminum!\n", obatDipilih.nama);
+}

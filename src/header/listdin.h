@@ -3,6 +3,7 @@
 #include "user.h"
 #include "obat.h"
 #include "penyakit.h"
+#include "dataperut.h"
 
 void createTableAkun(dataAkun *da, int kapasitas);
 void dealocateTableAkun(dataAkun *da);
@@ -11,6 +12,7 @@ void insertLastAkun(dataAkun *da, Akun akun);
 void createTableObat(dataObat *do_, int kapasitas);
 void dealocateTableObat(dataObat *do_);
 void insertLastObat(dataObat *do_, Obat obat);
+void DeleteObatAt(dataObat *do_, int idx); 
 
 void createTablePenyakit(dataPenyakit *dp, int kapasitas);
 void dealocateTablePenyakit(dataPenyakit *dp);
@@ -23,5 +25,8 @@ void insertLastObatPenyakit(dataObatPenyakit *dop, ObatPenyakit op);
 void createListAkun(Akun **akun, int kapasitas);
 void dealocateListAkun(Akun **akun);
 void insertLastListAkun(Akun **akun, Akun akunBaru, int *jumlah, int *kapasitas);
+
+void createTablePerutPasien(DataPerutPasien *DPP, int kapasitas);
+void dealocateTablePerutPasien(DataPerutPasien *DPP);
 
 #endif
