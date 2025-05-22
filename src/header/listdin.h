@@ -25,4 +25,7 @@ void createListAkun(Akun **akun, int kapasitas);
 void dealocateListAkun(Akun **akun);
 void insertLastListAkun(Akun **akun, Akun akunBaru, int *jumlah, int *kapasitas);
 
+void createTablePerutPasien(DataPerutPasien *DPP, int kapasitas);
+void dealocateTablePerutPasien(DataPerutPasien *DPP);
+
 #endif
