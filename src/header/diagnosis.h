@@ -11,6 +11,6 @@
 
 int stringEquals(const char *a, const char *b);
 void copyString(char *dest, const char *src);
-void diagnosis(dataAkun *da, Map *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues);
+void diagnosis(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues);
 
 #endif
