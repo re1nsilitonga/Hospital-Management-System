@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+void flushInput();
 void stripNewline(char *input);
 void registerAccount(dataAkun *da, Akun akun);
 int findAccount(dataAkun *da, const char username[]);

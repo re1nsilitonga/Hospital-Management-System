@@ -61,6 +61,20 @@ void insertLastObat(dataObat *do_, Obat obat)
     do_->jumlah++;
 }
 
+void DeleteObatAt(dataObat *do_, int idx)
+{
+    if (idx < 0 || idx >= do_->jumlah) {
+        printf("Index di luar batas!\n");
+        return;
+    }
+
+    for (int i = idx; i < do_->jumlah - 1; i++) {
+        do_->data[i] = do_->data[i + 1];
+    }
+
+    do_->jumlah--;
+}
+
 void createTableObatPenyakit(dataObatPenyakit *dop, int kapasitas)
 {
     dop->data = (ObatPenyakit *)malloc(kapasitas * sizeof(ObatPenyakit));
@@ -152,3 +166,18 @@ void insertLastListAkun(Akun **akun, Akun akunBaru, int *jumlah, int *kapasitas)
     (*akun)[*jumlah] = akunBaru;
     (*jumlah)++;
 }
+
+void createTablePerutPasien(DataPerutPasien *DPP, int kapasitas)
+{
+    DPP->data = (PerutPasien *)malloc(kapasitas * sizeof(PerutPasien));
+    DPP->jumlah = 0;
+    DPP->kapasitas = kapasitas;
+}
+
+void dealocateTablePerutPasien(DataPerutPasien *DPP)
+{
+    free(DPP->data);
+    DPP->jumlah = 0;
+    DPP->kapasitas = 0;
+}
+
