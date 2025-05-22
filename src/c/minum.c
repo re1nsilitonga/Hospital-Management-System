@@ -55,3 +55,37 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
 
     printf("GLEKGLEKGLEK... %s berhasil diminum!\n", obatDipilih.nama);
 }
+
+void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien){
+    // Jika pengguna belum login maka tidak bisa akses
+    if (!(isLogin)) {
+        printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+        return;
+    }
+    // Jika pengguna sudah log in maka perlu validasi role
+    if (strcmp(CurrentUser->Role, "pasien") != 0){ // Bukan manager
+        printf("Menu ini hanya dapat diakses oleh pasien!\n");
+        return;
+    }
+
+    // Jika pengguna adalah pasien
+    Obat ObatBuang;
+    boolean found = false;
+    for (int i = 0; i < DaPerutPasien->jumlah; i++) {
+        if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id) {
+            if(IsEmpty(DaPerutPasien->data[i].Perut)){
+                printf("Perut kosong belum ada obat yang dimakan.\n");
+                return;
+            }
+            Pop(&(DaPerutPasien->data[i].Perut), &ObatBuang);
+            insertLastObat(&(CurrentUser->inventoryObat), ObatBuang);
+            found = true;
+            break;
+        }
+    }
+    if (!found) {
+        printf("Data perut pasien tidak ditemukan.\n");
+        return;
+    }
+    printf("UWEKKK... %s keluar dan kembali ke inventory!\n", ObatBuang.nama);
+}
