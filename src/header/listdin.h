@@ -11,6 +11,7 @@ void insertLastAkun(dataAkun *da, Akun akun);
 void createTableObat(dataObat *do_, int kapasitas);
 void dealocateTableObat(dataObat *do_);
 void insertLastObat(dataObat *do_, Obat obat);
+void DeleteObatAt(dataObat *do_, int idx); 
 
 void createTablePenyakit(dataPenyakit *dp, int kapasitas);
 void dealocateTablePenyakit(dataPenyakit *dp);
