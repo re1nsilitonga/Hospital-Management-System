@@ -120,3 +120,35 @@ void insertLastAkun(dataAkun *da, Akun akun)
     da->data[da->jumlah] = akun;
     da->jumlah++;
 }
+
+void createListAkun(Akun **akun, int kapasitas)
+{
+    *akun = (Akun *)malloc(kapasitas * sizeof(Akun));
+    if (*akun == NULL)
+    {
+        printf("Memory allocation failed!\n");
+        exit(1);
+    }
+}
+
+void dealocateListAkun(Akun **akun)
+{
+    free(*akun);
+    *akun = NULL;
+}
+
+void insertLastListAkun(Akun **akun, Akun akunBaru, int *jumlah, int *kapasitas)
+{
+    if (*jumlah == *kapasitas)
+    {
+        *kapasitas *= 2;
+        *akun = realloc(*akun, *kapasitas * sizeof(Akun));
+        if (*akun == NULL)
+        {
+            printf("Memory allocation failed!\n");
+            exit(1);
+        }
+    }
+    (*akun)[*jumlah] = akunBaru;
+    (*jumlah)++;
+}

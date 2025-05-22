@@ -23,7 +23,7 @@ typedef struct
     int KadarKolesterolLDL;
     int Trombosit;
 
-    Obat **inventoryObat;
+    dataObat inventoryObat;
     int jumlahObat;
 } Akun;
 

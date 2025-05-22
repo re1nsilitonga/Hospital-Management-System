@@ -20,4 +20,8 @@ void createTableObatPenyakit(dataObatPenyakit *dop, int kapasitas);
 void dealocateTableObatPenyakit(dataObatPenyakit *dop);
 void insertLastObatPenyakit(dataObatPenyakit *dop, ObatPenyakit op);
 
+void createListAkun(Akun **akun, int kapasitas);
+void dealocateListAkun(Akun **akun);
+void insertLastListAkun(Akun **akun, Akun akunBaru, int *jumlah, int *kapasitas);
+
 #endif

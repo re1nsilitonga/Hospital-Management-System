@@ -4,6 +4,8 @@
 #include "user.h"
 #include "queue.h"
 #include "obat.h"
+#include "penyakit.h"
+#include "listdin.h"
 #include <stdio.h>
 
 void readData(FILE *file, char *dest, int maxLen)
@@ -36,7 +38,7 @@ void readDataPenyakit(const char *line, char *dest, int maxLen, int *pos)
     }
 }
 
-void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *data_obat)
+void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *data_obat, MapObat *map_obat)
 {
     FILE *file = fopen(filename, "r");
     if (file == NULL)
@@ -87,7 +89,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
             ruang->jumlahPasien = 0;
             snprintf(ruang->kode, sizeof(ruang->kode), "%c%d", 'A' + i, j + 1);
 
-            // Inisialisasi antrian
             createQueue(&ruang->antrian);
             ruang->antrian.kapasitas = kapasitasAntrian;
 
@@ -107,18 +108,11 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                 continue;
             pos++;
 
-            // Alokasi memori untuk array pasien dalam ruangan
-            ruang->pasien = malloc(hospital->kapasitasRuang * sizeof(Akun *));
-            if (ruang->pasien == NULL)
-            {
-                printf("Gagal mengalokasikan memori untuk pasien\n");
-                exit(1);
-            }
+            createListAkun(&ruang->pasien, hospital->kapasitasRuang);
+            int jumlahPasien = 0;
+            int kapasitasPasien = hospital->kapasitasRuang;
 
-            int pasien_count = 0;
-
-            // Proses pasien dalam ruangan
-            while (line[pos] != '\0' && pasien_count < hospital->kapasitasRuang)
+            while (line[pos] != '\0' && jumlahPasien < hospital->kapasitasRuang)
             {
                 while (line[pos] == ' ')
                     pos++;
@@ -130,16 +124,14 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     Akun *pasien = mapGetAkun(map, pasien_id);
                     if (pasien != NULL)
                     {
-                        ruang->pasien[pasien_count] = pasien;
-                        pasien_count++;
+                        insertLastListAkun(&ruang->pasien, *pasien, &jumlahPasien, &kapasitasPasien);
                     }
                 }
                 while (line[pos] != ' ' && line[pos] != '\0')
                     pos++;
             }
-            ruang->jumlahPasien = pasien_count;
+            ruang->jumlahPasien = jumlahPasien;
 
-            // Proses pasien dalam antrian (jika ada lebih dari kapasitas ruangan)
             while (line[pos] != '\0')
             {
                 while (line[pos] == ' ')
@@ -159,22 +151,19 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     pos++;
             }
         }
-        // Proses informasi obat di inventory pasien
         else if (line_number >= 3 + hospital->panjang * hospital->lebar)
         {
-            static int jumlah_pasien_inventory = -1; // diset saat baris pertama inventory terbaca
+            static int jumlah_pasien_inventory = -1;
             static int baris_inventory_diproses = 0;
 
             if (jumlah_pasien_inventory == -1)
             {
-                // Baris pertama bagian inventory (baris 9)
                 jumlah_pasien_inventory = atoi(line);
             }
             else if (baris_inventory_diproses < jumlah_pasien_inventory)
             {
                 int pos = 0;
 
-                // Ambil ID pasien
                 int pasien_id = atoi(&line[pos]);
                 while (line[pos] != ' ' && line[pos] != '\0')
                     pos++;
@@ -185,14 +174,11 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                 if (pasien == NULL)
                 {
                     baris_inventory_diproses++;
-                    return;
+                    continue;
                 }
 
-                // Inisialisasi inventory pasien (array of Obat*)
-                pasien->inventoryObat = malloc(10 * sizeof(Obat *)); // kapasitas awal
-                pasien->jumlahObat = 0;
+                createTableObat(&pasien->inventoryObat, 5);
 
-                // Baca ID obat satu per satu
                 while (line[pos] != '\0')
                 {
                     while (line[pos] == ' ')
@@ -204,14 +190,10 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     while (line[pos] != ' ' && line[pos] != '\0')
                         pos++;
 
-                    // Cari pointer ke obat dari master dataObat
-                    for (int k = 0; k < data_obat->jumlah; k++)
+                    Obat *obat = mapGetObat(map_obat, obat_id);
+                    if (obat != NULL)
                     {
-                        if (data_obat->data[k].id == obat_id)
-                        {
-                            pasien->inventoryObat[pasien->jumlahObat++] = &data_obat->data[k];
-                            break;
-                        }
+                        insertLastObat(&pasien->inventoryObat, *obat);
                     }
                 }
 
@@ -263,10 +245,9 @@ boolean loadData(
         Akun akun;
         char buffer[100];
 
-        // Baca ID
         readData(file, buffer, sizeof(buffer));
         if (feof(file))
-            break; // Keluar jika sudah EOF
+            break;
         akun.Id = atoi(buffer);
 
         readData(file, akun.Username, sizeof(akun.Username));
@@ -307,43 +288,34 @@ boolean loadData(
         readData(file, buffer, sizeof(buffer));
         akun.Trombosit = buffer[0] ? atoi(buffer) : -1;
 
-        // Menyimpan akun ke array dan meningkatkan jumlah
         da->data[da->jumlah++] = akun;
-
-        // Insert akun ke dalam Map
         insertMapAkun(mapAkun, akun.Id, &da->data[da->jumlah - 1]);
 
-        // Cek apakah sudah mencapai EOF setelah membaca semua field
         int c = fgetc(file);
         if (c == EOF)
             break;
 
-        // Jika bukan newline, kembalikan karakter ke stream
         if (c != '\n')
             ungetc(c, file);
     }
 
     fclose(file);
 
-    // Setelah akun dimuat, load data obat
     if (loadDataObat(daObat, folder, mapObat) == false)
     {
         return false;
     }
 
-    // Setelah data obat, load data rumah sakit
-    if (!loadHospitalData(hospital, folder, da, mapAkun, daObat))
+    if (!loadHospitalData(hospital, folder, da, mapAkun, daObat, mapObat))
     {
         return false;
     }
 
-    // Setelah data rumah sakit, load data penyakit
     if (!loadDataPenyakit(daPenyakit, folder, mapPenyakit))
     {
         return false;
     }
 
-    // Setelah data penyakit, load data obat penyakit
     if (loadDataObatPenyakit(daObatPenyakit, folder, mapObatPenyakit) == false)
     {
         return false;
@@ -352,12 +324,12 @@ boolean loadData(
     return true;
 }
 
-boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat)
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat)
 {
     char path[256];
     snprintf(path, sizeof(path), "%s/config.txt", folder);
 
-    read_config(path, hospital, map, data_obat);
+    read_config(path, hospital, map, data_obat, map_obat);
     return true;
 }
 
@@ -374,11 +346,10 @@ boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, MapPenyak
     }
 
     char line[512];
-    fgets(line, sizeof(line), file); // Skip header baris pertama
+    fgets(line, sizeof(line), file); // Skip header
 
     while (fgets(line, sizeof(line), file))
     {
-        // Lewati baris kosong
         if (line[0] == '\n' || line[0] == '\r' || line[0] == '\0')
             continue;
 
@@ -395,7 +366,7 @@ boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, MapPenyak
 
         int pos = 0;
         char buf[100];
-        Penyakit penyakit = {0}; // Inisialisasi ke 0
+        Penyakit penyakit = {0};
 
         readDataPenyakit(line, buf, sizeof(buf), &pos);
         if (buf[0] == '\0')
@@ -499,7 +470,6 @@ boolean loadDataObat(dataObat *daObat, const char *folder, MapObat *mapObat)
         char buf[100];
         Obat obat = {0};
 
-        // Ambil obat_id
         int i = 0;
         while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && i < 99)
             buf[i++] = line[pos++];
@@ -509,7 +479,6 @@ boolean loadDataObat(dataObat *daObat, const char *folder, MapObat *mapObat)
         if (line[pos] == ';')
             pos++;
 
-        // Ambil nama_obat
         i = 0;
         while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && i < 63)
             obat.nama[i++] = line[pos++];
@@ -558,7 +527,6 @@ boolean loadDataObatPenyakit(dataObatPenyakit *daObatPenyakit, const char *folde
         char buf[100];
         ObatPenyakit op = {0};
 
-        // Ambil obat_id
         int i = 0;
         while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && i < 99)
             buf[i++] = line[pos++];
@@ -568,7 +536,6 @@ boolean loadDataObatPenyakit(dataObatPenyakit *daObatPenyakit, const char *folde
         if (line[pos] == ';')
             pos++;
 
-        // Ambil penyakit_id
         i = 0;
         while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && i < 99)
             buf[i++] = line[pos++];
@@ -578,7 +545,6 @@ boolean loadDataObatPenyakit(dataObatPenyakit *daObatPenyakit, const char *folde
         if (line[pos] == ';')
             pos++;
 
-        // Ambil urutan_minum
         i = 0;
         while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && i < 99)
             buf[i++] = line[pos++];

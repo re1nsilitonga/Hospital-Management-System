@@ -259,6 +259,7 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "Exit") == 0)
         {
             Exit(isLogin, &tabelAkun);
+            break;
         }
         else if (strcmp(input, "Save") == 0)
         {
@@ -272,7 +273,8 @@ int main(int argc, char *argv[])
         }
         else
         {
-            break;
+            printf("Perintah tidak dikenali. Silakan coba lagi.\n");
+            printf("Masukkan perintah 'EXIT' untuk mengakhiri program.\n");
         }
     }
 

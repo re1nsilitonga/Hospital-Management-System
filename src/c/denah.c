@@ -95,7 +95,7 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
         printf("Pasien:\n");
         for (int i = 0; i < ruangan->jumlahPasien; i++)
         {
-            printf("- %s\n", ruangan->pasien[i]->Username);
+            printf("- %s\n", ruangan->pasien[i].Username);
         }
     }
     else

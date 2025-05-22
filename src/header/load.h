@@ -25,7 +25,7 @@ boolean loadData(
     dataObatPenyakit *daObatPenyakit,
     MapObatPenyakit *mapObatPenyakit);
 
-boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *mapAkun, dataObat *data_obat);
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat);
 boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, MapPenyakit *mapPenyakit);
 boolean loadDataObat(dataObat *daObat, const char *folder, MapObat *mapObat);
 boolean loadDataObatPenyakit(dataObatPenyakit *daObatPenyakit, const char *folder, MapObatPenyakit *mapObatPenyakit);

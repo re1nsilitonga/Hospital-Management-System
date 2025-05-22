@@ -37,7 +37,7 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
             {
                 for (int k = 0; k < ruangan->jumlahPasien; ++k)
                 {
-                    printf("  %d. %s\n", k + 1, ruangan->pasien[k]->Username);
+                    printf("  %d. %s\n", k + 1, ruangan->pasien[k].Username);
                 }
             }
             else

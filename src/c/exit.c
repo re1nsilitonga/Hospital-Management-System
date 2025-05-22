@@ -2,7 +2,6 @@
 
 void Exit(boolean IsLogin, dataAkun *da)
 {
-    printf(">>> EXIT\n");
     if (IsLogin)
     {
         char respon;

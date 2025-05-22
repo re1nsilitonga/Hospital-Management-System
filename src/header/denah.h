@@ -13,7 +13,7 @@ typedef struct
     char kode[13];
     int jumlahPasien;
     Akun *dokter;
-    Akun **pasien;
+    Akun *pasien;
     Queue antrian;
 } Ruangan;
 
