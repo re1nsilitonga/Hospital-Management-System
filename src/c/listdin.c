@@ -166,3 +166,18 @@ void insertLastListAkun(Akun **akun, Akun akunBaru, int *jumlah, int *kapasitas)
     (*akun)[*jumlah] = akunBaru;
     (*jumlah)++;
 }
+
+void createTablePerutPasien(DataPerutPasien *DPP, int kapasitas)
+{
+    DPP->data = (PerutPasien *)malloc(kapasitas * sizeof(PerutPasien));
+    DPP->jumlah = 0;
+    DPP->kapasitas = kapasitas;
+}
+
+void dealocateTablePerutPasien(DataPerutPasien *DPP)
+{
+    free(DPP->data);
+    DPP->jumlah = 0;
+    DPP->kapasitas = 0;
+}
+
