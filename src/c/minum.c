@@ -53,5 +53,5 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     // Hapus obat dari inventory
     DeleteObatAt(&(CurrentUser->inventoryObat), pilihan);
 
-    printf("GLEKGLEKGLEK... '%s' berhasil diminum!\n", obatDipilih.nama);
+    printf("GLEKGLEKGLEK... %s berhasil diminum!\n", obatDipilih.nama);
 }
