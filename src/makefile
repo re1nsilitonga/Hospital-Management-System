@@ -1,6 +1,6 @@
 CC = gcc
 CFLAGS = -Iheader -Ic
-SRC = c/auth.c c/listdin.c c/set.c c/load.c c/map.c c/denah.c c/manajer.c c/queue.c main.c
+SRC = c/auth.c c/listdin.c c/set.c c/load.c c/map.c c/denah.c c/manajer.c c/queue.c c/lihat.c main.c
 OBJ = $(SRC:.c=.o)
 EXEC = main
 

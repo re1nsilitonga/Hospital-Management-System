@@ -11,6 +11,8 @@
 #include <string.h>
 
 void stripNewline(char *input);
+char toLower(char c);
+void toLowerString(char *str);
 void registerAccount(dataAkun *da, Akun akun);
 int findAccount(dataAkun *da, const char username[]);
 
