@@ -1,0 +1,22 @@
+#ifndef DAFTARCHECKUP_H
+#define DAFTARCHECKUP_H
+
+#include "boolean.h"
+#include "user.h"
+#include "linkedlist.h"
+#include "map.h"
+#include "denah.h"
+
+typedef struct {
+    Map doctorQueues;
+} DoctorQueueMap;
+
+extern dataAkun tabelAkun;
+extern Akun *findDoctorById(int idDokter, dataAkun *da);
+extern boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm);
+void createDoctorQueueMap(DoctorQueueMap *dqm);
+void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital);
+void displayPatientQueue(Akun *pasien, DoctorQueueMap *dqm);
+void freeDoctorQueueMap(DoctorQueueMap *dqm);
+
+#endif
