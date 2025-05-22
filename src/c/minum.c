@@ -1,4 +1,4 @@
-#include "MinumObat.h"
+#include "minum.h"
 
 void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien){
     // Jika pengguna belum login maka tidak bisa akses

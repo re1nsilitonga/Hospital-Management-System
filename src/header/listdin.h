@@ -3,6 +3,7 @@
 #include "user.h"
 #include "obat.h"
 #include "penyakit.h"
+#include "dataperut.h"
 
 void createTableAkun(dataAkun *da, int kapasitas);
 void dealocateTableAkun(dataAkun *da);
