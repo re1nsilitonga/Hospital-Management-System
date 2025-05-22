@@ -142,7 +142,7 @@ boolean parsePenyakitCSVLine(char *line, Penyakit *p) {
     return (field_idx == 21);
 }
 
-void diagnosis(dataAkun *da, Map *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues) {
+void diagnosis(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues) {
     if (!stringEquals(CurrentUser->Role, "dokter")) {
         printf("Akses ditolak! Fitur ini hanya untuk dokter.\n");
         return;
