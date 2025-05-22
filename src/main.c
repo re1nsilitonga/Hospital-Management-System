@@ -65,14 +65,7 @@ int main(int argc, char *argv[])
 
     DataPerutPasien DPP;
     createTablePerutPasien(&DPP, 1000);
-    for (int i = 0; i < tabelAkun.jumlah; i++) {
-        if (strcmp(tabelAkun.data[i].Role, "pasien") == 0) {
-            DPP.data[DPP.jumlah].IdPasien = tabelAkun.data[i].Id;
-            CreateEmpty(&(DPP.data[DPP.jumlah].Perut));
-            DPP.jumlah++;
-        }
-    }
-    
+
     MapAkun akunMap;
     createMapAkun(&akunMap);
     MapPenyakit penyakitMap;
@@ -190,6 +183,15 @@ int main(int argc, char *argv[])
     Akun akun;
     initAkun(&akun);
 
+    // Data Perut Pasien
+    for (int i = 0; i < tabelAkun.jumlah; i++) {
+        if (strcmp(tabelAkun.data[i].Role, "pasien") == 0) {
+            CreateEmpty(&(DPP.data[DPP.jumlah].Perut));
+            DPP.data[DPP.jumlah].IdPasien = tabelAkun.data[i].Id;
+            DPP.jumlah++;
+        }
+    }
+    
     // Menu utama
     for (;;)
     {
