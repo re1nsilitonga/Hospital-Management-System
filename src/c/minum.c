@@ -1,6 +1,17 @@
 #include "minum.h"
 
-void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien){
+void InitPerut(dataAkun *da, DataPerutPasien *DPP){
+    // Data Perut Pasien
+    for (int i = 0; i < da->jumlah; i++) {
+        if (strcmp(da->data[i].Role, "pasien") == 0) {
+            CreateEmpty(&(DPP->data[DPP->jumlah].Perut));
+            DPP->data[DPP->jumlah].IdPasien = da->data[i].Id;
+            DPP->jumlah++;
+        }
+    }
+}
+
+void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien, dataAkun *da){
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin)) {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
@@ -35,6 +46,7 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     }
 
     // Pilihan valid
+    InitPerut(da, DaPerutPasien);
     Obat obatDipilih = CurrentUser->inventoryObat.data[pilihan];
     boolean found = false;
     for (int i = 0; i < DaPerutPasien->jumlah; i++) {
@@ -56,7 +68,7 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     printf("GLEKGLEKGLEK... %s berhasil diminum!\n", obatDipilih.nama);
 }
 
-void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien){
+void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien, dataAkun *da){
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin)) {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
@@ -69,6 +81,7 @@ void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien)
     }
 
     // Jika pengguna adalah pasien
+    InitPerut(da, DaPerutPasien);
     Obat ObatBuang;
     boolean found = false;
     for (int i = 0; i < DaPerutPasien->jumlah; i++) {
