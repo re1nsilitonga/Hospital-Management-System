@@ -10,10 +10,11 @@
 #include "minum.h"
 #include "exit.h"
 #include "save.h"
+#include "pasien.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <locale.h>
-#include <string.h> // Untuk strlen, strcasecmp
+#include <string.h>
 
 // Fungsi bantu buat ubah string input jadi Capitalize (depannya kapital, sisanya kecil)
 void capitalizeCommand(char *str)
@@ -184,14 +185,16 @@ int main(int argc, char *argv[])
     initAkun(&akun);
 
     // Data Perut Pasien
-    for (int i = 0; i < tabelAkun.jumlah; i++) {
-        if (strcmp(tabelAkun.data[i].Role, "pasien") == 0) {
+    for (int i = 0; i < tabelAkun.jumlah; i++)
+    {
+        if (strcmp(tabelAkun.data[i].Role, "pasien") == 0)
+        {
             CreateEmpty(&(DPP.data[DPP.jumlah].Perut));
             DPP.data[DPP.jumlah].IdPasien = tabelAkun.data[i].Id;
             DPP.jumlah++;
         }
     }
-    
+
     // Menu utama
     for (;;)
     {
@@ -268,6 +271,10 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "Lihat_semua_antrian") == 0)
         {
             LIHAT_ANTRIAN(&hospital, &akun, isLogin);
+        }
+        else if (strcmp(input, "Antrian_saya") == 0)
+        {
+            antrianSaya(&hospital, &akun, isLogin);
         }
         else if (strcmp(input, "Minum_obat") == 0)
         {
