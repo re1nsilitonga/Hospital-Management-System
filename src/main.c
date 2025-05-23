@@ -263,7 +263,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Tambah_dokter") == 0)
         {
-            TambahDokter(&tabelAkun, &akun, isLogin);
+            TambahDokter(&tabelAkun, &akunMap,&akun, isLogin);
         }
         else if (strcmp(input, "Assign_dokter") == 0)
         {

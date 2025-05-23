@@ -13,7 +13,7 @@
 
 void flushInput();
 void stripNewline(char *input);
-void registerAccount(dataAkun *da, MapAkun *akunMap, Akun akun);
+void registerAccount(dataAkun *da, MapAkun *akunMap, Akun *akun);
 int findAccount(dataAkun *da, const char username[]);
 
 void login(dataAkun *da, Akun *akun, boolean *isLogin);
