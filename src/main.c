@@ -167,6 +167,8 @@ int main(int argc, char *argv[])
     printf("- Assign_dokter : Menugaskan dokter ke ruangan\n");
     printf("- Lihat_semua_antrian : Melihat antrian pasien\n");
     printf("- Antrian : Melihat status antrian Anda\n");
+    printf("- Minum_obat : Meminum obat di inventory\n");
+    printf("- Penawar : Mengeluarkan kembali obat di perut ke inventory\n");
     printf("- Save : Menyimpan data ke folder\n");
     printf("- Exit : Keluar dari aplikasi\n\n");
 
