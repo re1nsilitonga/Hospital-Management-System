@@ -10,4 +10,8 @@ id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;tek
 9;richard;r1chard;pasien;COVID-19;36.8;114;74;61;94.6;100;80.6;173;152;139;386
 10;henry;h3nry;pasien;Anemia;36.2;103;87;65;96.6;102;72.3;184;150;91;292
 11;a;b;dokter;Influenza;;;;;;;;;;;
-12;hello;hi;pasien;;;;;;;;;;;;
+12;matthaus;m4tthaus;pasien;Hipertensi;36.5;120;80;70;97.0;140;70.0;175;200;100;350
+13;klaasen;k1aasen;pasien;Diabetes Mellitus;36.7;110;75;72;96.5;160;68.0;170;210;90;340
+14;haaland;h4aland;pasien;Anemia;36.3;100;70;68;95.8;150;75.0;185;180;80;320
+15;mbappe;m4bappe;pasien;COVID-19;36.8;130;85;75;98.0;155;65.0;160;220;110;360
+16;neymar;n3ymar;pasien;Diabetes Mellitus;36.4;115;78;74;97.5;145;72.0;165;195;95;330

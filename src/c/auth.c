@@ -89,7 +89,10 @@ void logout(Akun *CurrentUser, boolean *isLogin)
 }
 
 // Prosedur menambahkan account ke akhir array
-void registerAccount(dataAkun *da, Akun akun) { insertLastAkun(da, akun); }
+void registerAccount(dataAkun *da, MapAkun *akunMap, Akun *akun) { 
+    insertLastAkun(da, *akun); 
+    insertMapAkun(akunMap, akun->Id, akun);
+}
 
 // Fungsi mengubah char kapital menjadi char kecil
 char toLower(char c)
@@ -123,7 +126,7 @@ int containsNumber(const char *str)
 }
 
 // Prosedur register akun untuk pasien
-void regist(dataAkun *da, boolean isLogin)
+void regist(dataAkun *da, MapAkun *akunMap,boolean isLogin)
 {
     // Jika pengguna sudah login maka tidak bisa register
     if (isLogin)
@@ -178,13 +181,13 @@ void regist(dataAkun *da, boolean isLogin)
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);
     strcpy(akunBaru.Role, "pasien");
-    registerAccount(da, akunBaru);
+    registerAccount(da, akunMap, &akunBaru);
     printf("Registrasi berhasil! Pasien %s telah ditambahkan.\n", username);
     freeSet(&st);
 }
 
 // Prosedur penambahan akun dokter (hanya bisa diakses manager)
-void TambahDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
+void TambahDokter(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, boolean isLogin)
 {
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin))
@@ -245,7 +248,7 @@ void TambahDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);
     strcpy(akunBaru.Role, "dokter");
-    registerAccount(da, akunBaru);
+    registerAccount(da, akunMap, &akunBaru);
     printf("Registrasi berhasil! Dokter %s telah ditambahkan.\n", username);
     freeSet(&st);
 }

@@ -10,10 +10,11 @@
 #include "minum.h"
 #include "exit.h"
 #include "save.h"
+#include "pasien.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <locale.h>
-#include <string.h> // Untuk strlen, strcasecmp
+#include <string.h>
 
 // Fungsi bantu buat ubah string input jadi Capitalize (depannya kapital, sisanya kecil)
 void capitalizeCommand(char *str)
@@ -165,6 +166,7 @@ int main(int argc, char *argv[])
     printf("- Tambah_dokter : Menambahkan dokter baru\n");
     printf("- Assign_dokter : Menugaskan dokter ke ruangan\n");
     printf("- Lihat_semua_antrian : Melihat antrian pasien\n");
+    printf("- Antrian : Melihat status antrian Anda\n");
     printf("- Save : Menyimpan data ke folder\n");
     printf("- Exit : Keluar dari aplikasi\n\n");
 
@@ -182,7 +184,7 @@ int main(int argc, char *argv[])
     boolean isLogin = false;
     Akun akun;
     initAkun(&akun);
-    
+
     // Menu utama
     for (;;)
     {
@@ -205,7 +207,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Register") == 0)
         {
-            regist(&tabelAkun, isLogin);
+            regist(&tabelAkun, &akunMap,isLogin);
         }
         else if (strcmp(input, "Help") == 0)
         {
@@ -250,7 +252,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Tambah_dokter") == 0)
         {
-            TambahDokter(&tabelAkun, &akun, isLogin);
+            TambahDokter(&tabelAkun, &akunMap,&akun, isLogin);
         }
         else if (strcmp(input, "Assign_dokter") == 0)
         {
@@ -260,11 +262,15 @@ int main(int argc, char *argv[])
         {
             LIHAT_ANTRIAN(&hospital, &akun, isLogin);
         }
+        else if (strcmp(input, "Antrian") == 0)
+        {
+            antrianSaya(&hospital, &akun, isLogin);
+        }
         else if (strcmp(input, "Minum_obat") == 0)
         {
             MinumObat(&akun, isLogin, &DPP, &tabelAkun);
         }
-        else if(strcmp(input, "Penawar") == 0)
+        else if (strcmp(input, "Penawar") == 0)
         {
             Penawar(&akun, isLogin, &DPP, &tabelAkun);
         }
@@ -280,7 +286,7 @@ int main(int argc, char *argv[])
             if (fgets(folderName, sizeof(folderName), stdin))
             {
                 folderName[strcspn(folderName, "\n")] = 0;
-                Save(folderName, tabelAkun);
+                Save(folder, folderName, tabelAkun, hospital);
             }
         }
         else
