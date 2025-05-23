@@ -218,7 +218,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Register") == 0)
         {
-            regist(&tabelAkun, isLogin);
+            regist(&tabelAkun, &akunMap,isLogin);
         }
         else if (strcmp(input, "Help") == 0)
         {
