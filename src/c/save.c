@@ -8,7 +8,7 @@
 #include "queue.h"
 #include "save.h"
 
-void Save(const char *folderName, dataAkun akunData, Denah denah)
+void Save(const char *sourceFolder, const char *folderName, dataAkun akunData, Denah denah)
 {
     struct stat st = {0};
     char folderPath[256];
@@ -39,6 +39,7 @@ void Save(const char *folderName, dataAkun akunData, Denah denah)
     }
     SaveUser(folderName, akunData);
     SaveKonfig(folderName, denah, akunData);
+    CopyStaticFiles(sourceFolder, folderName);
 }
 
 void SaveUser(const char *folderName, dataAkun akunData)
@@ -190,4 +191,44 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
     }
 
     fclose(f);
+}
+
+void CopyFile(const char *srcPath, const char *destPath) {
+    FILE *src = fopen(srcPath, "rb");
+    if (!src) {
+        perror("Gagal membuka file sumber");
+        return;
+    }
+
+    FILE *dst = fopen(destPath, "wb");
+    if (!dst) {
+        perror("Gagal membuka file tujuan");
+        fclose(src);
+        return;
+    }
+
+    char buffer[1024];
+    size_t bytes;
+    while ((bytes = fread(buffer, 1, sizeof(buffer), src)) > 0) {
+        fwrite(buffer, 1, bytes, dst);
+    }
+
+    fclose(src);
+    fclose(dst);
+}
+
+void CopyStaticFiles(const char* sourceFolder, const char* targetFolder) {
+    char src[256], dst[256];
+
+    snprintf(src, sizeof(src), "%s/obat.csv", sourceFolder);
+    snprintf(dst, sizeof(dst), "%s/obat.csv", targetFolder);
+    CopyFile(src, dst);
+
+    snprintf(src, sizeof(src), "%s/penyakit.csv", sourceFolder);
+    snprintf(dst, sizeof(dst), "%s/penyakit.csv", targetFolder);
+    CopyFile(src, dst);
+
+    snprintf(src, sizeof(src), "%s/obat_penyakit.csv", sourceFolder);
+    snprintf(dst, sizeof(dst), "%s/obat_penyakit.csv", targetFolder);
+    CopyFile(src, dst);
 }
