@@ -6,19 +6,20 @@
 #include "set.h"
 #include "denah.h"
 #include "user.h"
+#include "map.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 void flushInput();
 void stripNewline(char *input);
-void registerAccount(dataAkun *da, Akun akun);
+void registerAccount(dataAkun *da, MapAkun *akunMap, Akun akun);
 int findAccount(dataAkun *da, const char username[]);
 
 void login(dataAkun *da, Akun *akun, boolean *isLogin);
 void logout(Akun *CurrentUser, boolean *isLogin);
-void regist(dataAkun *da, boolean isLogin);
-void TambahDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin);
+void regist(dataAkun *da, MapAkun *akunMap, boolean isLogin);
+void TambahDokter(dataAkun *da, MapAkun *akunMap,Akun *CurrentUser, boolean isLogin);
 void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLogin);
 
 void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin);
