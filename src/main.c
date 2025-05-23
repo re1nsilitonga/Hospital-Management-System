@@ -166,6 +166,7 @@ int main(int argc, char *argv[])
     printf("- Tambah_dokter : Menambahkan dokter baru\n");
     printf("- Assign_dokter : Menugaskan dokter ke ruangan\n");
     printf("- Lihat_semua_antrian : Melihat antrian pasien\n");
+    printf("- Antrian : Melihat status antrian Anda\n");
     printf("- Save : Menyimpan data ke folder\n");
     printf("- Exit : Keluar dari aplikasi\n\n");
 
@@ -272,7 +273,7 @@ int main(int argc, char *argv[])
         {
             LIHAT_ANTRIAN(&hospital, &akun, isLogin);
         }
-        else if (strcmp(input, "Antrian_saya") == 0)
+        else if (strcmp(input, "Antrian") == 0)
         {
             antrianSaya(&hospital, &akun, isLogin);
         }
@@ -280,7 +281,7 @@ int main(int argc, char *argv[])
         {
             MinumObat(&akun, isLogin, &DPP);
         }
-        else if(strcmp(input, "Penawar") == 0)
+        else if (strcmp(input, "Penawar") == 0)
         {
             Penawar(&akun, isLogin, &DPP);
         }
