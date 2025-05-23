@@ -297,7 +297,7 @@ int main(int argc, char *argv[])
             if (fgets(folderName, sizeof(folderName), stdin))
             {
                 folderName[strcspn(folderName, "\n")] = 0;
-                Save(folderName, tabelAkun);
+                Save(folderName, tabelAkun, hospital);
             }
         }
         else
