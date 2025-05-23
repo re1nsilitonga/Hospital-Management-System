@@ -12,6 +12,7 @@ void InitPerut(dataAkun *da, DataPerutPasien *DPP){
 }
 
 void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien, dataAkun *da){
+    int idx;
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin)) {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
@@ -23,15 +24,21 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
         return;
     }
 
+    for (int i = 0 ; i < da->jumlah ; i++){
+        if(da->data[i].Id == CurrentUser->Id){
+            idx = i;
+        }
+    }
+
     // Jika pengguna adalah pasien
-    if (CurrentUser->inventoryObat.jumlah == 0) {
+    if (da->data[idx].inventoryObat.jumlah == 0) {
         printf("Kamu tidak memiliki obat di inventory.\n");
         return;
     }
 
     printf("============ DAFTAR OBAT ============\n");
-    for (int i = 0 ; i < CurrentUser->inventoryObat.jumlah; i++){
-        printf("%d. %s\n", i+1, CurrentUser->inventoryObat.data[i].nama);
+    for (int i = 0 ; i < da->data[idx].inventoryObat.jumlah; i++){
+        printf("%d. %s\n", i+1, da->data[idx].inventoryObat.data[i].nama);
     }
     printf(">>> Pilih obat untuk diminum: ");
     int pilihan;
@@ -40,14 +47,14 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     pilihan = pilihan - 1;
 
     // Jika pilihan tidak valid
-    if(pilihan < 0 || pilihan >= CurrentUser->inventoryObat.jumlah){
+    if(pilihan < 0 || pilihan >= da->data[idx].inventoryObat.jumlah){
         printf("Pilihan tidak valid.\n");
         return;
     }
 
     // Pilihan valid
     InitPerut(da, DaPerutPasien);
-    Obat obatDipilih = CurrentUser->inventoryObat.data[pilihan];
+    Obat obatDipilih = da->data[idx].inventoryObat.data[pilihan];
     boolean found = false;
     for (int i = 0; i < DaPerutPasien->jumlah; i++) {
         if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id) {
@@ -63,7 +70,7 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     }
 
     // Hapus obat dari inventory
-    DeleteObatAt(&(CurrentUser->inventoryObat), pilihan);
+    DeleteObatAt(&(da->data[idx].inventoryObat), pilihan);
 
     printf("GLEKGLEKGLEK... %s berhasil diminum!\n", obatDipilih.nama);
 }
@@ -91,7 +98,6 @@ void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien,
                 return;
             }
             Pop(&(DaPerutPasien->data[i].Perut), &ObatBuang);
-            insertLastObat(&(CurrentUser->inventoryObat), ObatBuang);
             found = true;
             break;
         }
@@ -99,6 +105,13 @@ void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien,
     if (!found) {
         printf("Data perut pasien tidak ditemukan.\n");
         return;
+    }
+
+    // Tambah obat ke inventory
+    for (int i = 0 ; i < da->jumlah ; i++){
+        if(da->data[i].Id == CurrentUser->Id){
+            insertLastObat(&(da->data[i].inventoryObat), ObatBuang);
+        }
     }
     printf("UWEKKK... %s keluar dan kembali ke inventory!\n", ObatBuang.nama);
 }
