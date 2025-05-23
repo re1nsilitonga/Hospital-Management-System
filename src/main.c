@@ -185,17 +185,6 @@ int main(int argc, char *argv[])
     Akun akun;
     initAkun(&akun);
 
-    // Data Perut Pasien
-    for (int i = 0; i < tabelAkun.jumlah; i++)
-    {
-        if (strcmp(tabelAkun.data[i].Role, "pasien") == 0)
-        {
-            CreateEmpty(&(DPP.data[DPP.jumlah].Perut));
-            DPP.data[DPP.jumlah].IdPasien = tabelAkun.data[i].Id;
-            DPP.jumlah++;
-        }
-    }
-
     // Menu utama
     for (;;)
     {
@@ -279,11 +268,11 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Minum_obat") == 0)
         {
-            MinumObat(&akun, isLogin, &DPP);
+            MinumObat(&akun, isLogin, &DPP, &tabelAkun);
         }
         else if (strcmp(input, "Penawar") == 0)
         {
-            Penawar(&akun, isLogin, &DPP);
+            Penawar(&akun, isLogin, &DPP, &tabelAkun);
         }
         else if (strcmp(input, "Exit") == 0)
         {
