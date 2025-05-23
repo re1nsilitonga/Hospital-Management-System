@@ -1,5 +1,6 @@
 #include <string.h>
 #include "user.h"
+#include "listdin.h"
 
 // Fungsi inisialisasi akun
 void initAkun(Akun *a) {
@@ -23,4 +24,9 @@ void initAkun(Akun *a) {
     a->KadarKolesterol = -1;
     a->KadarKolesterolLDL = -1;
     a->Trombosit = -1;
+    
+    dataObat do_;
+    createTableObat(&do_, 1000);
+    a->inventoryObat = do_;
+    a->jumlahObat = 0;
 }
