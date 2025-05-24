@@ -11,6 +11,7 @@
 #include "exit.h"
 #include "save.h"
 #include "pasien.h"
+#include "cariuser.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <locale.h>
@@ -259,6 +260,19 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "Assign_dokter") == 0)
         {
             AssignDokter(&hospital, &tabelAkun, &akun, isLogin);
+        }
+        else if (strcmp(input, "Cari_user") == 0)
+        {
+            sortID(&tabelAkun, true);
+            cariUser(&tabelAkun, &akun, isLogin);
+        }
+        else if (strcmp(input, "Cari_pasien") == 0)
+        {
+            cariPasien(&tabelAkun, &akun, isLogin);
+        }
+        else if (strcmp(input, "Cari_dokter") == 0)
+        {
+            cariDokter(&tabelAkun, &akun, isLogin);
         }
         else if (strcmp(input, "Lihat_semua_antrian") == 0)
         {
