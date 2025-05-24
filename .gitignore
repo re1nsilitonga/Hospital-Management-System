@@ -1,2 +1,13 @@
 build/
 main
+
+# Ignore object files
+*.o
+
+# Ignore executables
+*.exe
+
+# Ignore compiled files
+/src/c/*.o
+/src/*.o
+a.out
