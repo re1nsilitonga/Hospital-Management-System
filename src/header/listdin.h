@@ -8,6 +8,7 @@
 void createTableAkun(dataAkun *da, int kapasitas);
 void dealocateTableAkun(dataAkun *da);
 void insertLastAkun(dataAkun *da, Akun akun);
+void sortID(dataAkun *da,  boolean asc);
 
 void createTableObat(dataObat *do_, int kapasitas);
 void dealocateTableObat(dataObat *do_);
