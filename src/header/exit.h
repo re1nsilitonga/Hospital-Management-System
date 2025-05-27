@@ -8,7 +8,8 @@
 #include "boolean.h"
 #include "denah.h"
 #include "save.h"
+#include "dataperut.h"
 
-void Exit(const char *sourceFolder, dataAkun akunData, Denah denah);
+void Exit(const char *sourceFolder, dataAkun akunData, Denah denah, DataPerutPasien DPP);
 
 #endif

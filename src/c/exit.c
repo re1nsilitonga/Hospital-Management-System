@@ -1,6 +1,6 @@
 #include "exit.h"
 
-void Exit(const char *sourceFolder, dataAkun akunData, Denah denah)
+void Exit(const char *sourceFolder, dataAkun akunData, Denah denah, DataPerutPasien DPP)
 {
     char respon;
     int inputvalid = 0;
@@ -13,7 +13,7 @@ void Exit(const char *sourceFolder, dataAkun akunData, Denah denah)
         if (respon == 'y' || respon == 'Y')
         {
             inputvalid = 1;
-            Save(sourceFolder, sourceFolder, akunData, denah);
+            Save(sourceFolder, sourceFolder, akunData, denah, DPP);
         }
         else if (respon == 'n' || respon == 'N')
         {

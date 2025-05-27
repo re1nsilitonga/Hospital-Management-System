@@ -7,8 +7,9 @@
 #include "denah.h"
 #include "queue.h"
 #include "save.h"
+#include "dataperut.h"
 
-void Save(const char *sourceFolder, const char *folderName, dataAkun akunData, Denah denah)
+void Save(const char *sourceFolder, const char *folderName, dataAkun akunData, Denah denah, DataPerutPasien DPP)
 {
     struct stat st = {0};
     char folderPath[256];
@@ -38,7 +39,7 @@ void Save(const char *sourceFolder, const char *folderName, dataAkun akunData, D
 #endif
     }
     SaveUser(folderName, akunData);
-    SaveKonfig(folderName, denah, akunData);
+    SaveKonfig(folderName, denah, akunData, DPP);
     CopyStaticFiles(sourceFolder, folderName);
 }
 
@@ -113,7 +114,7 @@ void SaveUser(const char *folderName, dataAkun akunData)
     printf("Berhasil menyimpan data di folder %s!\n", folderName);
 }
 
-void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
+void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPerutPasien dataPerut)
 {
     char filePath[256];
     snprintf(filePath, sizeof(filePath), "%s/config.txt", folderName);
@@ -198,6 +199,23 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
             }
             fprintf(f, "\n");
         }
+    }
+
+    fprintf(f, "%d\n", dataPerut.jumlah);  // Jumlah pasien yang punya isi perut
+
+    for (int i = 0; i < dataPerut.jumlah; i++)
+    {
+        PerutPasien *entry = &dataPerut.data[i];
+        fprintf(f, "%d", entry->IdPasien);
+
+        while (!IsEmpty(entry->Perut))
+        {
+            Obat topObat;
+            Pop(&entry->Perut, &topObat);
+            fprintf(f, " %d", topObat.id);
+        }
+
+        fprintf(f, "\n");
     }
 
     fclose(f);

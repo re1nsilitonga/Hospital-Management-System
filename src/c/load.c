@@ -6,6 +6,7 @@
 #include "obat.h"
 #include "penyakit.h"
 #include "listdin.h"
+#include "dataperut.h"
 #include <stdio.h>
 
 void readData(FILE *file, char *dest, int maxLen)

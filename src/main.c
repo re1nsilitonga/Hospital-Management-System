@@ -305,7 +305,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Exit") == 0)
         {
-            Exit(folder, tabelAkun, hospital);
+            Exit(folder, tabelAkun, hospital, DPP);
             break;
         }
         else if (strcmp(input, "Save") == 0)
@@ -315,7 +315,7 @@ int main(int argc, char *argv[])
             if (fgets(folderName, sizeof(folderName), stdin))
             {
                 folderName[strcspn(folderName, "\n")] = 0;
-                Save(folder, folderName, tabelAkun, hospital);
+                Save(folder, folderName, tabelAkun, hospital, DPP);
             }
         }
         else
