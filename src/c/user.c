@@ -28,5 +28,6 @@ void initAkun(Akun *a) {
     dataObat do_;
     createTableObat(&do_, 1000);
     a->inventoryObat = do_;
+    a->inventoryObat.jumlah = 0;
     a->jumlahObat = 0;
 }

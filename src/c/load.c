@@ -243,6 +243,7 @@ boolean loadData(
         }
 
         Akun akun;
+        initAkun(&akun);
         char buffer[100];
 
         readData(file, buffer, sizeof(buffer));
