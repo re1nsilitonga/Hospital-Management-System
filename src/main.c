@@ -305,7 +305,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Exit") == 0)
         {
-            Exit(isLogin, &tabelAkun);
+            Exit(folder, tabelAkun, hospital);
             break;
         }
         else if (strcmp(input, "Save") == 0)
