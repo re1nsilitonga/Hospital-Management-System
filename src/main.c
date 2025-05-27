@@ -13,6 +13,7 @@
 #include "pasien.h"
 #include "cariuser.h"
 #include "diagnosis.h"
+#include "daftarcheckup.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <locale.h>
@@ -283,6 +284,18 @@ int main(int argc, char *argv[])
         {
             antrianSaya(&hospital, &akun, isLogin);
         }
+        else if (strcmp(input, "Lihat_user") == 0)
+        {
+            LihatUser(&tabelAkun, &akun, isLogin);
+        }
+        else if (strcmp(input, "Lihat_pasien") == 0)
+        {
+            LihatPasien(&tabelAkun, &akun, isLogin);
+        }
+        else if (strcmp(input, "Lihat_dokter") == 0)
+        {
+            LihatDokter(&tabelAkun, &akun, isLogin);
+        }
         else if (strcmp(input, "Minum_obat") == 0)
         {
             MinumObat(&akun, isLogin, &DPP, &tabelAkun);
@@ -293,7 +306,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Exit") == 0)
         {
-            Exit(isLogin, &tabelAkun);
+            Exit(folder, tabelAkun, hospital);
             break;
         }
         else if (strcmp(input, "Save") == 0)

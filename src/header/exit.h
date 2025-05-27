@@ -6,7 +6,9 @@
 #include "auth.h"
 #include "user.h"
 #include "boolean.h"
+#include "denah.h"
+#include "save.h"
 
-void Exit(boolean IsLogin, dataAkun *da);
+void Exit(const char *sourceFolder, dataAkun akunData, Denah denah);
 
 #endif
