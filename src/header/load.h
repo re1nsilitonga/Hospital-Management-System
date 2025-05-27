@@ -9,6 +9,8 @@
 #include "denah.h"
 #include "penyakit.h"
 #include "queue.h"
+#include "obat.h"
+#include "dataperut.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,9 +25,10 @@ boolean loadData(
     dataObat *daObat,
     MapObat *mapObat,
     dataObatPenyakit *daObatPenyakit,
-    MapObatPenyakit *mapObatPenyakit);
+    MapObatPenyakit *mapObatPenyakit,
+    DataPerutPasien *dataPerutPasien);
 
-boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat);
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut);
 boolean loadDataPenyakit(dataPenyakit *daPenyakit, const char *folder, MapPenyakit *mapPenyakit);
 boolean loadDataObat(dataObat *daObat, const char *folder, MapObat *mapObat);
 boolean loadDataObatPenyakit(dataObatPenyakit *daObatPenyakit, const char *folder, MapObatPenyakit *mapObatPenyakit);

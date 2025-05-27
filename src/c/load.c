@@ -38,7 +38,7 @@ void readDataPenyakit(const char *line, char *dest, int maxLen, int *pos)
     }
 }
 
-void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *data_obat, MapObat *map_obat)
+void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut)
 {
     FILE *file = fopen(filename, "r");
     if (file == NULL)
@@ -51,6 +51,10 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
     int line_number = 0;
     int ruangan_count = 0;
     int kapasitasAntrian = 0;
+    int jumlah_pasien_inventory = -2;
+    int baris_inventory_diproses = 0;
+    int jumlah_pasien_perut = -2;
+    int baris_perut_diproses = 0;
 
     while (fgets(line, sizeof(line), file))
     {
@@ -85,7 +89,6 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
             int j = idx % hospital->lebar;
             Ruangan *ruang = &hospital->grid[i][j];
             ruang->dokter = NULL;
-            ruang->pasien = NULL;
             ruang->jumlahPasien = 0;
             snprintf(ruang->kode, sizeof(ruang->kode), "%c%d", 'A' + i, j + 1);
 
@@ -151,54 +154,112 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     pos++;
             }
         }
-        else if (line_number >= 3 + hospital->panjang * hospital->lebar)
+        else if (jumlah_pasien_inventory == -2)
         {
-            static int jumlah_pasien_inventory = -1;
-            static int baris_inventory_diproses = 0;
-
-            if (jumlah_pasien_inventory == -1)
+            jumlah_pasien_inventory = atoi(line);
+            if (jumlah_pasien_inventory == 0)
             {
-                jumlah_pasien_inventory = atoi(line);
+                jumlah_pasien_perut = -2; /* biar langsung ke perut */
             }
-            else if (baris_inventory_diproses < jumlah_pasien_inventory)
-            {
-                int pos = 0;
+        }
+        else if (baris_inventory_diproses < jumlah_pasien_inventory)
+        {
+            int pos = 0;
 
-                int pasien_id = atoi(&line[pos]);
-                while (line[pos] != ' ' && line[pos] != '\0')
-                    pos++;
+            int pasien_id = atoi(&line[pos]);
+            while (line[pos] != ' ' && line[pos] != '\0')
+                pos++;
+            while (line[pos] == ' ')
+                pos++;
+
+            Akun *pasien = mapGetAkun(map, pasien_id);
+            if (pasien == NULL)
+            {
+                baris_inventory_diproses++;
+                continue;
+            }
+
+            createTableObat(&pasien->inventoryObat, 5);
+
+            while (line[pos] != '\0')
+            {
                 while (line[pos] == ' ')
                     pos++;
+                if (line[pos] == '\0')
+                    break;
 
-                Akun *pasien = mapGetAkun(map, pasien_id);
-                if (pasien == NULL)
+                int obat_id = atoi(&line[pos]);
+                Obat *obat = mapGetObat(map_obat, obat_id);
+                if (obat != NULL)
                 {
-                    baris_inventory_diproses++;
-                    continue;
+                    insertLastObat(&pasien->inventoryObat, *obat);
                 }
-
-                createTableObat(&pasien->inventoryObat, 5);
-
-                while (line[pos] != '\0')
-                {
-                    while (line[pos] == ' ')
-                        pos++;
-                    if (line[pos] == '\0')
-                        break;
-
-                    int obat_id = atoi(&line[pos]);
-                    while (line[pos] != ' ' && line[pos] != '\0')
-                        pos++;
-
-                    Obat *obat = mapGetObat(map_obat, obat_id);
-                    if (obat != NULL)
-                    {
-                        insertLastObat(&pasien->inventoryObat, *obat);
-                    }
-                }
-
-                baris_inventory_diproses++;
+                while (line[pos] != ' ' && line[pos] != '\0')
+                    pos++;
             }
+
+            baris_inventory_diproses++;
+        }
+        else if (jumlah_pasien_inventory != -2 && baris_inventory_diproses == jumlah_pasien_inventory && jumlah_pasien_perut == -2)
+        {
+            jumlah_pasien_perut = atoi(line);
+            if (jumlah_pasien_perut == 0)
+            {
+                continue; // tidak ada perut
+            }
+            dataPerut->kapasitas = jumlah_pasien_perut;
+            dataPerut->jumlah = 0;
+            dataPerut->data = malloc(jumlah_pasien_perut * sizeof(PerutPasien));
+        }
+        else if (jumlah_pasien_perut > 0 && baris_perut_diproses < jumlah_pasien_perut)
+        {
+            int pos = 0;
+            int pasien_id = atoi(&line[pos]);
+            while (line[pos] != ' ' && line[pos] != '\0')
+                pos++;
+            while (line[pos] == ' ')
+                pos++;
+
+            PerutPasien *entry = &dataPerut->data[dataPerut->jumlah];
+            entry->IdPasien = pasien_id;
+            CreateEmpty(&entry->Perut);
+
+            int list_obat_id[20];
+            int count = 0;
+
+            while (line[pos] != '\0')
+            {
+                while (line[pos] == ' ')
+                    pos++;
+                if (line[pos] == '\0')
+                    break;
+
+                int obat_id = 0;
+                while (line[pos] >= '0' && line[pos] <= '9')
+                {
+                    obat_id = obat_id * 10 + (line[pos++] - '0');
+                }
+
+                if (count < 20)
+                {
+                    list_obat_id[count++] = obat_id;
+                }
+
+                while (line[pos] == ' ')
+                    pos++;
+            }
+
+            for (int i = count - 1; i >= 0; i--)
+            {
+                Obat *obat = mapGetObat(map_obat, list_obat_id[i]);
+                if (obat != NULL)
+                {
+                    Push(&entry->Perut, *obat);
+                }
+            }
+
+            dataPerut->jumlah++;
+            baris_perut_diproses++;
         }
     }
     fclose(file);
@@ -214,7 +275,8 @@ boolean loadData(
     dataObat *daObat,
     MapObat *mapObat,
     dataObatPenyakit *daObatPenyakit,
-    MapObatPenyakit *mapObatPenyakit)
+    MapObatPenyakit *mapObatPenyakit,
+    DataPerutPasien *dataPerutPasien)
 {
     char path[256];
     snprintf(path, sizeof(path), "%s/user.csv", folder);
@@ -243,6 +305,7 @@ boolean loadData(
         }
 
         Akun akun;
+        initAkun(&akun);
         char buffer[100];
 
         readData(file, buffer, sizeof(buffer));
@@ -254,6 +317,20 @@ boolean loadData(
         readData(file, akun.Password, sizeof(akun.Password));
         readData(file, akun.Role, sizeof(akun.Role));
         readData(file, akun.RiwayatPenyakit, sizeof(akun.RiwayatPenyakit));
+
+        // Jika role dokter atau manajer, skip ke baris berikutnya (langsung baca id selanjutnya)
+        if (strcmp(akun.Role, "dokter") == 0 || strcmp(akun.Role, "manager") == 0)
+        {
+            int c;
+            // Buang sisa karakter di baris ini sampai newline atau EOF
+            while ((c = fgetc(file)) != '\n' && c != EOF)
+            {
+            }
+            // Insert ke map dan lanjut
+            da->data[da->jumlah++] = akun;
+            insertMapAkun(mapAkun, akun.Id, &da->data[da->jumlah - 1]);
+            continue;
+        }
 
         readData(file, buffer, sizeof(buffer));
         akun.SuhuTubuh = buffer[0] ? atof(buffer) : -1;
@@ -283,9 +360,6 @@ boolean loadData(
         akun.KadarKolesterol = buffer[0] ? atoi(buffer) : -1;
 
         readData(file, buffer, sizeof(buffer));
-        akun.KadarKolesterolLDL = buffer[0] ? atoi(buffer) : -1;
-
-        readData(file, buffer, sizeof(buffer));
         akun.Trombosit = buffer[0] ? atoi(buffer) : -1;
 
         da->data[da->jumlah++] = akun;
@@ -306,7 +380,7 @@ boolean loadData(
         return false;
     }
 
-    if (!loadHospitalData(hospital, folder, da, mapAkun, daObat, mapObat))
+    if (!loadHospitalData(hospital, folder, da, mapAkun, daObat, mapObat, dataPerutPasien))
     {
         return false;
     }
@@ -324,12 +398,13 @@ boolean loadData(
     return true;
 }
 
-boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat)
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut)
 {
+    ;
     char path[256];
     snprintf(path, sizeof(path), "%s/config.txt", folder);
 
-    read_config(path, hospital, map, data_obat, map_obat);
+    read_config(path, hospital, map, data_obat, map_obat, dataPerut);
     return true;
 }
 
@@ -482,7 +557,6 @@ boolean loadDataObat(dataObat *daObat, const char *folder, MapObat *mapObat)
         i = 0;
         while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && i < 63)
             obat.nama[i++] = line[pos++];
-        obat.nama[i] = '\0';
 
         daObat->data[daObat->jumlah++] = obat;
         insertMapObat(mapObat, obat.id, &daObat->data[daObat->jumlah - 1]);

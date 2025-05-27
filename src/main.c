@@ -174,7 +174,7 @@ int main(int argc, char *argv[])
     printf("- Exit : Keluar dari aplikasi\n\n");
 
     // Load data akun, penyakit, obat, obatpenyakit lalu masukkan ke map dan denah
-    if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &tabelObat, &obatMap, &tabelObatPenyakit, &obatPenyakitMap))
+    if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &tabelObat, &obatMap, &tabelObatPenyakit, &obatPenyakitMap, &DPP))
     {
         fprintf(stderr, "Gagal memuat data dari folder %s\n", folder);
         free(tabelAkun.data);
@@ -210,7 +210,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Register") == 0)
         {
-            regist(&tabelAkun, &akunMap,isLogin);
+            regist(&tabelAkun, &akunMap, isLogin);
         }
         else if (strcmp(input, "Help") == 0)
         {
@@ -255,7 +255,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Tambah_dokter") == 0)
         {
-            TambahDokter(&tabelAkun, &akunMap,&akun, isLogin);
+            TambahDokter(&tabelAkun, &akunMap, &akun, isLogin);
         }
         else if (strcmp(input, "Assign_dokter") == 0)
         {
