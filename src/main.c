@@ -282,17 +282,17 @@ int main(int argc, char *argv[])
         {
             antrianSaya(&hospital, &akun, isLogin);
         }
-        else if (strcmp(input, "LIHAT_USER") == 0)
+        else if (strcmp(input, "Lihat_user") == 0)
         {
-            LihatUser(&tabeldata, &akun, isLogin);
+            LihatUser(&tabelAkun, &akun, isLogin);
         }
-        else if (strcmp(input, "LIHAT_PASIEN") == 0)
+        else if (strcmp(input, "Lihat_pasien") == 0)
         {
-            LihatPasien(&tabeldata, &akun, isLogin);
+            LihatPasien(&tabelAkun, &akun, isLogin);
         }
-        else if (strcmp(input, "LIHAT_DOKTER") == 0)
+        else if (strcmp(input, "Lihat_dokter") == 0)
         {
-            LihatDokter(&tabeldata, &akun, isLogin);
+            LihatDokter(&tabelAkun, &akun, isLogin);
         }
         else if (strcmp(input, "Minum_obat") == 0)
         {

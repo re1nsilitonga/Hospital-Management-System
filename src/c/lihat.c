@@ -1,17 +1,16 @@
-
 #include "lihat.h"
 #include "manajer.h"
 #include "auth.h"
 
 dataAkun Filter(dataAkun da, char *filter){
     dataAkun daFilter;
-    createTable(&daFilter, 1000);
+    createTableAkun(&daFilter, 1000);
 
     // Jika ingin pasien saja
     if (strcmp(filter, "pasien") == 0){
         for (int i = 0 ; i < da.jumlah ; i++){
             if (strcmp(da.data[i].Role, "pasien") == 0){
-                insertLast(&daFilter, da.data[i]);
+                insertLastAkun(&daFilter, da.data[i]);
             }
         }
     }
@@ -20,7 +19,7 @@ dataAkun Filter(dataAkun da, char *filter){
     if (strcmp(filter, "dokter") == 0){
         for (int i = 0 ; i < da.jumlah ; i++){
             if (strcmp(da.data[i].Role, "dokter") == 0){
-                insertLast(&daFilter, da.data[i]);
+                insertLastAkun(&daFilter, da.data[i]);
             }
         }
     }
@@ -31,10 +30,10 @@ dataAkun Filter(dataAkun da, char *filter){
 // Fungsi menyalin data akun berdasarkan ID urutan menaik (tanpa manager)
 dataAkun SortAscID(dataAkun da){
     dataAkun daRes;
-    createTable(&daRes, 1000);
+    createTableAkun(&daRes, 1000);
     for (int i = 0 ; i < da.jumlah ; i++){
         if (strcmp(da.data[i].Role, "manager") != 0){
-            insertLast(&daRes, da.data[i]);
+            insertLastAkun(&daRes, da.data[i]);
         }
     }
     return daRes;
@@ -43,10 +42,10 @@ dataAkun SortAscID(dataAkun da){
 // Fungsi menyalin data akun berdasarkan ID urutan menurun (tanpa manager)
 dataAkun SortDscID(dataAkun da){
     dataAkun daRes;
-    createTable(&daRes, 1000);
+    createTableAkun(&daRes, 1000);
     for (int i = 0 ; i < da.jumlah ; i++){
         if (strcmp(da.data[da.jumlah-1-i].Role, "manager") != 0){
-            insertLast(&daRes, da.data[da.jumlah-1-i]);
+            insertLastAkun(&daRes, da.data[da.jumlah-1-i]);
         }
     }
     return daRes;
@@ -55,12 +54,12 @@ dataAkun SortDscID(dataAkun da){
 // Fungsi mengurutkan data berdasarkan username urutan menaik (tanpa manager)
 dataAkun SortAscUN(dataAkun da) {
     dataAkun daRes;
-    createTable(&daRes, 1000);
+    createTableAkun(&daRes, 1000);
 
     // Salin semua data kecuali manager
     for (int i = 0; i < da.jumlah; i++) {
         if (strcmp(da.data[i].Role, "manager") != 0) {
-            insertLast(&daRes, da.data[i]);
+            insertLastAkun(&daRes, da.data[i]);
         }
     }
 
@@ -86,12 +85,12 @@ dataAkun SortAscUN(dataAkun da) {
 // Fungsi mengurutkan data berdasarkan username urutan menurun (tanpa manager)
 dataAkun SortDscUN(dataAkun da) {
     dataAkun daRes;
-    createTable(&daRes, 1000);
+    createTableAkun(&daRes, 1000);
 
     // Salin semua data kecuali manager
     for (int i = 0; i < da.jumlah; i++) {
         if (strcmp(da.data[i].Role, "manager") != 0) {
-            insertLast(&daRes, da.data[i]);
+            insertLastAkun(&daRes, da.data[i]);
         }
     }
 
