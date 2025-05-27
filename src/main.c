@@ -283,6 +283,18 @@ int main(int argc, char *argv[])
         {
             antrianSaya(&hospital, &akun, isLogin);
         }
+        else if (strcmp(input, "Lihat_user") == 0)
+        {
+            LihatUser(&tabelAkun, &akun, isLogin);
+        }
+        else if (strcmp(input, "Lihat_pasien") == 0)
+        {
+            LihatPasien(&tabelAkun, &akun, isLogin);
+        }
+        else if (strcmp(input, "Lihat_dokter") == 0)
+        {
+            LihatDokter(&tabelAkun, &akun, isLogin);
+        }
         else if (strcmp(input, "Minum_obat") == 0)
         {
             MinumObat(&akun, isLogin, &DPP, &tabelAkun);
