@@ -1,4 +1,5 @@
 #include "daftarcheckup.h"
+#include "pasien.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -257,15 +258,24 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     char room_final[12];
     copyString(room_final, "Tidak Diketahui");
     int r, c;
-    for(r = 0; r < hospital->panjang; r++){
-        for(c = 0; c < hospital->lebar; c++){
-            if(hospital->grid[r][c].dokter != NULL && hospital->grid[r][c].dokter->Id == selectedDoctor->Id){
+    for (r = 0; r < hospital->panjang; r++) {
+        for (c = 0; c < hospital->lebar; c++) {
+            if (hospital->grid[r][c].dokter != NULL && hospital->grid[r][c].dokter->Id == selectedDoctor->Id) {
                 copyString(room_final, hospital->grid[r][c].kode);
+    
+                int pos = hospital->grid[r][c].antrian.length;
+                if (pos < MAX_ANTRIAN) {
+                    hospital->grid[r][c].antrian.pasien[pos] = pasien;
+                    hospital->grid[r][c].antrian.length++;
+                } else {
+                    printf("Antrian pada ruangan %s sudah penuh!\n", hospital->grid[r][c].kode);
+                }
+    
                 break;
             }
         }
     }
-
+    
     printf("\nPendaftaran check-up berhasil!\n");
     printf("Anda terdaftar pada antrian Dr. %s di ruangan %s.\n", selectedDoctor->Username, room_final);
     printf("Posisi antrian Anda: %d\n", doctorQueue->length);
