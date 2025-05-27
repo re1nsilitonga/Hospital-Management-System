@@ -4,27 +4,31 @@
 #include "boolean.h"
 #include "penyakit.h"
 
-typedef struct {
-    int id;                // obat_id
-    char nama[64];         // nama_obat
+typedef struct
+{
+    int id;        // obat_id
+    char nama[64]; // nama_obat
 } Obat;
 
-typedef struct {
-    Obat *data;           // array of Obat
-    int jumlah;          // jumlah obat
-    int kapasitas;       // kapasitas obat
+typedef struct
+{
+    Obat *data;    // array of Obat
+    int jumlah;    // jumlah obat
+    int kapasitas; // kapasitas obat
 } dataObat;
 
-typedef struct {
-    Obat obat;           // relasi ke Obat
-    Penyakit penyakit;       // relasi ke Penyakit
-    int urutan_minum;      // urutan pemberian obat
+typedef struct
+{
+    Obat obat;         // relasi ke Obat
+    Penyakit penyakit; // relasi ke Penyakit
+    int urutan_minum;  // urutan pemberian obat
 } ObatPenyakit;
 
-typedef struct {
-    ObatPenyakit *data;   // array of ObatPenyakit
-    int jumlah;          // jumlah relasi
-    int kapasitas;       // kapasitas relasi
+typedef struct
+{
+    ObatPenyakit *data; // array of ObatPenyakit
+    int jumlah;         // jumlah relasi
+    int kapasitas;      // kapasitas relasi
 } dataObatPenyakit;
 
 #endif
