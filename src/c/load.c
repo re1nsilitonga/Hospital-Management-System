@@ -252,10 +252,18 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
 
             for (int i = count - 1; i >= 0; i--)
             {
-                Obat *obat = mapGetObat(map_obat, list_obat_id[i]);
-                if (obat != NULL)
+                Obat obat;
+                for (int j = 0; j < data_obat->jumlah; j++)
                 {
-                    Push(&entry->Perut, *obat);
+                    if (data_obat->data[j].id == list_obat_id[i])
+                    {
+                        obat = data_obat->data[j];
+                        break;
+                    }
+                }
+                if (&obat != NULL)
+                {
+                    Push(&entry->Perut, obat);
                 }
             }
 
@@ -556,7 +564,7 @@ boolean loadDataObat(dataObat *daObat, const char *folder, MapObat *mapObat)
             pos++;
 
         i = 0;
-        while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && i < 63)
+        while (line[pos] != ';' && line[pos] != '\0' && line[pos] != '\n' && line[pos] != '\r' && i < 63)
             obat.nama[i++] = line[pos++];
 
         daObat->data[daObat->jumlah++] = obat;
