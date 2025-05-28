@@ -12,14 +12,28 @@
 void readData(FILE *file, char *dest, int maxLen)
 {
     int i = 0;
-    char c;
-    while ((c = fgetc(file)) != EOF && c != ';' && c != '\n' && i < maxLen - 1)
+    char c = fgetc(file);
+
+    // Jika langsung delimiter atau newline atau EOF, berarti field kosong
+    if (c == ';' || c == '\n' || c == EOF)
+    {
+        dest[i] = '\0';
+        if (c == '\n' || c == EOF)
+        {
+            ungetc(c, file);
+        }
+        return;
+    }
+
+    // Kalau bukan kosong, kita baca isi field
+    while (c != EOF && c != ';' && c != '\n' && i < maxLen - 1)
     {
         dest[i++] = c;
+        c = fgetc(file);
     }
     dest[i] = '\0';
 
-    if (c != ';' && c != '\n' && c != EOF)
+    if (c == '\n' || c == EOF)
     {
         ungetc(c, file);
     }
@@ -327,20 +341,6 @@ boolean loadData(
         readData(file, akun.Role, sizeof(akun.Role));
         readData(file, akun.RiwayatPenyakit, sizeof(akun.RiwayatPenyakit));
 
-        // Jika role dokter atau manajer, skip ke baris berikutnya (langsung baca id selanjutnya)
-        if (strcmp(akun.Role, "dokter") == 0 || strcmp(akun.Role, "manager") == 0)
-        {
-            int c;
-            // Buang sisa karakter di baris ini sampai newline atau EOF
-            while ((c = fgetc(file)) != '\n' && c != EOF)
-            {
-            }
-            // Insert ke map dan lanjut
-            da->data[da->jumlah++] = akun;
-            insertMapAkun(mapAkun, akun.Id, &da->data[da->jumlah - 1]);
-            continue;
-        }
-
         readData(file, buffer, sizeof(buffer));
         akun.SuhuTubuh = buffer[0] ? atof(buffer) : -1;
 
@@ -409,7 +409,6 @@ boolean loadData(
 
 boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut)
 {
-    ;
     char path[256];
     snprintf(path, sizeof(path), "%s/config.txt", folder);
 
