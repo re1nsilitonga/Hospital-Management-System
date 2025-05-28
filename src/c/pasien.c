@@ -3,20 +3,38 @@
 void antrianSaya(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
     printf("\n");
-    // Jika pengguna belum login maka tidak bisa akses
+    // Jika pengguna belum login, maka tidak bisa akses
     if (!(isLogin))
     {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
     }
 
-    // Jika pengguna sudah log in maka perlu validasi role
+    // Jika pengguna sudah login, maka perlu validasi role
     if (strcmp(CurrentUser->Role, "pasien") != 0)
     { // Bukan pasien
         printf("Menu ini hanya dapat diakses oleh pasien!\n");
         return;
     }
 
+    // Cek apakah pasien sedang berada di dalam ruangan dokter
+    for (int i = 0; i < hospital->panjang; i++)
+    {
+        for (int j = 0; j < hospital->lebar; j++)
+        {
+            Ruangan *ruang = &hospital->grid[i][j];
+            for (int k = 0; k < ruang->jumlahPasien; k++)
+            {
+                if (ruang->pasien[k].Id == CurrentUser->Id)
+                {
+                    printf("Anda sedang berada di dalam ruangan dokter!\n");
+                    return;
+                }
+            }
+        }
+    }
+
+    // Cek apakah pasien ada di antrian
     for (int i = 0; i < hospital->panjang; i++)
     {
         for (int j = 0; j < hospital->lebar; j++)
