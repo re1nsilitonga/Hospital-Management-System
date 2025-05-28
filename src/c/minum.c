@@ -63,15 +63,32 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     {
         printf("%d. %s\n", i + 1, da->data[idx].inventoryObat.data[i].nama);
     }
+    
+    char input[100];
     printf(">>> Pilih obat untuk diminum: ");
-    int pilihan;
-    scanf("%d", &pilihan);
-    flushInput();
-    pilihan = pilihan - 1;
+    fgets(input, sizeof(input), stdin);
+
+    // Hapus newline di akhir jika ada
+    input[strcspn(input, "\n")] = '\0';
+
+    // Validasi: apakah semua karakter digit?
+    boolean isAngka = true;
+    for (int i = 0; input[i] != '\0'; i++) {
+        if (!isdigit(input[i])) {
+            isAngka = false;
+            break;
+        }
+    }
+
+    if (!isAngka) {
+        printf("Input tidak valid. Masukkan angka.\n");
+        return;
+    }
+
+    int pilihan = atoi(input) - 1;
 
     // Jika pilihan tidak valid
-    if (pilihan < 0 || pilihan >= da->data[idx].inventoryObat.jumlah)
-    {
+    if (pilihan < 0 || pilihan >= da->data[idx].inventoryObat.jumlah) {
         printf("Pilihan tidak valid.\n");
         return;
     }
