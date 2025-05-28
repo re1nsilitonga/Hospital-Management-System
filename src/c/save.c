@@ -3,12 +3,13 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include "user.h" 
+#include "user.h"
 #include "denah.h"
 #include "queue.h"
 #include "save.h"
+#include "dataperut.h"
 
-void Save(const char *sourceFolder, const char *folderName, dataAkun akunData, Denah denah)
+void Save(const char *sourceFolder, const char *folderName, dataAkun akunData, Denah denah, DataPerutPasien DPP)
 {
     struct stat st = {0};
     char folderPath[256];
@@ -38,7 +39,7 @@ void Save(const char *sourceFolder, const char *folderName, dataAkun akunData, D
 #endif
     }
     SaveUser(folderName, akunData);
-    SaveKonfig(folderName, denah, akunData);
+    SaveKonfig(folderName, denah, akunData, DPP);
     CopyStaticFiles(sourceFolder, folderName);
 }
 
@@ -102,10 +103,6 @@ void SaveUser(const char *folderName, dataAkun akunData)
             fprintf(f, "%d;", a.KadarKolesterol);
         else
             fprintf(f, ";");
-        if (a.KadarKolesterolLDL >= 0)
-            fprintf(f, "%d;", a.KadarKolesterolLDL);
-        else
-            fprintf(f, ";");
         if (a.Trombosit >= 0)
             fprintf(f, "%d", a.Trombosit);
 
@@ -117,13 +114,14 @@ void SaveUser(const char *folderName, dataAkun akunData)
     printf("Berhasil menyimpan data di folder %s!\n", folderName);
 }
 
-void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
+void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPerutPasien dataPerut)
 {
     char filePath[256];
     snprintf(filePath, sizeof(filePath), "%s/config.txt", folderName);
 
     FILE *f = fopen(filePath, "w");
-    if (!f) {
+    if (!f)
+    {
         perror("Gagal membuka config.txt");
         return;
     }
@@ -134,12 +132,15 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
     // Baris 2: Kapasitas ruangan dan antrian
     fprintf(f, "%d %d\n", denah.kapasitasRuang, ((denah.panjang == 0 && denah.lebar == 0) ? 0 : denah.grid[0][0].antrian.kapasitas));
 
-    for (int i = 0; i < denah.panjang; i++) {
-        for (int j = 0; j < denah.lebar; j++) {
+    for (int i = 0; i < denah.panjang; i++)
+    {
+        for (int j = 0; j < denah.lebar; j++)
+        {
             Ruangan r = denah.grid[i][j];
 
             // Jika tidak ada dokter, tulis "0"
-            if (r.dokter == NULL || r.dokter->Id == 0) {
+            if (r.dokter == NULL || r.dokter->Id == 0)
+            {
                 fprintf(f, "0\n");
                 continue;
             }
@@ -148,17 +149,22 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
             fprintf(f, "%d", r.dokter->Id);
 
             // Tulis pasien dalam ruangan
-            for (int k = 0; k < r.jumlahPasien; k++) {
+            for (int k = 0; k < r.jumlahPasien; k++)
+            {
                 fprintf(f, " %d", r.pasien[k].Id);
             }
 
             // Cek antrian pasien
-            if (r.antrian.length == 0 && r.jumlahPasien == 0) {
+            if (r.antrian.length == 0 && r.jumlahPasien == 0)
+            {
                 fprintf(f, " 0");
-            } else if (r.antrian.length > 0) {
+            }
+            else if (r.antrian.length > 0)
+            {
                 // Ada antrian, tulis semua ID pasien antrian
                 int idx = r.antrian.head;
-                for (int k = 0; k < r.antrian.length; k++) {
+                for (int k = 0; k < r.antrian.length; k++)
+                {
                     fprintf(f, " %d", r.antrian.pasien[idx]->Id);
                     idx = (idx + 1) % r.antrian.kapasitas;
                 }
@@ -169,9 +175,11 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
 
     // Inventory pasien
     int jumlah_pasien_inventory = 0;
-    for (int i = 0; i < akunData.jumlah; i++) {
+    for (int i = 0; i < akunData.jumlah; i++)
+    {
         Akun *pasien = &akunData.data[i];
-        if (pasien->inventoryObat.jumlah > 0) {
+        if (pasien->inventoryObat.jumlah > 0)
+        {
             jumlah_pasien_inventory++;
         }
     }
@@ -179,29 +187,52 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData)
     fprintf(f, "%d\n", jumlah_pasien_inventory);
 
     // Tulis pasien id dan list obat id dalam inventory
-    for (int i = 0; i < akunData.jumlah; i++) {
+    for (int i = 0; i < akunData.jumlah; i++)
+    {
         Akun *pasien = &akunData.data[i];
-        if (pasien->inventoryObat.jumlah > 0) {
+        if (pasien->inventoryObat.jumlah > 0)
+        {
             fprintf(f, "%d", pasien->Id);
-            for (int j = 0; j < pasien->inventoryObat.jumlah; j++) {
+            for (int j = 0; j < pasien->inventoryObat.jumlah; j++)
+            {
                 fprintf(f, " %d", pasien->inventoryObat.data[j].id);
             }
             fprintf(f, "\n");
         }
     }
 
+    fprintf(f, "%d\n", dataPerut.jumlah);  // Jumlah pasien yang punya isi perut
+
+    for (int i = 0; i < dataPerut.jumlah; i++)
+    {
+        PerutPasien *entry = &dataPerut.data[i];
+        fprintf(f, "%d", entry->IdPasien);
+
+        while (!IsEmpty(entry->Perut))
+        {
+            Obat topObat;
+            Pop(&entry->Perut, &topObat);
+            fprintf(f, " %d", topObat.id);
+        }
+
+        fprintf(f, "\n");
+    }
+
     fclose(f);
 }
 
-void CopyFile(const char *srcPath, const char *destPath) {
+void CopyFile(const char *srcPath, const char *destPath)
+{
     FILE *src = fopen(srcPath, "rb");
-    if (!src) {
+    if (!src)
+    {
         perror("Gagal membuka file sumber");
         return;
     }
 
     FILE *dst = fopen(destPath, "wb");
-    if (!dst) {
+    if (!dst)
+    {
         perror("Gagal membuka file tujuan");
         fclose(src);
         return;
@@ -209,7 +240,8 @@ void CopyFile(const char *srcPath, const char *destPath) {
 
     char buffer[1024];
     size_t bytes;
-    while ((bytes = fread(buffer, 1, sizeof(buffer), src)) > 0) {
+    while ((bytes = fread(buffer, 1, sizeof(buffer), src)) > 0)
+    {
         fwrite(buffer, 1, bytes, dst);
     }
 
@@ -217,7 +249,8 @@ void CopyFile(const char *srcPath, const char *destPath) {
     fclose(dst);
 }
 
-void CopyStaticFiles(const char* sourceFolder, const char* targetFolder) {
+void CopyStaticFiles(const char *sourceFolder, const char *targetFolder)
+{
     char src[256], dst[256];
 
     snprintf(src, sizeof(src), "%s/obat.csv", sourceFolder);

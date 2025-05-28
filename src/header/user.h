@@ -20,7 +20,6 @@ typedef struct
     float BeratBadan;
     int TinggiBadan;
     int KadarKolesterol;
-    int KadarKolesterolLDL;
     int Trombosit;
 
     dataObat inventoryObat;
