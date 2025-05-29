@@ -86,79 +86,22 @@ int parse_int(char *s) {
     return res * sign;
 }
 
-boolean parsePenyakitCSVLine(char *line, Penyakit *p) {
-    int char_idx = 0;
-    int field_idx = 0;
-    char temp_field[100];
-    int temp_field_idx = 0;
-
-    int len = 0;
-    for (len = 0; line[len] != '\0'; len++);
-    if (len > 0 && line[len - 1] == '\n') {
-        line[len - 1] = '\0';
-    }
-
-    for (char_idx = 0; line[char_idx] != '\0' && field_idx < 21; char_idx++) {
-        temp_field_idx = 0;
-        for (; line[char_idx] != ',' && line[char_idx] != '\0' && temp_field_idx < 99; char_idx++) {
-            temp_field[temp_field_idx++] = line[char_idx];
-        }
-        temp_field[temp_field_idx] = '\0';
-
-        switch (field_idx) {
-            case 0:  copyString(p->NamaPenyakit, temp_field); break;
-            case 1:  p->SuhuTubuhMin = parse_float(temp_field); break;
-            case 2:  p->SuhuTubuhMax = parse_float(temp_field); break;
-            case 3:  p->TekananDarahSistolikMin = parse_int(temp_field); break;
-            case 4:  p->TekananDarahSistolikMax = parse_int(temp_field); break;
-            case 5:  p->TekananDarahDiastolikMin = parse_int(temp_field); break;
-            case 6:  p->TekananDarahDiastolikMax = parse_int(temp_field); break;
-            case 7:  p->DetakJantungMin = parse_int(temp_field); break;
-            case 8:  p->DetakJantungMax = parse_int(temp_field); break;
-            case 9:  p->SaturasiOksigenMin = parse_float(temp_field); break;
-            case 10: p->SaturasiOksigenMax = parse_float(temp_field); break;
-            case 11: p->KadarGulaDarahMin = parse_float(temp_field); break;
-            case 12: p->KadarGulaDarahMax = parse_float(temp_field); break;
-            case 13: p->BeratBadanMin = parse_float(temp_field); break;
-            case 14: p->BeratBadanMax = parse_float(temp_field); break;
-            case 15: p->TinggiBadanMin = parse_int(temp_field); break;
-            case 16: p->TinggiBadanMax = parse_int(temp_field); break;
-            case 17: p->KadarKolesterolMin = parse_int(temp_field); break;
-            case 18: p->KadarKolesterolMax = parse_int(temp_field); break;
-            case 19: p->TrombositMin = parse_int(temp_field); break;
-            case 20: p->TrombositMax = parse_int(temp_field); break;
-            default: break;
-        }
-
-        if (line[char_idx] == ',') {
-            continue;
-        }
-        if (line[char_idx] == '\0') {
-            field_idx++;
-            break;
-        }
-        field_idx++;
-    }
-    return (field_idx == 21);
-}
-
 boolean isDiagnosis(Akun *pasien) {
     if (pasien == NULL) return false;
-    
+
     return strlen(pasien->RiwayatPenyakit) > 0 &&
            strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") != 0 &&
            strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis (file penyakit.csv tidak ditemukan)") != 0;
 }
 
-
-void diagnosis(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues) {
+void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues) {
     if (!stringEquals(CurrentUser->Role, "dokter")) {
         printf("Akses ditolak! Fitur ini hanya untuk dokter.\n");
         return;
-    }
+    }                                                                                                                                                                                                           
 
     int doctorId = CurrentUser->Id;
-    LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGet(&(doctorQueues->doctorQueues), doctorId);
+    LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGetLinkedListQueue(&(doctorQueues->doctorQueues), doctorId);
 
     if (doctorQueue == NULL || isLinkedListQueueEmpty(doctorQueue)) {
         printf("Antrian pasien Anda kosong.\n");
@@ -181,49 +124,33 @@ void diagnosis(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, Denah *hospita
     printf("  Berat Badan: %.1f kg\n", pasienToDiagnose->BeratBadan);
     printf("  Tinggi Badan: %d cm\n", pasienToDiagnose->TinggiBadan);
     printf("  Kadar Kolesterol: %d mg/dL\n", pasienToDiagnose->KadarKolesterol);
-    printf("  Kadar Kolesterol LDL: %d mg/dL\n", pasienToDiagnose->KadarKolesterolLDL);
     printf("  Trombosit: %d x10^3/uL\n", pasienToDiagnose->Trombosit);
 
-    FILE *file_penyakit = fopen("penyakit.csv", "r");
-    if (file_penyakit == NULL) {
-        fprintf(stderr, "Gagal membuka file penyakit.csv\n");
-        copyString(pasienToDiagnose->RiwayatPenyakit, "Tidak ada diagnosis (file penyakit.csv tidak ditemukan)");
-        return;
-    }
-
-    char line[500];
     boolean found_diagnosis = false;
 
-    fgets(line, sizeof(line), file_penyakit);
+    for (int i = 0; i < dp->jumlah; i++) {
+        Penyakit *p = &dp->data[i];
 
-    while (fgets(line, sizeof(line), file_penyakit) != NULL) {
-        Penyakit p;
-        if (!parsePenyakitCSVLine(line, &p)) {
-            fprintf(stderr, "Error parsing line: %s", line);
-            continue;
-        }
+        if (pasienToDiagnose->SuhuTubuh >= p->SuhuTubuhMin && pasienToDiagnose->SuhuTubuh <= p->SuhuTubuhMax &&
+            pasienToDiagnose->TekananDarahSistolik >= p->TekananDarahSistolikMin && pasienToDiagnose->TekananDarahSistolik <= p->TekananDarahSistolikMax &&
+            pasienToDiagnose->TekananDarahDiastolik >= p->TekananDarahDiastolikMin && pasienToDiagnose->TekananDarahDiastolik <= p->TekananDarahDiastolikMax &&
+            pasienToDiagnose->DetakJantung >= p->DetakJantungMin && pasienToDiagnose->DetakJantung <= p->DetakJantungMax &&
+            pasienToDiagnose->SaturasiOksigen >= p->SaturasiOksigenMin && pasienToDiagnose->SaturasiOksigen <= p->SaturasiOksigenMax &&
+            pasienToDiagnose->KadarGulaDarah >= p->KadarGulaDarahMin && pasienToDiagnose->KadarGulaDarah <= p->KadarGulaDarahMax &&
+            pasienToDiagnose->BeratBadan >= p->BeratBadanMin && pasienToDiagnose->BeratBadan <= p->BeratBadanMax &&
+            pasienToDiagnose->TinggiBadan >= p->TinggiBadanMin && pasienToDiagnose->TinggiBadan <= p->TinggiBadanMax &&
+            pasienToDiagnose->KadarKolesterol >= p->KadarKolesterolMin && pasienToDiagnose->KadarKolesterol <= p->KadarKolesterolMax &&
+            pasienToDiagnose->Trombosit >= p->TrombositMin && pasienToDiagnose->Trombosit <= p->TrombositMax) {
 
-        if (pasienToDiagnose->SuhuTubuh >= p.SuhuTubuhMin && pasienToDiagnose->SuhuTubuh <= p.SuhuTubuhMax &&
-            pasienToDiagnose->TekananDarahSistolik >= p.TekananDarahSistolikMin && pasienToDiagnose->TekananDarahSistolik <= p.TekananDarahSistolikMax &&
-            pasienToDiagnose->TekananDarahDiastolik >= p.TekananDarahDiastolikMin && pasienToDiagnose->TekananDarahDiastolik <= p.TekananDarahDiastolikMax &&
-            pasienToDiagnose->DetakJantung >= p.DetakJantungMin && pasienToDiagnose->DetakJantung <= p.DetakJantungMax &&
-            pasienToDiagnose->SaturasiOksigen >= p.SaturasiOksigenMin && pasienToDiagnose->SaturasiOksigen <= p.SaturasiOksigenMax &&
-            pasienToDiagnose->KadarGulaDarah >= p.KadarGulaDarahMin && pasienToDiagnose->KadarGulaDarah <= p.KadarGulaDarahMax &&
-            pasienToDiagnose->BeratBadan >= p.BeratBadanMin && pasienToDiagnose->BeratBadan <= p.BeratBadanMax &&
-            pasienToDiagnose->TinggiBadan >= p.TinggiBadanMin && pasienToDiagnose->TinggiBadan <= p.TinggiBadanMax &&
-            pasienToDiagnose->KadarKolesterol >= p.KadarKolesterolMin && pasienToDiagnose->KadarKolesterol <= p.KadarKolesterolMax &&
-            pasienToDiagnose->Trombosit >= p.TrombositMin && pasienToDiagnose->Trombosit <= p.TrombositMax
-        ) {
-            copyString(pasienToDiagnose->RiwayatPenyakit, p.NamaPenyakit);
-            printf("%s terdiagnosa penyakit %s.\n", pasienToDiagnose->Username, p.NamaPenyakit);
+            copyString(pasienToDiagnose->RiwayatPenyakit, p->NamaPenyakit);
+            printf("%s terdiagnosa penyakit %s.\n", pasienToDiagnose->Username, p->NamaPenyakit);
             found_diagnosis = true;
             break;
         }
     }
-    fclose(file_penyakit);
 
     if (!found_diagnosis) {
         copyString(pasienToDiagnose->RiwayatPenyakit, "Tidak ada diagnosis yang cocok");
-        printf("%s tidak terdiagnosis penyakit yang cocok dengan data yang ada. Riwayat penyakit diatur ke: %s\n", pasienToDiagnose->Username, pasienToDiagnose->RiwayatPenyakit);
+        printf("%s tidak terdiagnosis penyakit yang cocok dengan data yang ada.\n", pasienToDiagnose->Username);
     }
 }

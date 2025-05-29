@@ -6,7 +6,8 @@
 #include "user.h"
 #include "obat.h"
 #include "daftarcheckup.h"
+#include "diagnosis.h"
 
-void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat);
+void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit);
 
 #endif

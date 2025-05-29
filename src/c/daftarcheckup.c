@@ -1,7 +1,11 @@
+#include "pasien.h"
 #include "daftarcheckup.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+
+extern dataAkun tabelAkun;
 
 extern int stringEquals(const char *a, const char *b);
 extern void copyString(char *dest, const char *src);
@@ -67,7 +71,7 @@ boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm) {
 }
 
 void createDoctorQueueMap(DoctorQueueMap *dqm) {
-    createMap(&(dqm->doctorQueues));
+    createMapLinkedListQueue(&(dqm->doctorQueues));
 }
 
 void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
@@ -83,7 +87,6 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     }
 
     printf("Silakan masukkan data check-up Anda:\n");
-    
     do {
         printf("Suhu Tubuh (Celcius): ");
         pasien->SuhuTubuh = readFloatInputManual();
@@ -179,49 +182,51 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     } while (pasien->KadarKolesterolLDL <= 0);
 
     do {
-        printf("Trombosit (ribu/uL): ");
+        printf("Trombosit (ribu/µL): ");
         pasien->Trombosit = readIntegerInputManual();
         if (pasien->Trombosit <= 0) {
             printf("Trombosit harus berupa angka positif!\n");
         }
     } while (pasien->Trombosit <= 0);
-
     printf("\nBerikut adalah daftar dokter yang tersedia:\n");
-    boolean foundDoctor = false;
-    int doctor_count = 0;
-    Akun *availableDoctors[100];
-    int i;
-    for (i = 0; i < tabelAkun.jumlah; i++) {
-        if (stringEquals(tabelAkun.data[i].Role, "dokter")) {
-            doctor_count++;
-            availableDoctors[doctor_count-1] = &(tabelAkun.data[i]);
-            
-            LinkedListQueue *docQueue = (LinkedListQueue *)mapGet(&(dqm->doctorQueues), tabelAkun.data[i].Id);
-            int queue_length = (docQueue != NULL) ? docQueue->length : 0;
 
-            char spec_temp[50];
-            char room_temp[12];
-            
-            copyString(spec_temp, "Umum"); 
-            copyString(room_temp, "Tidak Diketahui"); 
-            
-            int r, c;
-            for(r = 0; r < hospital->panjang; r++){
-                for(c = 0; c < hospital->lebar; c++){
-                    if(hospital->grid[r][c].dokter != NULL && hospital->grid[r][c].dokter->Id == tabelAkun.data[i].Id){
-                        copyString(room_temp, hospital->grid[r][c].kode);
+    boolean foundDoctor = false;
+    Akun *availableDoctors[100];
+    int doctor_count = 0;
+
+    for (int r = 0; r < hospital->panjang; r++) {
+        for (int c = 0; c < hospital->lebar; c++) {
+            if (hospital->grid[r][c].dokter != NULL) {
+                Akun *dokter = hospital->grid[r][c].dokter;
+
+                bool alreadyListed = false;
+                for (int i = 0; i < doctor_count; i++) {
+                    if (availableDoctors[i]->Id == dokter->Id) {
+                        alreadyListed = true;
                         break;
                     }
                 }
-            }
 
-            printf("%d. Dr. %s - Spesialisasi %s - Ruangan %s (Antrian: %d orang)\n",
-                   doctor_count,
-                   tabelAkun.data[i].Username,
-                   spec_temp, 
-                   room_temp,
-                   queue_length);
-            foundDoctor = true;
+                if (!alreadyListed) {
+                    availableDoctors[doctor_count] = dokter;
+                    doctor_count++;
+
+                    LinkedListQueue *docQueue = (LinkedListQueue *)mapGetLinkedListQueue(&(dqm->doctorQueues), dokter->Id);
+                    int queue_length = (docQueue != NULL) ? docQueue->length : 0;
+
+                    char spec_temp[50] = "Umum";
+                    char room_temp[12];
+                    copyString(room_temp, hospital->grid[r][c].kode);
+
+                    printf("%d. Dr. %s - Spesialisasi %s - Ruangan %s (Antrian: %d orang)\n",
+                           doctor_count,
+                           dokter->Username,
+                           spec_temp,
+                           room_temp,
+                           queue_length);
+                    foundDoctor = true;
+                }
+            }
         }
     }
 
@@ -240,8 +245,8 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     } while (choice < 1 || choice > doctor_count);
 
     Akun *selectedDoctor = availableDoctors[choice - 1];
-    
-    LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGet(&(dqm->doctorQueues), selectedDoctor->Id);
+
+    LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGetLinkedListQueue(&(dqm->doctorQueues), selectedDoctor->Id);
     if (doctorQueue == NULL) {
         doctorQueue = (LinkedListQueue *)malloc(sizeof(LinkedListQueue));
         if (doctorQueue == NULL) {
@@ -249,19 +254,30 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
             return;
         }
         createLinkedListQueue(doctorQueue);
-        insertMap(&(dqm->doctorQueues), selectedDoctor->Id, (Akun *)doctorQueue);
+        insertMapLinkedListQueue(&(dqm->doctorQueues), selectedDoctor->Id, doctorQueue);
     }
 
     enqueueLinkedListQueue(doctorQueue, pasien);
-    
+
     char room_final[12];
     copyString(room_final, "Tidak Diketahui");
-    int r, c;
-    for(r = 0; r < hospital->panjang; r++){
-        for(c = 0; c < hospital->lebar; c++){
-            if(hospital->grid[r][c].dokter != NULL && hospital->grid[r][c].dokter->Id == selectedDoctor->Id){
-                copyString(room_final, hospital->grid[r][c].kode);
-                break;
+
+    bool found = false;
+    for (int r = 0; r < hospital->panjang && !found; r++) {
+        for (int c = 0; c < hospital->lebar && !found; c++) {
+            Ruangan *ruang = &hospital->grid[r][c];
+            if (ruang->dokter != NULL && ruang->dokter->Id == selectedDoctor->Id) {
+                copyString(room_final, ruang->kode);
+
+                int pos = ruang->antrian.length;
+                if (pos < MAX_ANTRIAN) {
+                    ruang->antrian.pasien[pos] = pasien;
+                    ruang->antrian.length++;
+                } else {
+                    printf("Antrian pada ruangan %s sudah penuh!\n", ruang->kode);
+                }
+
+                found = true;
             }
         }
     }
@@ -325,5 +341,5 @@ void freeDoctorQueueMap(DoctorQueueMap *dqm) {
             }
         }
     }
-    freeMap(&(dqm->doctorQueues));
+    freeMapLinkedListQueue(&(dqm->doctorQueues));
 }
