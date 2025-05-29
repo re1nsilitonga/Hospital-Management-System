@@ -61,12 +61,17 @@ int readIntegerInputManual()
     return parse_int(buffer);
 }
 
-boolean isPatientInAnyRoom(Akun *pasien, Denah *hospital) {
-    for (int i = 0; i < hospital->panjang; i++) {
-        for (int j = 0; j < hospital->lebar; j++) {
+boolean isPatientInAnyRoom(Akun *pasien, Denah *hospital)
+{
+    for (int i = 0; i < hospital->panjang; i++)
+    {
+        for (int j = 0; j < hospital->lebar; j++)
+        {
             Ruangan *ruang = &hospital->grid[i][j];
-            for (int k = 0; k < ruang->jumlahPasien; k++) {
-                if (ruang->pasien[k].Id == pasien->Id) {
+            for (int k = 0; k < ruang->jumlahPasien; k++)
+            {
+                if (ruang->pasien[k].Id == pasien->Id)
+                {
                     return true;
                 }
             }
@@ -75,7 +80,8 @@ boolean isPatientInAnyRoom(Akun *pasien, Denah *hospital) {
     return false;
 }
 
-boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm) {
+boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm)
+{
     int i;
     for (i = 0; i < dqm->doctorQueues.capacity; i++)
     {
@@ -111,11 +117,13 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
         printf("Akses ditolak! Fitur ini hanya untuk pasien.\n");
         return;
     }
-    if (isPatientInAnyRoom(pasien, hospital)) {
+    if (isPatientInAnyRoom(pasien, hospital))
+    {
         printf("Anda sudah berada di ruangan! Tidak dapat mendaftar check-up lagi.\n");
         return;
     }
-    if (isPatientAlreadyInQueue(pasien, dqm)) {
+    if (isPatientAlreadyInQueue(pasien, dqm))
+    {
         printf("Anda sudah terdaftar dalam antrian check-up!\n");
         printf("Silakan selesaikan check-up yang sudah terdaftar terlebih dahulu.\n");
         return;
@@ -323,26 +331,29 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
     char room_final[12];
     copyString(room_final, "Tidak Diketahui");
     bool found = false;
-    for (int r = 0; r < hospital->panjang && !found; r++) {
-        for (int c = 0; c < hospital->lebar && !found; c++) {
+    for (int r = 0; r < hospital->panjang && !found; r++)
+    {
+        for (int c = 0; c < hospital->lebar && !found; c++)
+        {
             Ruangan *ruang = &hospital->grid[r][c];
-            if (ruang->dokter != NULL && ruang->dokter->Id == selectedDoctor->Id) {
+            if (ruang->dokter != NULL && ruang->dokter->Id == selectedDoctor->Id)
+            {
                 max_kapasitas_antrian = ruang->antrian.kapasitas;
                 copyString(room_final, ruang->kode);
                 found = true;
             }
         }
     }
-    if (max_kapasitas_antrian != -1 && doctorQueue->length >= max_kapasitas_antrian) {
+    if (max_kapasitas_antrian != -1 && doctorQueue->length >= max_kapasitas_antrian)
+    {
         printf("Antrian pada dokter %s di ruangan %s sudah penuh!\n", selectedDoctor->Username, room_final);
         return;
     }
     enqueueLinkedListQueue(doctorQueue, pasien);
 
-    char room_final[12];
+    found = false;
     copyString(room_final, "Tidak Diketahui");
 
-    bool found = false;
     for (int r = 0; r < hospital->panjang && !found; r++)
     {
         for (int c = 0; c < hospital->lebar && !found; c++)

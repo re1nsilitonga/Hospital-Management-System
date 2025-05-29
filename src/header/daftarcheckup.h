@@ -6,12 +6,11 @@
 #include "linkedlist.h"
 #include "map.h"
 #include "denah.h"
-#include "load.h"
-
 
 #define MAX_ANTRIAN 100
 
-typedef struct {
+typedef struct
+{
     MapLinkedListQueue doctorQueues;
 } DoctorQueueMap;
 

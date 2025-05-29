@@ -158,7 +158,7 @@ int main(int argc, char *argv[])
     printf("- Exit : Keluar dari aplikasi\n\n");
 
     // Load data akun, penyakit, obat, obatpenyakit lalu masukkan ke map dan denah
-    if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &tabelObat, &obatMap, &tabelObatPenyakit, &obatPenyakitMap, &DPP))
+    if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &tabelObat, &obatMap, &tabelObatPenyakit, &obatPenyakitMap, &DPP, &dokterQueueMap))
     {
         fprintf(stderr, "Gagal memuat data dari folder %s\n", folder);
         free(tabelAkun.data);
