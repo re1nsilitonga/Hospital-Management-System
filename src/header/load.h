@@ -11,6 +11,7 @@
 #include "queue.h"
 #include "obat.h"
 #include "dataperut.h"
+#include "daftarcheckup.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
