@@ -252,7 +252,15 @@ void TambahDokter(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, boolean isL
     // Jika belum ada tambahkan ke array dataAkun
     Akun akunBaru;
     initAkun(&akunBaru);
-    akunBaru.Id = da->jumlah + 1;
+    int maxId = 0;
+    for (int i = 0; i < da->jumlah; i++)
+    {
+        if (da->data[i].Id > maxId)
+        {
+            maxId = da->data[i].Id;
+        }
+    }
+    akunBaru.Id = maxId + 1;
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);
     strcpy(akunBaru.Role, "dokter");
