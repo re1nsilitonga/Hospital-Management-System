@@ -237,6 +237,87 @@ int main(int argc, char *argv[])
                 printf("Kode ruangan tidak ditemukan!\n");
             }
         }
+        else if (strncmp(input, "Ubah_denah", 10) == 0)
+        {
+            int i = 10;
+            // skip spasi
+            while (input[i] == ' ')
+                i++;
+
+            // ambil angka pertama (newRows)
+            int newRows = 0;
+            while (input[i] >= '0' && input[i] <= '9')
+            {
+                newRows = newRows * 10 + (input[i] - '0');
+                i++;
+            }
+
+            // skip spasi
+            while (input[i] == ' ')
+                i++;
+
+            // ambil angka kedua (newCols)
+            int newCols = 0;
+            while (input[i] >= '0' && input[i] <= '9')
+            {
+                newCols = newCols * 10 + (input[i] - '0');
+                i++;
+            }
+
+            if (newRows > 0 && newCols > 0)
+            {
+                UBAH_DENAH(&hospital, newRows, newCols, isLogin, &akun);
+            }
+            else
+            {
+                printf("Format perintah salah. Contoh: Ubah_denah 3 4\n");
+            }
+        }
+        else if (strncmp(input, "Pindah_dokter", 13) == 0)
+        {
+            if (!isLogin)
+            {
+                printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+                continue;
+            }
+            int i = 13;
+            // skip spasi
+            while (input[i] == ' ')
+                i++;
+
+            // ambil kodeAsal
+            char kodeAsal[16];
+            int j = 0;
+            while (input[i] != ' ' && input[i] != '\0' && input[i] != '\n' && j < 15)
+            {
+                capitalizeCommand(&input[i]);
+                kodeAsal[j++] = input[i++];
+            }
+            kodeAsal[j] = '\0';
+
+            // skip spasi
+            while (input[i] == ' ')
+                i++;
+
+            // ambil kodeTujuan
+            char kodeTujuan[16];
+            j = 0;
+            while (input[i] != ' ' && input[i] != '\0' && input[i] != '\n' && j < 15)
+            {
+                capitalizeCommand(&input[i]);
+                kodeTujuan[j++] = input[i++];
+            }
+            kodeTujuan[j] = '\0';
+
+            if (kodeAsal[0] != '\0' && kodeTujuan[0] != '\0')
+            {
+                PINDAH_DOKTER(&hospital, kodeAsal, kodeTujuan, isLogin, &akun);
+            }
+            else
+            {
+                printf("Format perintah salah. Contoh: Pindah_dokter A2 C4\n");
+            }
+        }
         else if (strcmp(input, "Tambah_dokter") == 0)
         {
             TambahDokter(&tabelAkun, &akunMap, &akun, isLogin);
