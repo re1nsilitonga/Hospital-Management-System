@@ -10,61 +10,59 @@ int binarySearchID(dataAkun *da, int targetId)
     int high = da->jumlah - 1;
     int mid;
 
-    while (low <= high) 
+    while (low <= high)
     {
         mid = low + (high - low) / 2;
 
-        if (da->data[mid].Id == targetId) 
+        if (da->data[mid].Id == targetId)
         {
             return mid;
         }
-        else if (da->data[mid].Id < targetId) 
+        else if (da->data[mid].Id < targetId)
         {
             low = mid + 1;
         }
-        else 
+        else
         {
             high = mid - 1;
         }
     }
-    return -1; //Not found
+    return -1; // Not found
 }
 
-void printCariUserTableHeading() 
+void printCariUserTableHeading()
 {
     printf("ID | Nama       | Role    | Penyakit\n");
     printf("---|------------|---------|----------\n");
 }
 
-void printCariUserAkunDetails(const Akun *akun) 
+void printCariUserAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
     {
         printf("%-2d | %-10s | %-7s | %s\n",
-            akun->Id,
-            akun->Username,
-            akun->Role,
-            akun->RiwayatPenyakit);
+               akun->Id,
+               akun->Username,
+               akun->Role,
+               akun->RiwayatPenyakit);
     }
-
 }
 
-void printCariPasienTableHeading() 
+void printCariPasienTableHeading()
 {
     printf("ID | Nama       | Penyakit\n");
     printf("---|------------|----------\n");
 }
 
-void printCariPasienAkunDetails(const Akun *akun) 
+void printCariPasienAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
     {
         printf("%-2d | %-10s | %-8s\n",
-            akun->Id,
-            akun->Username,
-            akun->RiwayatPenyakit);
+               akun->Id,
+               akun->Username,
+               akun->RiwayatPenyakit);
     }
-
 }
 
 void printCariDokterTableHeading()
@@ -78,15 +76,17 @@ void printCariDokterAkunDetails(const Akun *akun)
     if (akun != NULL)
     {
         printf("%-2d | %-10s\n",
-            akun->Id,
-            akun->Username);
+               akun->Id,
+               akun->Username);
     }
 }
 
-int sequentialSearchName(dataAkun *da, const char *targetUsername) 
+int sequentialSearchName(dataAkun *da, const char *targetUsername)
 {
-    for (int i = 0; i < da->jumlah; i++) {
-        if (strcmp(da->data[i].Username, targetUsername) == 0) {
+    for (int i = 0; i < da->jumlah; i++)
+    {
+        if (strcmp(da->data[i].Username, targetUsername) == 0)
+        {
             return i; // Found, returns the index
         }
     }
@@ -119,17 +119,17 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
     stripNewline(pilihanInput);
 
     // Validate input to ensure it's a digit '1' or '2'
-    if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2')) 
+    if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2'))
     {
         pilihan = atoi(pilihanInput);
-    } 
-    else 
+    }
+    else
     {
         printf("Pilihan tidak valid. Harap masukkan '1' atau '2'.\n");
         return;
     }
 
-    if (pilihan == 1) 
+    if (pilihan == 1)
     {
         int targetID;
         char idInput[50];
@@ -140,7 +140,8 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
-            if (!isdigit(idInput[i])){
+            if (!isdigit(idInput[i]))
+            {
                 isNumeric = false;
                 break;
             }
@@ -155,7 +156,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         targetID = atoi(idInput);
 
         int index = binarySearchID(da, targetID);
-        
+
         if (index != -1)
         {
             printf("Menampilkan pengguna dengan nomor ID %d...\n", targetID);
@@ -183,14 +184,14 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
             printCariUserTableHeading();
             printCariUserAkunDetails(&da->data[index]);
         }
-        else 
+        else
         {
             printf("Tidak ditemukan pengguna dengan nama %s!\n", targetUsername);
         }
     }
-
 }
-void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
+void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
+{
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin))
     {
@@ -216,17 +217,17 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
     stripNewline(pilihanInput);
 
     // Validate input to ensure it's a digit '1' or '2' or '3'
-    if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2' || pilihanInput[0] == '3')) 
+    if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2' || pilihanInput[0] == '3'))
     {
         pilihan = atoi(pilihanInput);
-    } 
-    else 
+    }
+    else
     {
         printf("Pilihan tidak valid. Harap masukkan '1', '2', atau '3'.\n");
         return;
     }
 
-    if (pilihan == 1) 
+    if (pilihan == 1)
     {
         int targetID;
         char idInput[50];
@@ -237,7 +238,8 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
-            if (!isdigit(idInput[i])){
+            if (!isdigit(idInput[i]))
+            {
                 isNumeric = false;
                 break;
             }
@@ -252,14 +254,14 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
         targetID = atoi(idInput);
 
         int foundIndex = binarySearchID(da, targetID);
-        
+
         if (foundIndex != -1 && strcmp(da->data[foundIndex].Role, "pasien") == 0)
         {
             printf("Menampilkan pasien dengan nomor ID %d...\n", targetID);
             printCariPasienTableHeading();
             printCariPasienAkunDetails(&da->data[foundIndex]);
         }
-        else 
+        else
         {
             printf("Tidak ditemukan pasien dengan ID %d\n", targetID);
         }
@@ -280,7 +282,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
             printCariPasienTableHeading();
             printCariPasienAkunDetails(&da->data[index]);
         }
-        else 
+        else
         {
             printf("Tidak ditemukan pasien dengan nama %s!\n", targetUsername);
         }
@@ -295,10 +297,10 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
 
         dataAkun foundPasien;
         createTableAkun(&foundPasien, 10); // inisialisasi
-        
+
         boolean foundAny = false;
 
-        // Mengubah targetPenyakit menjadi huruf kecil supaaya case-insensitive
+        // Mengubah targetPenyakit menjadi huruf kecil supaya case-insensitive
         char lowerTargetPenyakit[100];
         strcpy(lowerTargetPenyakit, targetPenyakit);
         for (int k = 0; lowerTargetPenyakit[k]; k++)
@@ -314,12 +316,13 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
             {
                 lowerRiwayatPenyakit[k] = tolower(lowerRiwayatPenyakit[k]);
             }
-            
-            if (strcmp(da->data[i].Role, "pasien") == 0 && strstr(lowerRiwayatPenyakit, lowerTargetPenyakit) != NULL) //strstr dipakai andaikata penyakit ternyata bisa >1
+
+            // Pencarian harus sama persis (bukan substring)
+            if (strcmp(da->data[i].Role, "pasien") == 0 && strcmp(lowerRiwayatPenyakit, lowerTargetPenyakit) == 0)
             {
                 insertLastAkun(&foundPasien, da->data[i]);
                 foundAny = true;
-            } 
+            }
         }
 
         if (!foundAny)
@@ -329,21 +332,41 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
             return;
         }
 
+        char pilihanUrut[10];
+        int urutBerdasarkan;
+        printf("Urutkan berdasarkan?\n");
+        printf("1. ID\n");
+        printf("2. Nama\n");
+        printf("Pilihan: ");
+        fgets(pilihanUrut, sizeof(pilihanUrut), stdin);
+        stripNewline(pilihanUrut);
+
+        if (strlen(pilihanUrut) == 1 && (pilihanUrut[0] == '1' || pilihanUrut[0] == '2'))
+        {
+            urutBerdasarkan = atoi(pilihanUrut);
+        }
+        else
+        {
+            printf("Pilihan tidak valid. Harap masukkan '1' atau '2'.\n");
+            dealocateTableAkun(&foundPasien);
+            return;
+        }
+
         char pilihanSort[10];
         int pilihanCara;
 
-        printf("Urutan sort ID?\n");
+        printf("Urutan sort %s?\n", urutBerdasarkan == 1 ? "ID" : "Nama");
         printf("1. ASC (A-Z)\n");
         printf("2. DESC (Z-A)\n");
         printf("Pilihan: ");
         fgets(pilihanSort, sizeof(pilihanSort), stdin);
         stripNewline(pilihanSort);
 
-        if (strlen(pilihanSort) == 1 && (pilihanSort[0] == '1' || pilihanSort[0] == '2')) 
+        if (strlen(pilihanSort) == 1 && (pilihanSort[0] == '1' || pilihanSort[0] == '2'))
         {
             pilihanCara = atoi(pilihanSort);
-        } 
-        else 
+        }
+        else
         {
             printf("Pilihan tidak valid. Harap masukkan '1' atau '2'.\n");
             dealocateTableAkun(&foundPasien);
@@ -353,21 +376,22 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
         char urutan[15];
         if (foundPasien.jumlah > 1)
         {
-            if (pilihanCara == 1)
+            if (urutBerdasarkan == 1) // ID
             {
-                
-                sortID(&foundPasien, true);
-                strcpy(urutan, "ascendant");
+                sortID(&foundPasien, pilihanCara == 1); // Sudah sesuai dengan listdin.c
             }
-
-            else if (pilihanCara == 2)
+            else // Nama
             {
-                sortID(&foundPasien, false);
-                strcpy(urutan, "descendant");
+                sortNama(&foundPasien, pilihanCara == 1); // Pastikan sortNama juga ada di listdin.c
             }
+            strcpy(urutan, (pilihanCara == 1) ? "ascendant" : "descendant");
+        }
+        else
+        {
+            strcpy(urutan, (pilihanCara == 1) ? "ascendant" : "descendant");
         }
 
-        printf("Menampilkan pasien dengan penyakit %s dengan ID terurut %s...\n", targetPenyakit, urutan);
+        printf("Menampilkan pasien dengan penyakit %s dengan %s terurut %s...\n", targetPenyakit, urutBerdasarkan == 1 ? "ID" : "nama", urutan);
         printCariPasienTableHeading();
         for (int i = 0; i < foundPasien.jumlah; i++)
         {
@@ -378,7 +402,8 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin){
     }
 }
 
-void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin){
+void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
+{
     // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin))
     {
@@ -403,17 +428,17 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin){
     stripNewline(pilihanInput);
 
     // Validate input to ensure it's a digit '1' or '2' or '3'
-    if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2')) 
+    if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2'))
     {
         pilihan = atoi(pilihanInput);
-    } 
-    else 
+    }
+    else
     {
         printf("Pilihan tidak valid. Harap masukkan '1' atau '2'.\n");
         return;
     }
 
-    if (pilihan == 1) 
+    if (pilihan == 1)
     {
         int targetID;
         char idInput[50];
@@ -424,7 +449,8 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin){
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
-            if (!isdigit(idInput[i])){
+            if (!isdigit(idInput[i]))
+            {
                 isNumeric = false;
                 break;
             }
@@ -439,19 +465,19 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin){
         targetID = atoi(idInput);
 
         int foundIndex = binarySearchID(da, targetID);
-        
+
         if (foundIndex != -1 && strcmp(da->data[foundIndex].Role, "dokter") == 0)
         {
             printf("Menampilkan dokter dengan nomor ID %d...\n", targetID);
             printCariDokterTableHeading();
             printCariDokterAkunDetails(&da->data[foundIndex]);
         }
-        else 
+        else
         {
             printf("Tidak ditemukan dokter dengan ID %d\n", targetID);
         }
-    }   
-    
+    }
+
     else if (pilihan == 2)
     {
         char targetUsername[50];
@@ -467,7 +493,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin){
             printCariDokterTableHeading();
             printCariDokterAkunDetails(&da->data[index]);
         }
-        else 
+        else
         {
             printf("Tidak ditemukan dokter dengan nama %s!\n", targetUsername);
         }
