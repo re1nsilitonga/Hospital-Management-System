@@ -1,5 +1,8 @@
 #include <stdio.h>
+#include "user.h"
 #include "denah.h"
+
+extern dataAkun tabelAkun;
 
 // Fungsi untuk menampilkan denah rumah sakit
 void LIHAT_DENAH(Denah *hospital, boolean isLogin)
@@ -81,7 +84,7 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
 
     printf("== Informasi Ruangan %s ==\n", ruangan->kode);
 
-    if (ruangan->dokter)
+    if (ruangan->dokter != NULL)
     {
         printf("Dokter: %s\n", ruangan->dokter->Username);
     }

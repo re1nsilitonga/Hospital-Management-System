@@ -17,4 +17,7 @@ id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;tek
 16;neymar;n3ymar;pasien;Diabetes Mellitus;36.4;115;78;74;97.5;145;72.0;165;195;95;330
 17;tes;tes;dokter;;;;;;;;;;;;
 18;tester;tester;pasien;;;;;;;;;;;;
-19;b;b;pasien;;;;;;;;;;;;
+19;x;x1;pasien;;;;;;;;;;;;
+20;d1;d1;dokter;;;;;;;;;;;;
+21;d1;d1;dokter;;;;;;;;;;;;
+22;d1;d1;dokter;;;;;;;;;;;;

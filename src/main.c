@@ -13,10 +13,15 @@
 #include "pasien.h"
 #include "cariuser.h"
 #include "daftarcheckup.h"
+#include "ngobatin.h"
+#include "diagnosis.h"
+#include "pulangdok.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <locale.h>
 #include <string.h>
+
+dataAkun tabelAkun;
 
 // Fungsi bantu buat ubah string input jadi Capitalize (depannya kapital, sisanya kecil)
 void capitalizeCommand(char *str)
@@ -54,7 +59,6 @@ int main(int argc, char *argv[])
     const char *folder = argv[1];
 
     // Alokasi memori untuk tabel data akun, tabel penyakit, tabel obat, inisialisasi map, dan denah
-    dataAkun tabelAkun;
     createTableAkun(&tabelAkun, 1000);
 
     dataPenyakit tabelPenyakit;
@@ -77,6 +81,8 @@ int main(int argc, char *argv[])
     createMapObat(&obatMap);
     MapObatPenyakit obatPenyakitMap;
     createMapObatPenyakit(&obatPenyakitMap);
+    DoctorQueueMap dokterQueueMap;
+    createDoctorQueueMap(&dokterQueueMap);
     Denah hospital;
 
     if (!tabelAkun.data)
@@ -295,9 +301,36 @@ int main(int argc, char *argv[])
         {
             LihatDokter(&tabelAkun, &akun, isLogin);
         }
+        else if (strcmp(input, "Diagnosis") == 0)
+        {
+            diagnosis(&tabelAkun, &tabelPenyakit, &akunMap, &akun, &hospital, &dokterQueueMap);
+        }
+        else if (strcmp(input, "Ngobatin") == 0)
+        {
+            ngobatin(&akun, &dokterQueueMap, &obatPenyakitMap, &obatMap, &tabelPenyakit);
+        }
+        else if (strcmp(input, "Pulang_dok") == 0)
+        {
+            PulangDok(&akun, isLogin, &hospital, &DPP, &tabelObatPenyakit, &tabelAkun);
+        }
         else if (strcmp(input, "Minum_obat") == 0)
         {
             MinumObat(&akun, isLogin, &DPP, &tabelAkun);
+        }
+        else if (strcmp(input, "Daftar_checkup") == 0)
+        {
+            Akun *real_pasien = NULL;
+            for (int i = 0; i < tabelAkun.jumlah; i++) {
+                if (tabelAkun.data[i].Id == akun.Id) {
+                    real_pasien = &tabelAkun.data[i];
+                    break;
+                }
+            }
+            if (real_pasien != NULL) {
+                checkUpRegistration(real_pasien, &dokterQueueMap, &hospital);
+            } else {
+                printf("Data akun pasien tidak ditemukan!\n");
+            }
         }
         else if (strcmp(input, "Penawar") == 0)
         {
