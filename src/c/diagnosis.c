@@ -103,7 +103,11 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
     int doctorId = CurrentUser->Id;
     LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGetLinkedListQueue(&(doctorQueues->doctorQueues), doctorId);
 
-    if (doctorQueue == NULL || isLinkedListQueueEmpty(doctorQueue)) {
+    if (doctorQueue == NULL) {
+        printf("Anda belum di-assign ke ruangan manapun.\n");
+        return;
+    }
+    if (isLinkedListQueueEmpty(doctorQueue)) {
         printf("Antrian pasien Anda kosong.\n");
         return;
     }
@@ -111,6 +115,11 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
     Akun *pasienToDiagnose = peekLinkedListQueue(doctorQueue);
     if (pasienToDiagnose == NULL) {
         printf("Gagal mengambil pasien dari antrian.\n");
+        return;
+    }
+
+    if (isDiagnosis(pasienToDiagnose)) {
+        printf("Pasien %s sudah pernah didiagnosis.\n", pasienToDiagnose->Username);
         return;
     }
 
