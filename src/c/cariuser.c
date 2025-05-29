@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <ctype.h> //for isdigit
 
 int binarySearchID(dataAkun *da, int targetId)
 {
@@ -40,9 +39,12 @@ void printCariUserAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
     {
+        char capUsername[50];
+        strcpy(capUsername, akun->Username);
+        capitalizeCommand(capUsername);
         printf("%-2d | %-10s | %-7s | %s\n",
                akun->Id,
-               akun->Username,
+               capUsername,
                akun->Role,
                akun->RiwayatPenyakit);
     }
@@ -58,9 +60,12 @@ void printCariPasienAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
     {
+        char capUsername[50];
+        strcpy(capUsername, akun->Username);
+        capitalizeCommand(capUsername);
         printf("%-2d | %-10s | %-8s\n",
                akun->Id,
-               akun->Username,
+               capUsername,
                akun->RiwayatPenyakit);
     }
 }
@@ -75,9 +80,12 @@ void printCariDokterAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
     {
+        char capUsername[50];
+        strcpy(capUsername, akun->Username);
+        capitalizeCommand(capUsername);
         printf("%-2d | %-10s\n",
                akun->Id,
-               akun->Username);
+               capUsername);
     }
 }
 
@@ -140,7 +148,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
-            if (!isdigit(idInput[i]))
+            if (!isAngka(idInput[i]))
             {
                 isNumeric = false;
                 break;
@@ -238,7 +246,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
-            if (!isdigit(idInput[i]))
+            if (!isAngka(idInput[i]))
             {
                 isNumeric = false;
                 break;
@@ -300,25 +308,19 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
         boolean foundAny = false;
 
-        // Mengubah targetPenyakit menjadi huruf kecil supaya case-insensitive
-        char lowerTargetPenyakit[100];
-        strcpy(lowerTargetPenyakit, targetPenyakit);
-        for (int k = 0; lowerTargetPenyakit[k]; k++)
-        {
-            lowerTargetPenyakit[k] = tolower(lowerTargetPenyakit[k]);
-        }
+        // Mengubah targetPenyakit menjadi capitalizeCommand supaya case-insensitive
+        char capitalizeTargetPenyakit[100];
+        strcpy(capitalizeTargetPenyakit, targetPenyakit);
+        capitalizeCommand(capitalizeTargetPenyakit);
 
         for (int i = 0; i < da->jumlah; i++)
         {
-            char lowerRiwayatPenyakit[100];
-            strcpy(lowerRiwayatPenyakit, da->data[i].RiwayatPenyakit);
-            for (int k = 0; lowerRiwayatPenyakit[k]; k++)
-            {
-                lowerRiwayatPenyakit[k] = tolower(lowerRiwayatPenyakit[k]);
-            }
+            char capitalizeRiwayatPenyakit[100];
+            strcpy(capitalizeRiwayatPenyakit, da->data[i].RiwayatPenyakit);
+            capitalizeCommand(capitalizeRiwayatPenyakit);
 
             // Pencarian harus sama persis (bukan substring)
-            if (strcmp(da->data[i].Role, "pasien") == 0 && strcmp(lowerRiwayatPenyakit, lowerTargetPenyakit) == 0)
+            if (strcmp(da->data[i].Role, "pasien") == 0 && strcmp(capitalizeRiwayatPenyakit, capitalizeTargetPenyakit) == 0)
             {
                 insertLastAkun(&foundPasien, da->data[i]);
                 foundAny = true;
@@ -449,7 +451,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
-            if (!isdigit(idInput[i]))
+            if (!isAngka(idInput[i]))
             {
                 isNumeric = false;
                 break;

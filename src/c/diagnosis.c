@@ -5,116 +5,153 @@
 #include "auth.h"
 #include "daftarcheckup.h"
 
-int stringEquals(const char *a, const char *b) {
+int stringEquals(const char *a, const char *b)
+{
     int i = 0;
-    for (i = 0; a[i] != '\0' || b[i] != '\0'; i++) {
-        if (a[i] != b[i]) {
+    for (i = 0; a[i] != '\0' || b[i] != '\0'; i++)
+    {
+        if (a[i] != b[i])
+        {
             return 0;
         }
     }
     return 1;
 }
 
-void copyString(char *dest, const char *src) {
+void copyString(char *dest, const char *src)
+{
     int i = 0;
-    for (i = 0; src[i] != '\0'; i++) {
+    for (i = 0; src[i] != '\0'; i++)
+    {
         dest[i] = src[i];
     }
     dest[i] = '\0';
 }
 
-float parse_float(char *s) {
+float parse_float(char *s)
+{
     float res = 0.0f;
     float frac_part = 0.1f;
     int sign = 1;
     int i = 0;
     boolean decimal_found = false;
 
-    if (s == NULL) {
+    if (s == NULL)
+    {
         return 0.0f;
     }
 
-    if (s[0] == '-') {
+    if (s[0] == '-')
+    {
         sign = -1;
         i = 1;
-    } else if (s[0] == '+') {
+    }
+    else if (s[0] == '+')
+    {
         i = 1;
     }
 
-    for (; s[i] != '\0'; i++) {
-        if (s[i] == '.') {
+    for (; s[i] != '\0'; i++)
+    {
+        if (s[i] == '.')
+        {
             decimal_found = true;
             continue;
         }
-        if (s[i] >= '0' && s[i] <= '9') {
-            if (!decimal_found) {
+        if (s[i] >= '0' && s[i] <= '9')
+        {
+            if (!decimal_found)
+            {
                 res = res * 10.0f + (float)(s[i] - '0');
-            } else {
+            }
+            else
+            {
                 res = res + (float)(s[i] - '0') * frac_part;
                 frac_part *= 0.1f;
             }
-        } else {
+        }
+        else
+        {
             break;
         }
     }
     return res * sign;
 }
 
-int parse_int(char *s) {
+int parse_int(char *s)
+{
     int res = 0;
     int sign = 1;
     int i = 0;
 
-    if (s == NULL) {
+    if (s == NULL)
+    {
         return 0;
     }
 
-    if (s[0] == '-') {
+    if (s[0] == '-')
+    {
         sign = -1;
         i = 1;
-    } else if (s[0] == '+') {
+    }
+    else if (s[0] == '+')
+    {
         i = 1;
     }
 
-    for (; s[i] != '\0'; i++) {
-        if (s[i] >= '0' && s[i] <= '9') {
+    for (; s[i] != '\0'; i++)
+    {
+        if (s[i] >= '0' && s[i] <= '9')
+        {
             res = res * 10 + (s[i] - '0');
-        } else {
+        }
+        else
+        {
             break;
         }
     }
     return res * sign;
 }
 
-boolean isDiagnosis(Akun *pasien) {
-    if (pasien == NULL) return false;
+boolean isDiagnosis(Akun *pasien)
+{
+    if (pasien == NULL)
+        return false;
 
     return strlen(pasien->RiwayatPenyakit) > 0 &&
            strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") != 0 &&
            strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis (file penyakit.csv tidak ditemukan)") != 0;
 }
 
-void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues) {
-    if (!stringEquals(CurrentUser->Role, "dokter")) {
+void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues)
+{
+    if (!stringEquals(CurrentUser->Role, "dokter"))
+    {
         printf("Akses ditolak! Fitur ini hanya untuk dokter.\n");
         return;
-    }                                                                                                                                                                                                           
+    }
 
     int doctorId = CurrentUser->Id;
     LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGetLinkedListQueue(&(doctorQueues->doctorQueues), doctorId);
 
-    if (doctorQueue == NULL || isLinkedListQueueEmpty(doctorQueue)) {
+    if (doctorQueue == NULL || isLinkedListQueueEmpty(doctorQueue))
+    {
         printf("Antrian pasien Anda kosong.\n");
         return;
     }
 
     Akun *pasienToDiagnose = peekLinkedListQueue(doctorQueue);
-    if (pasienToDiagnose == NULL) {
+    if (pasienToDiagnose == NULL)
+    {
         printf("Gagal mengambil pasien dari antrian.\n");
         return;
     }
 
-    printf("Mendiagnosa pasien: %s (ID: %d)\n", pasienToDiagnose->Username, pasienToDiagnose->Id);
+    char capPasienUsername[50];
+    strcpy(capPasienUsername, pasienToDiagnose->Username);
+    capitalizeCommand(capPasienUsername);
+
+    printf("Mendiagnosa pasien: %s (ID: %d)\n", capPasienUsername, pasienToDiagnose->Id);
     printf("Data Pasien:\n");
     printf("  Suhu Tubuh: %.1f C\n", pasienToDiagnose->SuhuTubuh);
     printf("  Tekanan Darah: %d/%d mmHg\n", pasienToDiagnose->TekananDarahSistolik, pasienToDiagnose->TekananDarahDiastolik);
@@ -128,7 +165,8 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
 
     boolean found_diagnosis = false;
 
-    for (int i = 0; i < dp->jumlah; i++) {
+    for (int i = 0; i < dp->jumlah; i++)
+    {
         Penyakit *p = &dp->data[i];
 
         if (pasienToDiagnose->SuhuTubuh >= p->SuhuTubuhMin && pasienToDiagnose->SuhuTubuh <= p->SuhuTubuhMax &&
@@ -140,17 +178,22 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
             pasienToDiagnose->BeratBadan >= p->BeratBadanMin && pasienToDiagnose->BeratBadan <= p->BeratBadanMax &&
             pasienToDiagnose->TinggiBadan >= p->TinggiBadanMin && pasienToDiagnose->TinggiBadan <= p->TinggiBadanMax &&
             pasienToDiagnose->KadarKolesterol >= p->KadarKolesterolMin && pasienToDiagnose->KadarKolesterol <= p->KadarKolesterolMax &&
-            pasienToDiagnose->Trombosit >= p->TrombositMin && pasienToDiagnose->Trombosit <= p->TrombositMax) {
+            pasienToDiagnose->Trombosit >= p->TrombositMin && pasienToDiagnose->Trombosit <= p->TrombositMax)
+        {
 
             copyString(pasienToDiagnose->RiwayatPenyakit, p->NamaPenyakit);
-            printf("%s terdiagnosa penyakit %s.\n", pasienToDiagnose->Username, p->NamaPenyakit);
+            char capPenyakit[100];
+            strcpy(capPenyakit, p->NamaPenyakit);
+            capitalizeCommand(capPenyakit);
+            printf("%s terdiagnosa penyakit %s.\n", capPasienUsername, capPenyakit);
             found_diagnosis = true;
             break;
         }
     }
 
-    if (!found_diagnosis) {
+    if (!found_diagnosis)
+    {
         copyString(pasienToDiagnose->RiwayatPenyakit, "Tidak ada diagnosis yang cocok");
-        printf("%s tidak terdiagnosis penyakit yang cocok dengan data yang ada.\n", pasienToDiagnose->Username);
+        printf("%s tidak terdiagnosis penyakit yang cocok dengan data yang ada.\n", capPasienUsername);
     }
 }
