@@ -41,7 +41,7 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 
             // Pasien di dalam ruangan
             printf("Pasien di dalam ruangan:\n");
-            if (ruangan->jumlahPasien > 0)
+            if (ruangan->jumlahPasien > 0 && ruangan->pasien != NULL)
             {
                 for (int k = 0; k < ruangan->jumlahPasien; ++k)
                 {
@@ -59,7 +59,7 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 
             // Antrian pasien
             printf("Pasien di antrian:\n");
-            if (ruangan->antrian.length > 0)
+            if (ruangan->antrian.length > 0 && ruangan->antrian.pasien != NULL)
             {
                 for (int k = 0; k < ruangan->antrian.length; ++k)
                 {
@@ -77,7 +77,6 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
             {
                 printf("  Tidak ada pasien di antrian saat ini.\n");
             }
-            printf("\n");
         }
     }
 }

@@ -2,7 +2,25 @@
 #include "user.h"
 #include "denah.h"
 
-extern dataAkun tabelAkun;
+// Fungsi untuk mengubah indeks ke kode ruangan A1, Z1, AA1, AB1, dst.
+void indexToCode(int idx, char *kode)
+{
+    int n = idx + 1;
+    int len = 0;
+    char temp[10];
+    while (n > 0)
+    {
+        n--;
+        temp[len++] = 'A' + (n % 26);
+        n /= 26;
+    }
+    // Reverse hasil
+    for (int i = 0; i < len; i++)
+    {
+        kode[i] = temp[len - i - 1];
+    }
+    kode[len] = '\0';
+}
 
 // Fungsi untuk menampilkan denah rumah sakit
 void LIHAT_DENAH(Denah *hospital, boolean isLogin)
@@ -32,8 +50,10 @@ void LIHAT_DENAH(Denah *hospital, boolean isLogin)
         }
         printf("+\n");
 
-        // Baris dengan label huruf di kiri
-        printf("%c ", 'A' + i);
+        // Baris dengan kode huruf di kiri
+        char kode[10];
+        indexToCode(i, kode);
+        printf("%-3s", kode);
         for (int j = 0; j < hospital->lebar; j++)
         {
             printf("| %-4s", hospital->grid[i][j].kode);
@@ -48,6 +68,16 @@ void LIHAT_DENAH(Denah *hospital, boolean isLogin)
         printf("+-----");
     }
     printf("+\n");
+
+    // Debug: print semua kode ruangan
+    for (int i = 0; i < hospital->panjang; i++)
+    {
+        for (int j = 0; j < hospital->lebar; j++)
+        {
+            printf("[%s] ", hospital->grid[i][j].kode);
+        }
+        printf("\n");
+    }
 }
 
 Ruangan *cariRuangan(Denah *hospital, const char *kode)
@@ -120,4 +150,161 @@ void createGrid(int nRows, int nCols, Ruangan ***grid)
     {
         (*grid)[i] = malloc(nCols * sizeof(Ruangan));
     }
+}
+
+void updateGrid(Denah *hospital, int newRows, int newCols)
+{
+    int oldRows = hospital->panjang;
+    int oldCols = hospital->lebar;
+
+    // Tambah/kurangi baris
+    if (newRows != oldRows)
+    {
+        hospital->grid = realloc(hospital->grid, newRows * sizeof(Ruangan *));
+        if (newRows > oldRows)
+        {
+            // Inisialisasi baris baru
+            for (int i = oldRows; i < newRows; i++)
+            {
+                hospital->grid[i] = malloc(newCols * sizeof(Ruangan));
+                for (int j = 0; j < newCols; j++)
+                {
+                    char kode[10];
+                    indexToCode(i, kode);
+                    snprintf(hospital->grid[i][j].kode, sizeof(hospital->grid[i][j].kode), "%s%d", kode, j + 1);
+                    hospital->grid[i][j].dokter = NULL;
+                    hospital->grid[i][j].jumlahPasien = 0;
+                    hospital->grid[i][j].pasien = NULL;
+                }
+            }
+        }
+        else
+        {
+            // Free baris yang dihapus
+            for (int i = newRows; i < oldRows; i++)
+            {
+                free(hospital->grid[i]);
+            }
+        }
+    }
+
+    // Tambah/kurangi kolom pada setiap baris
+    for (int i = 0; i < newRows; i++)
+    {
+        hospital->grid[i] = realloc(hospital->grid[i], newCols * sizeof(Ruangan));
+        if (newCols > oldCols)
+        {
+            // Inisialisasi kolom baru
+            for (int j = oldCols; j < newCols; j++)
+            {
+                char kode[10];
+                indexToCode(i, kode);
+                snprintf(hospital->grid[i][j].kode, sizeof(hospital->grid[i][j].kode), "%s%d", kode, j + 1);
+                hospital->grid[i][j].dokter = NULL;
+                hospital->grid[i][j].jumlahPasien = 0;
+                hospital->grid[i][j].pasien = NULL;
+            }
+        }
+    }
+
+    // Update kode ruangan untuk semua ruangan yang masih ada
+    for (int i = 0; i < newRows; i++)
+    {
+        for (int j = 0; j < newCols; j++)
+        {
+            char kode[10];
+            indexToCode(i, kode);
+            snprintf(hospital->grid[i][j].kode, sizeof(hospital->grid[i][j].kode), "%s%d", kode, j + 1);
+        }
+    }
+
+    hospital->panjang = newRows;
+    hospital->lebar = newCols;
+}
+
+void PINDAH_DOKTER(Denah *hospital, const char *kodeAsal, const char *kodeTujuan, boolean isLogin, Akun *CurrentUser)
+{
+    // Jika pengguna belum login maka tidak bisa akses
+    if (!(isLogin))
+    {
+        printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+        return;
+    }
+    // Jika pengguna sudah log in maka perlu validasi role
+    if (strcmp(CurrentUser->Role, "manager") != 0)
+    { // Bukan manager
+        printf("Menu ini hanya dapat diakses oleh manager!\n");
+        return;
+    }
+
+    Ruangan *asal = cariRuangan(hospital, kodeAsal);
+    Ruangan *tujuan = cariRuangan(hospital, kodeTujuan);
+
+    if (!asal || !tujuan)
+    {
+        printf("Ruangan asal atau tujuan tidak ditemukan.\n");
+        return;
+    }
+    if (!asal->dokter)
+    {
+        printf("Pemindahan gagal. Ruangan %s Kosong.\n", kodeAsal);
+        return;
+    }
+    if (tujuan->dokter)
+    {
+        printf("Pemindahan gagal. Ruangan %s Sudah ditempati.\n", kodeTujuan);
+        return;
+    }
+
+    tujuan->dokter = asal->dokter;
+    asal->dokter = NULL;
+    printf("%s berhasil dipindahkan dari ruangan %s ke ruangan %s.\n", tujuan->dokter->Username, kodeAsal, kodeTujuan);
+}
+
+void UBAH_DENAH(Denah *hospital, int newRows, int newCols, boolean isLogin, Akun *CurrentUser)
+{
+    // Jika pengguna belum login maka tidak bisa akses
+    if (!(isLogin))
+    {
+        printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
+        return;
+    }
+    // Jika pengguna sudah log in maka perlu validasi role
+    if (strcmp(CurrentUser->Role, "manager") != 0)
+    { // Bukan manager
+        printf("Menu ini hanya dapat diakses oleh manager!\n");
+        return;
+    }
+
+    if (newRows <= 0 || newCols <= 0)
+    {
+        printf("Ukuran denah tidak valid. Harus lebih besar dari 0.\n");
+        return;
+    }
+    // Cek apakah ada dokter/pasien di ruangan yang akan terhapus
+    for (int i = 0; i < hospital->panjang; i++)
+    {
+        for (int j = 0; j < hospital->lebar; j++)
+        {
+            if (i >= newRows || j >= newCols)
+            {
+                Ruangan *r = &hospital->grid[i][j];
+                if (r->dokter)
+                {
+                    printf("Tidak dapat mengubah ukuran denah. Ruangan %c%d masih ditempati oleh %s. Silakan pindahkan dokter terlebih dahulu.\n",
+                           'A' + i, j + 1, r->dokter->Username);
+                    return;
+                }
+                if (r->jumlahPasien > 0)
+                {
+                    printf("Tidak dapat mengubah ukuran denah. Ruangan %c%d masih ditempati oleh pasien. Silakan pindahkan pasien terlebih dahulu.\n",
+                           'A' + i, j + 1);
+                    return;
+                }
+            }
+        }
+    }
+
+    updateGrid(hospital, newRows, newCols);
+    printf("Denah rumah sakit berhasil diubah menjadi %d baris dan %d kolom.\n", newRows, newCols);
 }
