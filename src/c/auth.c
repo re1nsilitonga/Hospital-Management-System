@@ -52,14 +52,20 @@ void login(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
                 *isLogin = 1;
                 *CurrentUser =
                     da->data[i];
+                char capUsername[50];
+                strcpy(capUsername, CurrentUser->Username);
+                capitalizeCommand(capUsername);
                 printf("Login berhasil! Halo, %s (%s)!\n",
-                       CurrentUser->Username, CurrentUser->Role);
+                       capUsername, CurrentUser->Role);
                 return;
             }
             else // Password tidak sesuai
             {
+                char capUsername[50];
+                strcpy(capUsername, da->data[i].Username);
+                capitalizeCommand(capUsername);
                 printf("Password salah untuk pengguna %s!\n",
-                       da->data[i].Username);
+                       capUsername);
                 return;
             }
         }
@@ -89,8 +95,9 @@ void logout(Akun *CurrentUser, boolean *isLogin)
 }
 
 // Prosedur menambahkan account ke akhir array
-void registerAccount(dataAkun *da, MapAkun *akunMap, Akun *akun) { 
-    insertLastAkun(da, *akun); 
+void registerAccount(dataAkun *da, MapAkun *akunMap, Akun *akun)
+{
+    insertLastAkun(da, *akun);
     insertMapAkun(akunMap, akun->Id, akun);
 }
 
@@ -126,7 +133,7 @@ int containsNumber(const char *str)
 }
 
 // Prosedur register akun untuk pasien
-void regist(dataAkun *da, MapAkun *akunMap,boolean isLogin)
+void regist(dataAkun *da, MapAkun *akunMap, boolean isLogin)
 {
     // Jika pengguna sudah login maka tidak bisa register
     if (isLogin)
@@ -177,12 +184,24 @@ void regist(dataAkun *da, MapAkun *akunMap,boolean isLogin)
     // Jika belum ada tambahkan ke array dataAkun
     Akun akunBaru;
     initAkun(&akunBaru);
-    akunBaru.Id = da->jumlah + 1;
+    int maxId = 0;
+    for (int i = 0; i < da->jumlah; i++)
+    {
+        if (da->data[i].Id > maxId)
+        {
+            maxId = da->data[i].Id;
+        }
+    }
+    akunBaru.Id = maxId + 1;
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);
     strcpy(akunBaru.Role, "pasien");
     registerAccount(da, akunMap, &akunBaru);
-    printf("Registrasi berhasil! Pasien %s telah ditambahkan.\n", username);
+    printf("Registrasi berhasil! Pasien ");
+    char capUsername[100];
+    strcpy(capUsername, username);
+    capitalizeCommand(capUsername);
+    printf("%s telah ditambahkan.\n", capUsername);
     freeSet(&st);
 }
 
@@ -244,12 +263,24 @@ void TambahDokter(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, boolean isL
     // Jika belum ada tambahkan ke array dataAkun
     Akun akunBaru;
     initAkun(&akunBaru);
-    akunBaru.Id = da->jumlah + 1;
+    int maxId = 0;
+    for (int i = 0; i < da->jumlah; i++)
+    {
+        if (da->data[i].Id > maxId)
+        {
+            maxId = da->data[i].Id;
+        }
+    }
+    akunBaru.Id = maxId + 1;
     strcpy(akunBaru.Username, username);
     strcpy(akunBaru.Password, password);
     strcpy(akunBaru.Role, "dokter");
     registerAccount(da, akunMap, &akunBaru);
-    printf("Registrasi berhasil! Dokter %s telah ditambahkan.\n", username);
+    printf("Registrasi berhasil! Dokter ");
+    char capUsername2[100];
+    strcpy(capUsername2, username);
+    capitalizeCommand(capUsername2);
+    printf("%s telah ditambahkan.\n", capUsername2);
     freeSet(&st);
 }
 
@@ -331,17 +362,30 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
 
     if (dokterSudahDiassign && ruanganSudahTerisi)
     { // Dokter input sudah diassign dan ruangan input sudah ada dokter lain
-        printf("Dokter %s sudah menempati ruangan %s!\n", username, CurrentRuangan);
-        printf("Ruangan %s juga sudah ditempati dokter %s!\n", ruangan, CurrentDokter);
+        char capUsername[100], capCurrentDokter[100];
+        strcpy(capUsername, username);
+        strcpy(capCurrentDokter, CurrentDokter);
+        capitalizeCommand(capUsername);
+        capitalizeCommand(capCurrentDokter);
+        printf("Dokter %s sudah menempati ruangan %s!\n", capUsername, CurrentRuangan);
+        printf("Ruangan %s juga sudah ditempati dokter %s!\n", ruangan, capCurrentDokter);
     }
     else if (dokterSudahDiassign)
     { // Dokter input sudah diassign tapi ruangan input kosong
-        printf("Dokter %s sudah diassign ke ruangan %s!\n", username, CurrentRuangan);
+        char capUsername[100];
+        strcpy(capUsername, username);
+        capitalizeCommand(capUsername);
+        printf("Dokter %s sudah diassign ke ruangan %s!\n", capUsername, CurrentRuangan);
     }
     else if (ruanganSudahTerisi)
     { // Ruangan input terisi tapi dokter input belum diassign
-        printf("Dokter %s sudah menempati ruangan %s!\n", CurrentDokter, ruangan);
-        printf("Silakan cari ruangan lain untuk dokter %s.\n", username);
+        char capCurrentDokter[100], capUsername[100];
+        strcpy(capCurrentDokter, CurrentDokter);
+        strcpy(capUsername, username);
+        capitalizeCommand(capCurrentDokter);
+        capitalizeCommand(capUsername);
+        printf("Dokter %s sudah menempati ruangan %s!\n", capCurrentDokter, ruangan);
+        printf("Silakan cari ruangan lain untuk dokter %s.\n", capUsername);
     }
     else
     { // Ruangan input kosong dan dokter input belum diassign
@@ -352,7 +396,10 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
         strcpy(hospital->grid[baris][kolom].dokter->Username, username);
         strcpy(hospital->grid[baris][kolom].dokter->Role, "dokter");
         hospital->grid[baris][kolom].dokter->Id = ID;
-        printf("Dokter %s berhasil diassign ke ruangan %s!\n", username, ruangan);
+        char capUsername[100];
+        strcpy(capUsername, username);
+        capitalizeCommand(capUsername);
+        printf("Dokter %s berhasil diassign ke ruangan %s!\n", capUsername, ruangan);
     }
 }
 
@@ -472,8 +519,12 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
                 rolePrefix = "Pasien";
             }
 
+            char capUsername[100];
+            strcpy(capUsername, da->data[i].Username);
+            capitalizeCommand(capUsername);
+
             printf("\nHalo %s %s, silakan daftarkan ulang password anda!\n",
-                   rolePrefix, da->data[i].Username);
+                   rolePrefix, capUsername);
 
             // Get new password
             printf("Password Baru: ");

@@ -7,6 +7,7 @@
 #include "penyakit.h"
 #include "listdin.h"
 #include "dataperut.h"
+#include "daftarcheckup.h"
 #include <stdio.h>
 
 void readData(FILE *file, char *dest, int maxLen)
@@ -53,7 +54,7 @@ void readDataPenyakit(const char *line, char *dest, int maxLen, int *pos)
     }
 }
 
-void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut)
+void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut, DoctorQueueMap *doctorQueues)
 {
     FILE *file = fopen(filename, "r");
     if (file == NULL)
@@ -143,6 +144,15 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     if (pasien != NULL)
                     {
                         insertLastListAkun(&ruang->pasien, *pasien, &jumlahPasien, &kapasitasPasien);
+                        if (ruang->dokter != NULL && pasien != NULL && doctorQueues != NULL) {
+                            LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id);
+                            if (doctorQueue == NULL) {
+                                doctorQueue = malloc(sizeof(LinkedListQueue));
+                                createLinkedListQueue(doctorQueue);
+                                insertMapLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id, doctorQueue);
+                            }
+                            enqueueLinkedListQueue(doctorQueue, pasien);
+                        }
                     }
                 }
                 while (line[pos] != ' ' && line[pos] != '\0')
@@ -299,7 +309,8 @@ boolean loadData(
     MapObat *mapObat,
     dataObatPenyakit *daObatPenyakit,
     MapObatPenyakit *mapObatPenyakit,
-    DataPerutPasien *dataPerutPasien)
+    DataPerutPasien *dataPerutPasien,
+    DoctorQueueMap *doctorQueues)
 {
     char path[256];
     snprintf(path, sizeof(path), "%s/user.csv", folder);
@@ -389,7 +400,7 @@ boolean loadData(
         return false;
     }
 
-    if (!loadHospitalData(hospital, folder, da, mapAkun, daObat, mapObat, dataPerutPasien))
+    if (!loadHospitalData(hospital, folder, da, mapAkun, daObat, mapObat, dataPerutPasien, doctorQueues))
     {
         return false;
     }
@@ -407,12 +418,12 @@ boolean loadData(
     return true;
 }
 
-boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut)
+boolean loadHospitalData(Denah *hospital, const char *folder, dataAkun *da, MapAkun *map, dataObat *data_obat, MapObat *map_obat, DataPerutPasien *dataPerut, DoctorQueueMap *doctorQueues)
 {
     char path[256];
     snprintf(path, sizeof(path), "%s/config.txt", folder);
 
-    read_config(path, hospital, map, data_obat, map_obat, dataPerut);
+    read_config(path, hospital, map, data_obat, map_obat, dataPerut, doctorQueues);
     return true;
 }
 

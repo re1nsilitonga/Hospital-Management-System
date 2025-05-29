@@ -34,5 +34,7 @@ typedef struct
 } dataAkun;
 
 void initAkun(Akun *a);
+void capitalizeCommand(char *str);
+int isAngka(char c);
 
 #endif

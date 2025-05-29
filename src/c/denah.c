@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "user.h"
 #include "denah.h"
 
 // Fungsi untuk mengubah indeks ke kode ruangan A1, Z1, AA1, AB1, dst.
@@ -113,9 +114,12 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
 
     printf("== Informasi Ruangan %s ==\n", ruangan->kode);
 
-    if (ruangan->dokter)
+    if (ruangan->dokter != NULL)
     {
-        printf("Dokter: %s\n", ruangan->dokter->Username);
+        char capUsername[50];
+        strcpy(capUsername, ruangan->dokter->Username);
+        capitalizeCommand(capUsername);
+        printf("Dokter: %s\n", capUsername);
     }
     else
     {
@@ -127,7 +131,10 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
         printf("Pasien:\n");
         for (int i = 0; i < ruangan->jumlahPasien; i++)
         {
-            printf("- %s\n", ruangan->pasien[i].Username);
+            char capUsername[50];
+            strcpy(capUsername, ruangan->pasien[i].Username);
+            capitalizeCommand(capUsername);
+            printf("- %s\n", capUsername);
         }
     }
     else

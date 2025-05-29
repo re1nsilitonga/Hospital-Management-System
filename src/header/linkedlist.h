@@ -21,5 +21,6 @@ void enqueueLinkedListQueue(LinkedListQueue *q, Akun *p);
 Akun *dequeueLinkedListQueue(LinkedListQueue *q);
 void displayLinkedListQueue(LinkedListQueue *q);
 void freeLinkedListQueue(LinkedListQueue *q);
+Akun* peekLinkedListQueue(LinkedListQueue *queue);
 
 #endif

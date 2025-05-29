@@ -31,4 +31,6 @@ typedef struct
     int kapasitas;      // kapasitas relasi
 } dataObatPenyakit;
 
+void insertLastObat(dataObat *list, Obat obat);
+
 #endif

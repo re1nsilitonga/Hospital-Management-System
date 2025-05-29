@@ -14,6 +14,9 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
         printf("Menu ini hanya dapat diakses oleh manager!\n");
         return;
     }
+
+    LIHAT_DENAH(hospital, isLogin);
+
     for (int i = 0; i < hospital->panjang; ++i)
     {
         for (int j = 0; j < hospital->lebar; ++j)
@@ -26,10 +29,15 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
             boolean adaPasien = ruangan->jumlahPasien > 0;
             boolean adaAntrian = ruangan->antrian.length > 0;
 
+            char dokterUsername[20];
+            strncpy(dokterUsername, ruangan->dokter->Username, sizeof(dokterUsername) - 1);
+            dokterUsername[sizeof(dokterUsername) - 1] = '\0';
+            capitalizeCommand(dokterUsername);
+
             // Header ruangan
             printf("============ %s ============\n", ruangan->kode);
             printf("Kapasitas  : %d\n", hospital->kapasitasRuang);
-            printf("Dokter     : %s\n", ruangan->dokter->Username);
+            printf("Dokter     : Dr.%s\n", dokterUsername);
 
             // Pasien di dalam ruangan
             printf("Pasien di dalam ruangan:\n");
@@ -37,7 +45,11 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
             {
                 for (int k = 0; k < ruangan->jumlahPasien; ++k)
                 {
-                    printf("  %d. %s\n", k + 1, ruangan->pasien[k].Username);
+                    char pasienUsername[20];
+                    strncpy(pasienUsername, ruangan->pasien[k].Username, sizeof(pasienUsername) - 1);
+                    pasienUsername[sizeof(pasienUsername) - 1] = '\0';
+                    capitalizeCommand(pasienUsername);
+                    printf("  %d. %s\n", k + 1, pasienUsername);
                 }
             }
             else
@@ -51,7 +63,14 @@ void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
             {
                 for (int k = 0; k < ruangan->antrian.length; ++k)
                 {
-                    printf("  %d. %s\n", k + 1, ruangan->antrian.pasien[(ruangan->antrian.head + k) % ruangan->antrian.kapasitas]->Username);
+                    char pasienAntrianUsername[20];
+                    strncpy(
+                        pasienAntrianUsername,
+                        ruangan->antrian.pasien[(ruangan->antrian.head + k) % ruangan->antrian.kapasitas]->Username,
+                        sizeof(pasienAntrianUsername) - 1);
+                    pasienAntrianUsername[sizeof(pasienAntrianUsername) - 1] = '\0';
+                    capitalizeCommand(pasienAntrianUsername);
+                    printf("  %d. %s\n", k + 1, pasienAntrianUsername);
                 }
             }
             else

@@ -75,3 +75,10 @@ void freeLinkedListQueue(LinkedListQueue *q) {
     q->tail = NULL;
     q->length = 0;
 }
+
+Akun* peekLinkedListQueue(LinkedListQueue *q) {
+    if (isLinkedListQueueEmpty(q)) {
+        return NULL;
+    }
+    return q->head->pasien;
+}

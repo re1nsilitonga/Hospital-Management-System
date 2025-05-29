@@ -44,7 +44,10 @@ void antrianSaya(Denah *hospital, Akun *CurrentUser, boolean isLogin)
                 if (hospital->grid[i][j].antrian.pasien[k]->Id == CurrentUser->Id)
                 {
                     printf("Status antrian Anda:\n");
-                    printf("Dokter: %s\n", hospital->grid[i][j].dokter->Username);
+                    char capDokterUsername[50];
+                    strcpy(capDokterUsername, hospital->grid[i][j].dokter->Username);
+                    capitalizeCommand(capDokterUsername);
+                    printf("Dokter: %s\n", capDokterUsername);
                     printf("Ruangan: %s\n", hospital->grid[i][j].kode);
                     printf("Posisi antrian: %d dari %d\n", k + 1, hospital->grid[i][j].antrian.length);
                     return;

@@ -71,10 +71,10 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     // Hapus newline di akhir jika ada
     input[strcspn(input, "\n")] = '\0';
 
-    // Validasi: apakah semua karakter digit?
+    // Validasi: apakah semua karakter adalah digit
     boolean isAngka = true;
     for (int i = 0; input[i] != '\0'; i++) {
-        if (!isdigit(input[i])) {
+        if (!(input[i] >= '0' && input[i] <= '9')) {
             isAngka = false;
             break;
         }
