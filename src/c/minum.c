@@ -1,4 +1,5 @@
 #include "minum.h"
+#include <ctype.h>
 
 void InitPerut(dataAkun *da, DataPerutPasien *DPP)
 {
