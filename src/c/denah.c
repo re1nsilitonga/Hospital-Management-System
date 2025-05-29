@@ -25,59 +25,88 @@ void indexToCode(int idx, char *kode)
 // Fungsi untuk menampilkan denah rumah sakit
 void LIHAT_DENAH(Denah *hospital, boolean isLogin)
 {
-    // Jika pengguna belum login maka tidak bisa akses
     if (!(isLogin))
     {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
     }
 
-    // Print header kolom angka
-    printf("    ");
+    // Hitung lebar total grid termasuk spacing kiri (3 karakter untuk label + 1 border)
+    int grid_width = 4 + (hospital->lebar * 6) - 1; // 4 untuk "   ║" + (6 per kolom) - 1 border terakhir
+    int title_len = strlen("DENAH RUMAH SAKIT NIMONS");
+    int header_width = grid_width > title_len + 4 ? grid_width : title_len + 4;
+    int padding = (header_width - title_len) / 2;
+
+    printf("\n");
+    printf("╔");
+    for (int i = 0; i < header_width; i++)
+        printf("═");
+    printf("╗\n");
+
+    printf("║");
+    for (int i = 0; i < padding; i++)
+        printf(" ");
+    printf("DENAH RUMAH SAKIT NIMONS");
+    for (int i = 0; i < header_width - padding - title_len; i++)
+        printf(" ");
+    printf("║\n");
+
+    printf("╚");
+    for (int i = 0; i < header_width; i++)
+        printf("═");
+    printf("╝\n\n");
+
+    // Header kolom
+    printf("     ");
     for (int j = 0; j < hospital->lebar; j++)
     {
-        printf("  %d   ", j + 1);
+        printf("   %d   ", j + 1);
     }
     printf("\n");
 
-    for (int i = 0; i < hospital->panjang; i++)
-    {
-        // Garis horizontal
-        printf("  ");
-        for (int j = 0; j < hospital->lebar; j++)
-        {
-            printf("+-----");
-        }
-        printf("+\n");
-
-        // Baris dengan kode huruf di kiri
-        char kode[10];
-        indexToCode(i, kode);
-        printf("%-3s", kode);
-        for (int j = 0; j < hospital->lebar; j++)
-        {
-            printf("| %-4s", hospital->grid[i][j].kode);
-        }
-        printf("|\n");
-    }
-
-    // Garis penutup terakhir
-    printf("  ");
+    // Grid dengan border ganda
+    printf("   ╔");
     for (int j = 0; j < hospital->lebar; j++)
     {
-        printf("+-----");
+        printf("═════");
+        if (j < hospital->lebar - 1)
+            printf("╦");
     }
-    printf("+\n");
+    printf("╗\n");
 
-    // Debug: print semua kode ruangan
     for (int i = 0; i < hospital->panjang; i++)
     {
+        char kode[10];
+        indexToCode(i, kode);
+
+        printf("%-3s║", kode);
         for (int j = 0; j < hospital->lebar; j++)
         {
-            printf("[%s] ", hospital->grid[i][j].kode);
+            printf(" %-3s ║", hospital->grid[i][j].kode);
         }
         printf("\n");
+
+        if (i < hospital->panjang - 1)
+        {
+            printf("   ╠");
+            for (int j = 0; j < hospital->lebar; j++)
+            {
+                printf("═════");
+                if (j < hospital->lebar - 1)
+                    printf("╬");
+            }
+            printf("╣\n");
+        }
     }
+
+    printf("   ╚");
+    for (int j = 0; j < hospital->lebar; j++)
+    {
+        printf("═════");
+        if (j < hospital->lebar - 1)
+            printf("╩");
+    }
+    printf("╝\n\n");
 }
 
 Ruangan *cariRuangan(Denah *hospital, const char *kode)
@@ -112,35 +141,39 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
         return;
     }
 
-    printf("== Informasi Ruangan %s ==\n", ruangan->kode);
+    printf("------------- Detail Ruangan %s -------------\n", ruangan->kode);
 
     if (ruangan->dokter != NULL)
     {
+        printf("Kapasitas  : %d\n", hospital->kapasitasRuang);
         char capUsername[50];
         strcpy(capUsername, ruangan->dokter->Username);
         capitalizeCommand(capUsername);
-        printf("Dokter: %s\n", capUsername);
+        printf("Dokter     : Dr. %s\n", capUsername);
     }
     else
     {
-        printf("Dokter: Tidak ada\n");
+        printf("Kapasitas  : %d\n", hospital->kapasitasRuang);
+        printf("Dokter     : -\n");
     }
 
     if (ruangan->jumlahPasien > 0)
     {
-        printf("Pasien:\n");
+        printf("Pasien di dalam ruangan:\n");
         for (int i = 0; i < ruangan->jumlahPasien; i++)
         {
             char capUsername[50];
             strcpy(capUsername, ruangan->pasien[i].Username);
             capitalizeCommand(capUsername);
-            printf("- %s\n", capUsername);
+            printf("  %d. %s\n", i + 1, capUsername);
         }
     }
     else
     {
-        printf("Pasien: Tidak ada\n");
+        printf("Pasien di dalam ruangan:\n");
+        printf("  Tidak ada pasien di dalam ruangan saat ini.\n");
     }
+    printf("---------------------------------------------\n");
 }
 
 void createGrid(int nRows, int nCols, Ruangan ***grid)
