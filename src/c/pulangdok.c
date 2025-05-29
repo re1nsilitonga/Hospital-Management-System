@@ -74,7 +74,6 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     CurrentUser->BeratBadan = -1;
     CurrentUser->TinggiBadan = -1;
     CurrentUser->KadarKolesterol = -1;
-    CurrentUser->KadarKolesterolLDL = -1;
     CurrentUser->Trombosit = -1;
     CurrentUser->inventoryObat.jumlah = 0;
     return;

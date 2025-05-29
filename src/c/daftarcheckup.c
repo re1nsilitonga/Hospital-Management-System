@@ -174,14 +174,6 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     } while (pasien->KadarKolesterol <= 0);
 
     do {
-        printf("Kadar Kolestrol LDL (mg/dL): ");
-        pasien->KadarKolesterolLDL = readIntegerInputManual();
-        if (pasien->KadarKolesterolLDL <= 0) {
-            printf("Kadar kolesterol LDL harus berupa angka positif!\n");
-        }
-    } while (pasien->KadarKolesterolLDL <= 0);
-
-    do {
         printf("Trombosit (ribu/µL): ");
         pasien->Trombosit = readIntegerInputManual();
         if (pasien->Trombosit <= 0) {
