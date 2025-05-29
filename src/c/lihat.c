@@ -28,26 +28,57 @@ dataAkun Filter(dataAkun da, char *filter){
 }
 
 // Fungsi menyalin data akun berdasarkan ID urutan menaik (tanpa manager)
-dataAkun SortAscID(dataAkun da){
+dataAkun SortAscID(dataAkun da) {
     dataAkun daRes;
     createTableAkun(&daRes, 1000);
-    for (int i = 0 ; i < da.jumlah ; i++){
-        if (strcmp(da.data[i].Role, "manager") != 0){
+
+    // Salin data yang bukan manager
+    for (int i = 0; i < da.jumlah; i++) {
+        if (strcmp(da.data[i].Role, "manager") != 0) {
             insertLastAkun(&daRes, da.data[i]);
         }
     }
+
+    // Insertion sort berdasarkan ID (menaik)
+    for (int i = 1; i < daRes.jumlah; i++) {
+        Akun key = daRes.data[i];
+        int j = i - 1;
+
+        while (j >= 0 && daRes.data[j].Id > key.Id) {
+            daRes.data[j + 1] = daRes.data[j];
+            j--;
+        }
+        daRes.data[j + 1] = key;
+    }
+
     return daRes;
 }
 
+
 // Fungsi menyalin data akun berdasarkan ID urutan menurun (tanpa manager)
-dataAkun SortDscID(dataAkun da){
+dataAkun SortDscID(dataAkun da) {
     dataAkun daRes;
     createTableAkun(&daRes, 1000);
-    for (int i = 0 ; i < da.jumlah ; i++){
-        if (strcmp(da.data[da.jumlah-1-i].Role, "manager") != 0){
-            insertLastAkun(&daRes, da.data[da.jumlah-1-i]);
+
+    // Salin data yang bukan manager
+    for (int i = 0; i < da.jumlah; i++) {
+        if (strcmp(da.data[i].Role, "manager") != 0) {
+            insertLastAkun(&daRes, da.data[i]);
         }
     }
+
+    // Insertion sort berdasarkan ID (menurun)
+    for (int i = 1; i < daRes.jumlah; i++) {
+        Akun key = daRes.data[i];
+        int j = i - 1;
+
+        while (j >= 0 && daRes.data[j].Id < key.Id) {
+            daRes.data[j + 1] = daRes.data[j];
+            j--;
+        }
+        daRes.data[j + 1] = key;
+    }
+
     return daRes;
 }
 
