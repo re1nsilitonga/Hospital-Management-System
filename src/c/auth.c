@@ -444,6 +444,13 @@ void help(Akun *akun, boolean *isLogin)
 
 void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
 {
+    if (*isLogin)
+    {
+        printf("Anda tidak bisa melakukan ini karena sudah login! Silahkan log out terlebih dahulu.\n");
+        return;
+    }
+
+    // Jika pengguna belum login maka membaca input pengguna
     char username[100], password[100], kodeUnik[200], kodeUnikInput[200];
     boolean usernameFound = false;
 
