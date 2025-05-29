@@ -31,3 +31,31 @@ void initAkun(Akun *a)
     a->inventoryObat.jumlah = 0;
     a->jumlahObat = 0;
 }
+
+void capitalizeCommand(char *str)
+{
+    int i = 0;
+    while (str[i])
+    {
+        if (i == 0)
+        {
+            if (str[i] >= 'a' && str[i] <= 'z')
+            {
+                str[i] = str[i] - 'a' + 'A';
+            }
+        }
+        else
+        {
+            if (str[i] >= 'A' && str[i] <= 'Z')
+            {
+                str[i] = str[i] - 'A' + 'a';
+            }
+        }
+        i++;
+    }
+}
+
+int isAngka(char c)
+{
+    return (c >= '0' && c <= '9');
+}

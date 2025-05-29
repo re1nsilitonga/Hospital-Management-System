@@ -86,7 +86,10 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
 
     if (ruangan->dokter != NULL)
     {
-        printf("Dokter: %s\n", ruangan->dokter->Username);
+        char capUsername[50];
+        strcpy(capUsername, ruangan->dokter->Username);
+        capitalizeCommand(capUsername);
+        printf("Dokter: %s\n", capUsername);
     }
     else
     {
@@ -98,7 +101,10 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
         printf("Pasien:\n");
         for (int i = 0; i < ruangan->jumlahPasien; i++)
         {
-            printf("- %s\n", ruangan->pasien[i].Username);
+            char capUsername[50];
+            strcpy(capUsername, ruangan->pasien[i].Username);
+            capitalizeCommand(capUsername);
+            printf("- %s\n", capUsername);
         }
     }
     else

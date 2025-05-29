@@ -8,12 +8,13 @@
 void createTableAkun(dataAkun *da, int kapasitas);
 void dealocateTableAkun(dataAkun *da);
 void insertLastAkun(dataAkun *da, Akun akun);
-void sortID(dataAkun *da,  boolean asc);
+void sortID(dataAkun *da, boolean asc);
+void sortNama(dataAkun *da, boolean asc);
 
 void createTableObat(dataObat *do_, int kapasitas);
 void dealocateTableObat(dataObat *do_);
 void insertLastObat(dataObat *do_, Obat obat);
-void DeleteObatAt(dataObat *do_, int idx); 
+void DeleteObatAt(dataObat *do_, int idx);
 
 void createTablePenyakit(dataPenyakit *dp, int kapasitas);
 void dealocateTablePenyakit(dataPenyakit *dp);

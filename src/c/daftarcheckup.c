@@ -12,40 +12,50 @@ extern void copyString(char *dest, const char *src);
 extern float parse_float(char *s);
 extern int parse_int(char *s);
 
-Akun *findDoctorById(int idDokter, dataAkun *da) {
+Akun *findDoctorById(int idDokter, dataAkun *da)
+{
     int i;
-    for (i = 0; i < da->jumlah; i++) {
-        if (stringEquals(da->data[i].Role, "dokter") && da->data[i].Id == idDokter) {
+    for (i = 0; i < da->jumlah; i++)
+    {
+        if (stringEquals(da->data[i].Role, "dokter") && da->data[i].Id == idDokter)
+        {
             return &(da->data[i]);
         }
     }
     return NULL;
 }
 
-void readLineManual(char *buffer, int maxLen) {
+void readLineManual(char *buffer, int maxLen)
+{
     int i = 0;
     int c;
-    while (i < maxLen - 1) {
+    while (i < maxLen - 1)
+    {
         c = getchar();
-        if (c == '\n' || c == EOF) {
+        if (c == '\n' || c == EOF)
+        {
             break;
         }
         buffer[i] = (char)c;
         i++;
     }
     buffer[i] = '\0';
-    if (c != '\n' && c != EOF) {
-        while (getchar() != '\n' && getchar() != EOF);
+    if (c != '\n' && c != EOF)
+    {
+        while (getchar() != '\n' && getchar() != EOF)
+            ;
     }
 }
 
-float readFloatInputManual() {
+float readFloatInputManual()
+{
     char buffer[50];
     readLineManual(buffer, sizeof(buffer));
     return parse_float(buffer);
 }
 
-int readIntegerInputManual() {
+int readIntegerInputManual()
+{
     char buffer[20];
     readLineManual(buffer, sizeof(buffer));
     return parse_int(buffer);
@@ -67,13 +77,18 @@ boolean isPatientInAnyRoom(Akun *pasien, Denah *hospital) {
 
 boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm) {
     int i;
-    for (i = 0; i < dqm->doctorQueues.capacity; i++) {
-        if (dqm->doctorQueues.data[i].occupied) {
+    for (i = 0; i < dqm->doctorQueues.capacity; i++)
+    {
+        if (dqm->doctorQueues.data[i].occupied)
+        {
             LinkedListQueue *queueForDoctor = (LinkedListQueue *)dqm->doctorQueues.data[i].value;
-            if (queueForDoctor != NULL) {
+            if (queueForDoctor != NULL)
+            {
                 NodeQueue *current = queueForDoctor->head;
-                while (current != NULL) {
-                    if (current->pasien->Id == pasien->Id) {
+                while (current != NULL)
+                {
+                    if (current->pasien->Id == pasien->Id)
+                    {
                         return true;
                     }
                     current = current->next;
@@ -84,12 +99,15 @@ boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm) {
     return false;
 }
 
-void createDoctorQueueMap(DoctorQueueMap *dqm) {
+void createDoctorQueueMap(DoctorQueueMap *dqm)
+{
     createMapLinkedListQueue(&(dqm->doctorQueues));
 }
 
-void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
-    if (!stringEquals(pasien->Role, "pasien")) {
+void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
+{
+    if (!stringEquals(pasien->Role, "pasien"))
+    {
         printf("Akses ditolak! Fitur ini hanya untuk pasien.\n");
         return;
     }
@@ -104,15 +122,18 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     }
 
     printf("Silakan masukkan data check-up Anda:\n");
-    do {
+    do
+    {
         printf("Suhu Tubuh (Celcius): ");
         pasien->SuhuTubuh = readFloatInputManual();
-        if (pasien->SuhuTubuh <= 0) {
+        if (pasien->SuhuTubuh <= 0)
+        {
             printf("Suhu tubuh harus berupa angka positif!\n");
         }
     } while (pasien->SuhuTubuh <= 0);
 
-    do {
+    do
+    {
         printf("Tekanan Darah (sistol/diastol, contoh 120 80): ");
         char td_buffer[20];
         readLineManual(td_buffer, sizeof(td_buffer));
@@ -121,79 +142,97 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
         char diastol_str[10];
         int j = 0;
 
-        for (i = 0; td_buffer[i] != ' ' && td_buffer[i] != '\0' && j < 9; i++) {
+        for (i = 0; td_buffer[i] != ' ' && td_buffer[i] != '\0' && j < 9; i++)
+        {
             sistol_str[j++] = td_buffer[i];
         }
         sistol_str[j] = '\0';
         pasien->TekananDarahSistolik = parse_int(sistol_str);
 
         j = 0;
-        if (td_buffer[i] == ' ') {
+        if (td_buffer[i] == ' ')
+        {
             i++;
         }
-        for (; td_buffer[i] != '\0' && j < 9; i++) {
+        for (; td_buffer[i] != '\0' && j < 9; i++)
+        {
             diastol_str[j++] = td_buffer[i];
         }
         diastol_str[j] = '\0';
         pasien->TekananDarahDiastolik = parse_int(diastol_str);
 
-        if (pasien->TekananDarahSistolik <= 0 || pasien->TekananDarahDiastolik <= 0) {
+        if (pasien->TekananDarahSistolik <= 0 || pasien->TekananDarahDiastolik <= 0)
+        {
             printf("Tekanan darah harus berupa angka positif!\n");
         }
     } while (pasien->TekananDarahSistolik <= 0 || pasien->TekananDarahDiastolik <= 0);
 
-    do {
+    do
+    {
         printf("Detak Jantung (bpm): ");
         pasien->DetakJantung = readIntegerInputManual();
-        if (pasien->DetakJantung <= 0) {
+        if (pasien->DetakJantung <= 0)
+        {
             printf("Detak jantung harus berupa angka positif!\n");
         }
     } while (pasien->DetakJantung <= 0);
 
-    do {
+    do
+    {
         printf("Saturasi Oksigen (%%): ");
         pasien->SaturasiOksigen = readFloatInputManual();
-        if (pasien->SaturasiOksigen <= 0 || pasien->SaturasiOksigen > 100) {
+        if (pasien->SaturasiOksigen <= 0 || pasien->SaturasiOksigen > 100)
+        {
             printf("Saturasi oksigen harus antara 0 dan 100!\n");
         }
     } while (pasien->SaturasiOksigen <= 0 || pasien->SaturasiOksigen > 100);
 
-    do {
+    do
+    {
         printf("Kadar Gula Darah (mg/dL): ");
         pasien->KadarGulaDarah = readIntegerInputManual();
-        if (pasien->KadarGulaDarah <= 0) {
+        if (pasien->KadarGulaDarah <= 0)
+        {
             printf("Kadar gula darah harus berupa angka positif!\n");
         }
     } while (pasien->KadarGulaDarah <= 0);
 
-    do {
+    do
+    {
         printf("Berat Badan (kg): ");
         pasien->BeratBadan = readFloatInputManual();
-        if (pasien->BeratBadan <= 0) {
+        if (pasien->BeratBadan <= 0)
+        {
             printf("Berat badan harus berupa angka positif!\n");
         }
     } while (pasien->BeratBadan <= 0);
 
-    do {
+    do
+    {
         printf("Tinggi Badan (cm): ");
         pasien->TinggiBadan = readIntegerInputManual();
-        if (pasien->TinggiBadan <= 0) {
+        if (pasien->TinggiBadan <= 0)
+        {
             printf("Tinggi badan harus berupa angka positif!\n");
         }
     } while (pasien->TinggiBadan <= 0);
 
-    do {
+    do
+    {
         printf("Kadar Kolestrol (mg/dL): ");
         pasien->KadarKolesterol = readIntegerInputManual();
-        if (pasien->KadarKolesterol <= 0) {
+        if (pasien->KadarKolesterol <= 0)
+        {
             printf("Kadar kolesterol harus berupa angka positif!\n");
         }
     } while (pasien->KadarKolesterol <= 0);
 
-    do {
+    do
+    {
         printf("Trombosit (ribu/µL): ");
         pasien->Trombosit = readIntegerInputManual();
-        if (pasien->Trombosit <= 0) {
+        if (pasien->Trombosit <= 0)
+        {
             printf("Trombosit harus berupa angka positif!\n");
         }
     } while (pasien->Trombosit <= 0);
@@ -203,20 +242,26 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     Akun *availableDoctors[100];
     int doctor_count = 0;
 
-    for (int r = 0; r < hospital->panjang; r++) {
-        for (int c = 0; c < hospital->lebar; c++) {
-            if (hospital->grid[r][c].dokter != NULL) {
+    for (int r = 0; r < hospital->panjang; r++)
+    {
+        for (int c = 0; c < hospital->lebar; c++)
+        {
+            if (hospital->grid[r][c].dokter != NULL)
+            {
                 Akun *dokter = hospital->grid[r][c].dokter;
 
                 bool alreadyListed = false;
-                for (int i = 0; i < doctor_count; i++) {
-                    if (availableDoctors[i]->Id == dokter->Id) {
+                for (int i = 0; i < doctor_count; i++)
+                {
+                    if (availableDoctors[i]->Id == dokter->Id)
+                    {
                         alreadyListed = true;
                         break;
                     }
                 }
 
-                if (!alreadyListed) {
+                if (!alreadyListed)
+                {
                     availableDoctors[doctor_count] = dokter;
                     doctor_count++;
 
@@ -227,9 +272,13 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
                     char room_temp[12];
                     copyString(room_temp, hospital->grid[r][c].kode);
 
+                    char capDokterUsername[50];
+                    strcpy(capDokterUsername, dokter->Username);
+                    capitalizeCommand(capDokterUsername);
+
                     printf("%d. Dr. %s - Spesialisasi %s - Ruangan %s (Antrian: %d orang)\n",
                            doctor_count,
-                           dokter->Username,
+                           capDokterUsername,
                            spec_temp,
                            room_temp,
                            queue_length);
@@ -239,16 +288,19 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
         }
     }
 
-    if (!foundDoctor) {
+    if (!foundDoctor)
+    {
         printf("Tidak ada dokter yang tersedia saat ini.\n");
         return;
     }
 
     int choice;
-    do {
+    do
+    {
         printf("\nPilih dokter (1-%d): ", doctor_count);
         choice = readIntegerInputManual();
-        if (choice < 1 || choice > doctor_count) {
+        if (choice < 1 || choice > doctor_count)
+        {
             printf("Pilihan dokter tidak valid!\n");
         }
     } while (choice < 1 || choice > doctor_count);
@@ -256,9 +308,11 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     Akun *selectedDoctor = availableDoctors[choice - 1];
 
     LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGetLinkedListQueue(&(dqm->doctorQueues), selectedDoctor->Id);
-    if (doctorQueue == NULL) {
+    if (doctorQueue == NULL)
+    {
         doctorQueue = (LinkedListQueue *)malloc(sizeof(LinkedListQueue));
-        if (doctorQueue == NULL) {
+        if (doctorQueue == NULL)
+        {
             fprintf(stderr, "Gagal alokasi memori untuk antrian dokter.\n");
             return;
         }
@@ -289,17 +343,23 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     copyString(room_final, "Tidak Diketahui");
 
     bool found = false;
-    for (int r = 0; r < hospital->panjang && !found; r++) {
-        for (int c = 0; c < hospital->lebar && !found; c++) {
+    for (int r = 0; r < hospital->panjang && !found; r++)
+    {
+        for (int c = 0; c < hospital->lebar && !found; c++)
+        {
             Ruangan *ruang = &hospital->grid[r][c];
-            if (ruang->dokter != NULL && ruang->dokter->Id == selectedDoctor->Id) {
+            if (ruang->dokter != NULL && ruang->dokter->Id == selectedDoctor->Id)
+            {
                 copyString(room_final, ruang->kode);
 
                 int pos = ruang->antrian.length;
-                if (pos < MAX_ANTRIAN) {
+                if (pos < MAX_ANTRIAN)
+                {
                     ruang->antrian.pasien[pos] = pasien;
                     ruang->antrian.length++;
-                } else {
+                }
+                else
+                {
                     printf("Antrian pada ruangan %s sudah penuh!\n", ruang->kode);
                 }
 
@@ -309,12 +369,17 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital) {
     }
 
     printf("\nPendaftaran check-up berhasil!\n");
-    printf("Anda terdaftar pada antrian Dr. %s di ruangan %s.\n", selectedDoctor->Username, room_final);
+    char capDokterUsername[50];
+    strcpy(capDokterUsername, selectedDoctor->Username);
+    capitalizeCommand(capDokterUsername);
+    printf("Anda terdaftar pada antrian Dr. %s di ruangan %s.\n", capDokterUsername, room_final);
     printf("Posisi antrian Anda: %d\n", doctorQueue->length);
 }
 
-void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm) {
-    if (!stringEquals(CurrentUser->Role, "pasien")) {
+void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm)
+{
+    if (!stringEquals(CurrentUser->Role, "pasien"))
+    {
         printf("Akses ditolak! Fitur ini hanya untuk pasien.\n");
         return;
     }
@@ -323,19 +388,36 @@ void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm) {
     boolean foundInQueue = false;
 
     int i;
-    for (i = 0; i < dqm->doctorQueues.capacity; i++) {
-        if (dqm->doctorQueues.data[i].occupied) {
+    for (i = 0; i < dqm->doctorQueues.capacity; i++)
+    {
+        if (dqm->doctorQueues.data[i].occupied)
+        {
             LinkedListQueue *queueForDoctor = (LinkedListQueue *)dqm->doctorQueues.data[i].value;
-            if (queueForDoctor != NULL) {
+            if (queueForDoctor != NULL)
+            {
                 NodeQueue *current = queueForDoctor->head;
                 int position = 1;
-                while (current != NULL) {
-                    if (current->pasien->Id == CurrentUser->Id) {
+                while (current != NULL)
+                {
+                    if (current->pasien->Id == CurrentUser->Id)
+                    {
                         Akun *doctor = findDoctorById(dqm->doctorQueues.data[i].key, &tabelAkun);
-                        if (doctor != NULL) {
-                            printf("Anda berada di antrian Dokter %s (ID: %d) pada posisi ke-%d.\n", doctor->Username, doctor->Id, position);
-                        } else {
-                            printf("Anda berada di antrian dokter (ID: %d) pada posisi ke-%d.\n", dqm->doctorQueues.data[i].key, position);
+                        if (doctor != NULL)
+                        {
+                            char capDokterUsername[50];
+                            strcpy(capDokterUsername, doctor->Username);
+                            capitalizeCommand(capDokterUsername);
+                            char capPasienUsername[50];
+                            strcpy(capPasienUsername, CurrentUser->Username);
+                            capitalizeCommand(capPasienUsername);
+                            printf("Anda (%s) berada di antrian Dokter %s (ID: %d) pada posisi ke-%d.\n", capPasienUsername, capDokterUsername, doctor->Id, position);
+                        }
+                        else
+                        {
+                            char capPasienUsername[50];
+                            strcpy(capPasienUsername, CurrentUser->Username);
+                            capitalizeCommand(capPasienUsername);
+                            printf("Anda (%s) berada di antrian dokter (ID: %d) pada posisi ke-%d.\n", capPasienUsername, dqm->doctorQueues.data[i].key, position);
                         }
                         foundInQueue = true;
                         break;
@@ -345,23 +427,29 @@ void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm) {
                 }
             }
         }
-        if (foundInQueue) {
+        if (foundInQueue)
+        {
             break;
         }
     }
 
-    if (!foundInQueue) {
+    if (!foundInQueue)
+    {
         printf("Anda tidak sedang dalam antrian check-up manapun.\n");
     }
     printf("--------------------\n");
 }
 
-void freeDoctorQueueMap(DoctorQueueMap *dqm) {
+void freeDoctorQueueMap(DoctorQueueMap *dqm)
+{
     int i;
-    for (i = 0; i < dqm->doctorQueues.capacity; i++) {
-        if (dqm->doctorQueues.data[i].occupied) {
+    for (i = 0; i < dqm->doctorQueues.capacity; i++)
+    {
+        if (dqm->doctorQueues.data[i].occupied)
+        {
             LinkedListQueue *queue = (LinkedListQueue *)dqm->doctorQueues.data[i].value;
-            if (queue != NULL) {
+            if (queue != NULL)
+            {
                 freeLinkedListQueue(queue);
                 free(queue);
             }

@@ -24,30 +24,6 @@
 
 dataAkun tabelAkun;
 
-// Fungsi bantu buat ubah string input jadi Capitalize (depannya kapital, sisanya kecil)
-void capitalizeCommand(char *str)
-{
-    int i = 0;
-    while (str[i])
-    {
-        if (i == 0)
-        {
-            if (str[i] >= 'a' && str[i] <= 'z')
-            {
-                str[i] = str[i] - 'a' + 'A';
-            }
-        }
-        else
-        {
-            if (str[i] >= 'A' && str[i] <= 'Z')
-            {
-                str[i] = str[i] - 'A' + 'a';
-            }
-        }
-        i++;
-    }
-}
-
 int main(int argc, char *argv[])
 {
     setlocale(LC_ALL, "");
@@ -271,8 +247,14 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Cari_user") == 0)
         {
-            sortID(&tabelAkun, true);
-            cariUser(&tabelAkun, &akun, isLogin);
+            dataAkun tempDataAkun;
+            createTableAkun(&tempDataAkun, tabelAkun.jumlah);
+            for (int i = 0; i < tabelAkun.jumlah; i++)
+            {
+                insertLastAkun(&tempDataAkun, tabelAkun.data[i]);
+            }
+            sortID(&tempDataAkun, true);
+            cariUser(&tempDataAkun, &akun, isLogin);
         }
         else if (strcmp(input, "Cari_pasien") == 0)
         {
@@ -321,15 +303,20 @@ int main(int argc, char *argv[])
         else if (strcmp(input, "Daftar_checkup") == 0)
         {
             Akun *real_pasien = NULL;
-            for (int i = 0; i < tabelAkun.jumlah; i++) {
-                if (tabelAkun.data[i].Id == akun.Id) {
+            for (int i = 0; i < tabelAkun.jumlah; i++)
+            {
+                if (tabelAkun.data[i].Id == akun.Id)
+                {
                     real_pasien = &tabelAkun.data[i];
                     break;
                 }
             }
-            if (real_pasien != NULL) {
+            if (real_pasien != NULL)
+            {
                 checkUpRegistration(real_pasien, &dokterQueueMap, &hospital);
-            } else {
+            }
+            else
+            {
                 printf("Data akun pasien tidak ditemukan!\n");
             }
         }
