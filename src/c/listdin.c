@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "listdin.h"
 
 void createTablePenyakit(dataPenyakit *dp, int kapasitas)
@@ -34,13 +35,13 @@ void insertLastPenyakit(dataPenyakit *dp, Penyakit penyakit)
 // Fungsi bantu untuk qsort
 // Perhatikan: compare_func harus mengambil dua pointer ke const void.
 // Kita akan menggunakan pointer ke Akun untuk perbandingan.
-static int compare_for_qsort(const void *a, const void *b, boolean asc) 
+static int compare_for_qsort(const void *a, const void *b, boolean asc)
 {
-    if (asc) 
+    if (asc)
     {
         return ((Akun *)a)->Id - ((Akun *)b)->Id; // Ascending
-    } 
-    else 
+    }
+    else
     {
         return ((Akun *)b)->Id - ((Akun *)a)->Id; // Descending
     }
@@ -56,7 +57,8 @@ static int compare_desc(const void *a, const void *b)
     return ((Akun *)b)->Id - ((Akun *)a)->Id;
 }
 
-void sortID(dataAkun *da,  boolean asc){
+void sortID(dataAkun *da, boolean asc)
+{
     if (da != NULL && da->data != NULL && da->jumlah > 1)
     {
 
@@ -67,6 +69,31 @@ void sortID(dataAkun *da,  boolean asc){
         else
         {
             qsort(da->data, da->jumlah, sizeof(Akun), compare_desc);
+        }
+    }
+}
+
+static int compare_nama_asc(const void *a, const void *b)
+{
+    return strcmp(((Akun *)a)->Username, ((Akun *)b)->Username);
+}
+
+static int compare_nama_desc(const void *a, const void *b)
+{
+    return strcmp(((Akun *)b)->Username, ((Akun *)a)->Username);
+}
+
+void sortNama(dataAkun *da, boolean asc)
+{
+    if (da != NULL && da->data != NULL && da->jumlah > 1)
+    {
+        if (asc)
+        {
+            qsort(da->data, da->jumlah, sizeof(Akun), compare_nama_asc);
+        }
+        else
+        {
+            qsort(da->data, da->jumlah, sizeof(Akun), compare_nama_desc);
         }
     }
 }
@@ -103,12 +130,14 @@ void insertLastObat(dataObat *do_, Obat obat)
 
 void DeleteObatAt(dataObat *do_, int idx)
 {
-    if (idx < 0 || idx >= do_->jumlah) {
+    if (idx < 0 || idx >= do_->jumlah)
+    {
         printf("Index di luar batas!\n");
         return;
     }
 
-    for (int i = idx; i < do_->jumlah - 1; i++) {
+    for (int i = idx; i < do_->jumlah - 1; i++)
+    {
         do_->data[i] = do_->data[i + 1];
     }
 
@@ -220,4 +249,3 @@ void dealocateTablePerutPasien(DataPerutPasien *DPP)
     DPP->jumlah = 0;
     DPP->kapasitas = 0;
 }
-
