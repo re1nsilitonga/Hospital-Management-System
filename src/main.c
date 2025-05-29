@@ -12,6 +12,7 @@
 #include "save.h"
 #include "pasien.h"
 #include "cariuser.h"
+#include "diagnosis.h"
 #include "daftarcheckup.h"
 #include <stdio.h>
 #include <stdlib.h>
