@@ -173,6 +173,15 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     if (pasien != NULL)
                     {
                         enqueue(&ruang->antrian, pasien);
+                        if (ruang->dokter != NULL && doctorQueues != NULL) {
+                            LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id);
+                            if (doctorQueue == NULL) {
+                                doctorQueue = malloc(sizeof(LinkedListQueue));
+                                createLinkedListQueue(doctorQueue);
+                                insertMapLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id, doctorQueue);
+                            }
+                            enqueueLinkedListQueue(doctorQueue, pasien);
+                        }
                     }
                 }
                 while (line[pos] != ' ' && line[pos] != '\0')
