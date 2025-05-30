@@ -445,7 +445,8 @@ void help(Akun *akun, boolean *isLogin)
         {
             printf("Selamat datang, %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
             printf("LIHAT_DENAH          : Melihat denah rumah sakit\n");
-            printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");    printf("- Antrian                               : Melihat status antrian Anda\n");
+            printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");    
+            printf("ANTRIAN              : Melihat status antrian Anda\n");
             printf("DAFTAR_CHECKUP       : Melakukan pendaftaran check-up\n");
             printf("MINUM_OBAT           : Meminum obat di inventory\n");
             printf("PENAWAR              : Mengeluarkan kembali obat di perut ke inventory\n");
