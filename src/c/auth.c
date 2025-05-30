@@ -421,20 +421,36 @@ void help(Akun *akun, boolean *isLogin)
         if (strcmp(akun->Role, "dokter") == 0) // Role dokter
         {
             printf("Halo Dokter %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
-            printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
-            printf("DIAGNOSIS: Melakukan diagnosis penyakit pasien berdasarkan kondisi tubuh pasien\n");
+            printf("LIHAT_DENAH          : Melihat denah rumah sakit\n");
+            printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");
+            printf("DIAGNOSIS            : Melakukan diagnosis pasien\n");
+            printf("NGOBATIN             : Melakukan proses pengobatan pasien\n");
+            printf("LOGOUT               : Keluar dari akun yang sedang digunakan\n");
         }
         else if (strcmp(akun->Role, "manager") == 0) // Role manager
         {
             printf("Halo Manager %s. Kenapa kamu memanggil command HELP? Kan kamu manager, tapi yasudahlah kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
-            printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
-            printf("TAMBAH_DOKTER: Mendaftarkan dokter baru ke sistem\n");
+            printf("LIHAT_DENAH                           : Melihat denah rumah sakit\n");
+            printf("LIHAT_RUANGAN <kode>                  : Melihat detail ruangan berdasarkan kode\n");
+            printf("UBAH_DENAH <rows> <cols>              : Mengubah ukuran denah rumah sakit\n");
+            printf("PINDAH_DOKTER <kodeAsal> <kodeTujuan> : Memindahkan dokter antar ruangan\n");
+            printf("TAMBAH_DOKTER                         : Menambahkan dokter baru\n");
+            printf("ASSIGN_DOKTER                         : Menugaskan dokter ke ruangan\n");
+            printf("LIHAT_SEMUA_ANTRIAN                   : Melihat antrian pasien\n");
+            printf("LIHAT_USER                            : Melihat daftar akun user\n");
+            printf("CARI_USER                             : Mencari akun user berdasarkan ID\n");
+            printf("LOGOUT                                : Keluar dari akun yang sedang digunakan\n");
         }
         else // Role pasien
         {
             printf("Selamat datang, %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
-            printf("LOGOUT: Keluar dari akun yang sedang digunakan\n");
-            printf("DAFTAR_CHECKUP: Mendaftarkan diri untuk pemeriksaan dokter\n");
+            printf("LIHAT_DENAH          : Melihat denah rumah sakit\n");
+            printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");    printf("- Antrian                               : Melihat status antrian Anda\n");
+            printf("DAFTAR_CHECKUP       : Melakukan pendaftaran check-up\n");
+            printf("MINUM_OBAT           : Meminum obat di inventory\n");
+            printf("PENAWAR              : Mengeluarkan kembali obat di perut ke inventory\n");
+            printf("PULANG_DOK           : Proses pulang pasien dari rumah sakit\n");
+            printf("LOGOUT               : Keluar dari akun yang sedang digunakan\n");
         }
     }
     printf("\nFootnote:\n");
