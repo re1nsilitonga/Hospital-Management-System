@@ -1,5 +1,4 @@
 #include "lihat.h"
-#include "manajer.h"
 #include "auth.h"
 
 dataAkun Filter(dataAkun da, char *filter)

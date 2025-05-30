@@ -110,6 +110,7 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
 
             createQueue(&ruang->antrian);
             ruang->antrian.kapasitas = kapasitasAntrian;
+            hospital->kapasitasAntrian = kapasitasAntrian;
 
             int pos = 0;
             int doctor_id = atoi(&line[pos]);
@@ -144,9 +145,11 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     if (pasien != NULL)
                     {
                         insertLastListAkun(&ruang->pasien, *pasien, &jumlahPasien, &kapasitasPasien);
-                        if (ruang->dokter != NULL && pasien != NULL && doctorQueues != NULL) {
+                        if (ruang->dokter != NULL && pasien != NULL && doctorQueues != NULL)
+                        {
                             LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id);
-                            if (doctorQueue == NULL) {
+                            if (doctorQueue == NULL)
+                            {
                                 doctorQueue = malloc(sizeof(LinkedListQueue));
                                 createLinkedListQueue(doctorQueue);
                                 insertMapLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id, doctorQueue);
@@ -173,9 +176,11 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     if (pasien != NULL)
                     {
                         enqueue(&ruang->antrian, pasien);
-                        if (ruang->dokter != NULL && doctorQueues != NULL) {
+                        if (ruang->dokter != NULL && doctorQueues != NULL)
+                        {
                             LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id);
-                            if (doctorQueue == NULL) {
+                            if (doctorQueue == NULL)
+                            {
                                 doctorQueue = malloc(sizeof(LinkedListQueue));
                                 createLinkedListQueue(doctorQueue);
                                 insertMapLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id, doctorQueue);

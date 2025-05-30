@@ -5,6 +5,7 @@
 #include "boolean.h"
 #include "map.h"
 #include "queue.h"
+#include "lihat.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -19,7 +20,7 @@ typedef struct
 
 typedef struct
 {
-    int panjang, lebar, kapasitasRuang;
+    int panjang, lebar, kapasitasRuang, kapasitasAntrian;
     Ruangan **grid;
 } Denah;
 
@@ -29,5 +30,9 @@ void UBAH_DENAH(Denah *hospital, int newRows, int newCols, boolean isLogin, Akun
 void PINDAH_DOKTER(Denah *hospital, const char *kodeAsal, const char *kodeTujuan, boolean isLogin, Akun *CurrentUser);
 void createGrid(int nRows, int nCols, Ruangan ***grid);
 void updateGrid(Denah *hospital, int newRows, int newCols);
+void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin);
+void LihatUser(dataAkun *da, Akun *CurrentUser, boolean isLogin);
+void LihatPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin);
+void LihatDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin);
 
 #endif

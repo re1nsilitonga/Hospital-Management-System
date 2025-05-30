@@ -6,7 +6,6 @@
 #include "load.h"
 #include "denah.h"
 #include "queue.h"
-#include "manajer.h"
 #include "minum.h"
 #include "exit.h"
 #include "save.h"
@@ -60,6 +59,8 @@ int main(int argc, char *argv[])
     createMapObatPenyakit(&obatPenyakitMap);
     DoctorQueueMap dokterQueueMap;
     createDoctorQueueMap(&dokterQueueMap);
+    MapLinkedListQueue linkedListQueueMap;
+    createMapLinkedListQueue(&linkedListQueueMap);
     Denah hospital;
 
     if (!tabelAkun.data)
@@ -375,7 +376,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Pulang_dok") == 0)
         {
-            PulangDok(&akun, isLogin, &hospital, &DPP, &tabelObatPenyakit, &tabelAkun, &dokterQueueMap);
+            PulangDok(&akun, isLogin, &hospital, &DPP, &obatPenyakitMap, &obatMap, &tabelPenyakit, &tabelAkun, &linkedListQueueMap);
         }
         else if (strcmp(input, "Minum_obat") == 0)
         {

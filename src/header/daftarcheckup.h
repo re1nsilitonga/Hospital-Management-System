@@ -5,6 +5,7 @@
 #include "user.h"
 #include "linkedlist.h"
 #include "map.h"
+#include "listdin.h"
 #include "denah.h"
 
 #define MAX_ANTRIAN 100

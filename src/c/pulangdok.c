@@ -1,61 +1,73 @@
 #include "pulangdok.h"
 
-void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, dataAkun *da) {
-    if (!isLogin) {
+void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, dataAkun *da, MapLinkedListQueue *mapDoctorQueue)
+{
+    if (!isLogin)
+    {
         printf("Silakan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
     }
 
-    if (strcmp(CurrentUser->Role, "pasien") != 0) {
+    if (strcmp(CurrentUser->Role, "pasien") != 0)
+    {
         printf("Menu ini hanya dapat diakses oleh pasien!\n");
         return;
     }
 
-    if (strcmp(CurrentUser->RiwayatPenyakit, "") == 0 || strcmp(CurrentUser->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0) {
+    if (strcmp(CurrentUser->RiwayatPenyakit, "") == 0 || strcmp(CurrentUser->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0)
+    {
         printf("Kamu belum menerima diagnosis apapun dari dokter, jangan buru-buru pulang!\n");
         return;
     }
 
     int idxPasien = -1;
-    for (int i = 0; i < da->jumlah; i++) {
-        if (da->data[i].Id == CurrentUser->Id) {
+    for (int i = 0; i < da->jumlah; i++)
+    {
+        if (da->data[i].Id == CurrentUser->Id)
+        {
             idxPasien = i;
             break;
         }
     }
-    
-    if (idxPasien == -1) {
+
+    if (idxPasien == -1)
+    {
         printf("Data pasien tidak ditemukan!\n");
         return;
     }
 
     int idxPerut = -1;
-    for (int i = 0; i < DaPerutPasien->jumlah; i++) {
-        if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id) {
+    for (int i = 0; i < DaPerutPasien->jumlah; i++)
+    {
+        if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id)
+        {
             idxPerut = i;
             break;
         }
     }
-    
-    if (idxPerut == -1) {
+
+    if (idxPerut == -1)
+    {
         printf("Data perut pasien kosong!\n");
         printf("Kemungkinan besar kamu belum minum obat apapun.\n");
         return;
     }
 
-    Obat urutanDiminum[MaxEl]; 
+    Obat urutanDiminum[MaxEl];
     int jumlahDiminum = 0;
 
     Stack stackSementara;
     CreateEmpty(&stackSementara);
-    
-    while (!IsEmpty(DaPerutPasien->data[idxPerut].Perut)) {
+
+    while (!IsEmpty(DaPerutPasien->data[idxPerut].Perut))
+    {
         Obat temp;
         Pop(&(DaPerutPasien->data[idxPerut].Perut), &temp);
         Push(&stackSementara, temp);
     }
 
-    while (!IsEmpty(stackSementara)) {
+    while (!IsEmpty(stackSementara))
+    {
         Obat temp;
         Pop(&stackSementara, &temp);
         Push(&(DaPerutPasien->data[idxPerut].Perut), temp);
@@ -67,38 +79,45 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     Obat urutanBenar[MaxEl];
     int jumlahUrutanBenar = 0;
     GetUrutanObatByPenyakitFromMap(da->data[idxPasien].RiwayatPenyakit, mapObatPenyakit, mapObat, dataPenyakit, urutanBenar, &jumlahUrutanBenar);
-    
-    if (jumlahDiminum == 0) {
+
+    if (jumlahDiminum == 0)
+    {
         printf("Kamu belum minum obat apapun!\n");
         return;
     }
 
     boolean semuaObatDiminum = true;
     char obatBelumDiminum[1000] = "";
-    int obatDiperlukanDitemukan[MaxEl]; 
-    
-    for (int i = 0; i < jumlahUrutanBenar; i++) {
+    int obatDiperlukanDitemukan[MaxEl];
+
+    for (int i = 0; i < jumlahUrutanBenar; i++)
+    {
         boolean obatDitemukan = false;
         obatDiperlukanDitemukan[i] = -1; // -1 berarti belum ditemukan
 
-        for (int j = 0; j < jumlahDiminum; j++) {
-            if (urutanDiminum[j].id == urutanBenar[i].id) {
+        for (int j = 0; j < jumlahDiminum; j++)
+        {
+            if (urutanDiminum[j].id == urutanBenar[i].id)
+            {
                 obatDitemukan = true;
                 obatDiperlukanDitemukan[i] = j;
                 break;
             }
         }
-        
-        if (!obatDitemukan) {
+
+        if (!obatDitemukan)
+        {
             semuaObatDiminum = false;
-            if (strlen(obatBelumDiminum) > 0) {
+            if (strlen(obatBelumDiminum) > 0)
+            {
                 strcat(obatBelumDiminum, ", ");
             }
             strcat(obatBelumDiminum, urutanBenar[i].nama);
         }
     }
 
-    if (!semuaObatDiminum) {
+    if (!semuaObatDiminum)
+    {
         printf("Masih ada obat yang belum kamu habiskan: %s\n", obatBelumDiminum);
         printf("Minum semuanya dulu yukk!\n");
         return;
@@ -107,44 +126,54 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     boolean urutanBenarFlag = true;
     int posisiSalahObat = -1;
 
-    for (int i = 1; i < jumlahUrutanBenar; i++) {
-        int posisiSebelumnya = obatDiperlukanDitemukan[i-1];
+    for (int i = 1; i < jumlahUrutanBenar; i++)
+    {
+        int posisiSebelumnya = obatDiperlukanDitemukan[i - 1];
         int posisiSekarang = obatDiperlukanDitemukan[i];
-        
-        if (posisiSekarang < posisiSebelumnya) {
+
+        if (posisiSekarang < posisiSebelumnya)
+        {
             urutanBenarFlag = false;
             posisiSalahObat = i;
             break;
         }
     }
 
-    if (!urutanBenarFlag) {
+    if (!urutanBenarFlag)
+    {
         printf("Maaf, tapi kamu masih belum bisa pulang!\n");
         printf("Urutan peminuman obat yang diharapkan:\n");
 
-        for (int i = 0; i < jumlahUrutanBenar; i++) {
+        for (int i = 0; i < jumlahUrutanBenar; i++)
+        {
             printf("%s", urutanBenar[i].nama);
-            if (i < jumlahUrutanBenar - 1) {
+            if (i < jumlahUrutanBenar - 1)
+            {
                 printf(" -> ");
             }
         }
         printf("\n");
-        
+
         printf("Urutan obat yang kamu minum :\n");
 
-        for (int i = 0; i < jumlahUrutanBenar; i++) {
+        for (int i = 0; i < jumlahUrutanBenar; i++)
+        {
             int posisi = obatDiperlukanDitemukan[i];
-            if (i == posisiSalahObat) {
-                printf("**%s** (posisi ke-%d)", urutanBenar[i].nama, posisi+1);
-            } else {
-                printf("%s (posisi ke-%d)", urutanBenar[i].nama, posisi+1);
+            if (i == posisiSalahObat)
+            {
+                printf("**%s** (posisi ke-%d)", urutanBenar[i].nama, posisi + 1);
             }
-            if (i < jumlahUrutanBenar - 1) {
+            else
+            {
+                printf("%s (posisi ke-%d)", urutanBenar[i].nama, posisi + 1);
+            }
+            if (i < jumlahUrutanBenar - 1)
+            {
                 printf(" -> ");
             }
         }
         printf("\n");
-        
+
         printf("Silahkan kunjungi dokter untuk meminta penawar yang sesuai!\n");
         return;
     }
@@ -166,31 +195,40 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     CurrentUser->inventoryObat.jumlah = 0;
 
     // Hapus pasien dari antrian
-     for (int i = 0; i < hospital->panjang; i++) {
-        for (int j = 0; j < hospital->lebar; j++) {
+    for (int i = 0; i < hospital->panjang; i++)
+    {
+        for (int j = 0; j < hospital->lebar; j++)
+        {
             Ruangan *ruang = &hospital->grid[i][j];
-            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id) {
-                for (int k = 0; k < ruang->jumlahPasien; k++) {
-                    if (ruang->pasien[k].Id == CurrentUser->Id) {
-                        for (int l = k; l < ruang->jumlahPasien - 1; l++) {
+            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id)
+            {
+                for (int k = 0; k < ruang->jumlahPasien; k++)
+                {
+                    if (ruang->pasien[k].Id == CurrentUser->Id)
+                    {
+                        for (int l = k; l < ruang->jumlahPasien - 1; l++)
+                        {
                             ruang->pasien[l] = ruang->pasien[l + 1];
                         }
                         ruang->jumlahPasien--;
                         break;
                     }
                 }
-                if (ruang->antrian.length > 0) {
+                if (ruang->antrian.length > 0)
+                {
                     Akun *nextPasien = ruang->antrian.pasien[0];
                     // Geser antrian ke kiri
-                    for (int m = 0; m < ruang->antrian.length - 1; m++) {
+                    for (int m = 0; m < ruang->antrian.length - 1; m++)
+                    {
                         ruang->antrian.pasien[m] = ruang->antrian.pasien[m + 1];
                     }
                     ruang->antrian.length--;
                     ruang->pasien[ruang->jumlahPasien++] = *nextPasien;
                 }
                 // Dequeue dari antrian diagnosis dokter
-                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueue->doctorQueues), ruang->dokter->Id);
-                if (doctorQueue != NULL) {
+                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(mapDoctorQueue, ruang->dokter->Id);
+                if (doctorQueue != NULL)
+                {
                     dequeueLinkedListQueue(doctorQueue);
                 }
                 break;
@@ -199,30 +237,38 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     }
 }
 
-void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, Obat *urutanObat, int *jumlahUrutan) {
+void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, Obat *urutanObat, int *jumlahUrutan)
+{
     ObatPenyakit obatSementara[MaxEl];
     int jumlahSementara = 0;
 
     int idPenyakitPasien = -1;
-    for (int i = 0; i < dataPenyakit->jumlah; i++) {
-        if (strcmp(dataPenyakit->data[i].NamaPenyakit, namaPenyakit) == 0) {
+    for (int i = 0; i < dataPenyakit->jumlah; i++)
+    {
+        if (strcmp(dataPenyakit->data[i].NamaPenyakit, namaPenyakit) == 0)
+        {
             idPenyakitPasien = dataPenyakit->data[i].Id;
             break;
         }
     }
-    
-    if (idPenyakitPasien == -1) {
+
+    if (idPenyakitPasien == -1)
+    {
         *jumlahUrutan = 0;
         return;
     }
 
-    for (int i = 0; i < mapObatPenyakit->capacity; i++) {
-        if (mapObatPenyakit->data[i].occupied) {
+    for (int i = 0; i < mapObatPenyakit->capacity; i++)
+    {
+        if (mapObatPenyakit->data[i].occupied)
+        {
             ObatPenyakit *relasi = mapObatPenyakit->data[i].value;
 
-            if (relasi->penyakit.Id == idPenyakitPasien) {
+            if (relasi->penyakit.Id == idPenyakitPasien)
+            {
                 Obat *obatLengkap = mapGetObat(mapObat, relasi->obat.id);
-                if (obatLengkap != NULL) {
+                if (obatLengkap != NULL)
+                {
                     obatSementara[jumlahSementara].obat = *obatLengkap;
                     obatSementara[jumlahSementara].penyakit = relasi->penyakit;
                     obatSementara[jumlahSementara].urutan_minum = relasi->urutan_minum;
@@ -232,9 +278,12 @@ void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObat
         }
     }
 
-    for (int i = 0; i < jumlahSementara - 1; i++) {
-        for (int j = 0; j < jumlahSementara - i - 1; j++) {
-            if (obatSementara[j].urutan_minum > obatSementara[j + 1].urutan_minum) {
+    for (int i = 0; i < jumlahSementara - 1; i++)
+    {
+        for (int j = 0; j < jumlahSementara - i - 1; j++)
+        {
+            if (obatSementara[j].urutan_minum > obatSementara[j + 1].urutan_minum)
+            {
                 ObatPenyakit temp = obatSementara[j];
                 obatSementara[j] = obatSementara[j + 1];
                 obatSementara[j + 1] = temp;
@@ -243,7 +292,8 @@ void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObat
     }
 
     *jumlahUrutan = jumlahSementara;
-    for (int i = 0; i < jumlahSementara; i++) {
+    for (int i = 0; i < jumlahSementara; i++)
+    {
         urutanObat[i] = obatSementara[i].obat;
     }
 }

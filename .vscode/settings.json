@@ -3,6 +3,7 @@
         "boolean.h": "c",
         "user.h": "c",
         "string.h": "c",
-        "ngobatin.h": "c"
+        "ngobatin.h": "c",
+        "stdlib.h": "c"
     }
 }
