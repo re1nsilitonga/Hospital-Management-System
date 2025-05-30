@@ -344,9 +344,17 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
             }
         }
     }
-    if (max_kapasitas_antrian != -1 && doctorQueue->length >= max_kapasitas_antrian)
-    {
-        printf("Antrian pada dokter %s di ruangan %s sudah penuh!\n", selectedDoctor->Username, room_final);
+    Ruangan *ruang_dokter = NULL;
+    for (int r = 0; r < hospital->panjang && ruang_dokter == NULL; r++) {
+        for (int c = 0; c < hospital->lebar && ruang_dokter == NULL; c++) {
+            Ruangan *ruang = &hospital->grid[r][c];
+            if (ruang->dokter != NULL && ruang->dokter->Id == selectedDoctor->Id) {
+                ruang_dokter = ruang;
+            }
+        }
+    }
+    if (ruang_dokter != NULL && ruang_dokter->antrian.length >= ruang_dokter->antrian.kapasitas) {
+        printf("Antrian pada dokter %s di ruangan %s sudah penuh!\n", selectedDoctor->Username, ruang_dokter->kode);
         return;
     }
     enqueueLinkedListQueue(doctorQueue, pasien);
