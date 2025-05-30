@@ -140,33 +140,35 @@ int main(int argc, char *argv[])
 
     // Template message sistem hospital setelah ASCII art
     printf("\n");
-    printf("Selamat datang di Sistem Informasi Rumah Sakit\n");
-    printf("Silakan masukkan perintah berikut sesuai kebutuhan:\n");
-    printf("- Login                 : Untuk masuk ke akun Anda\n");
-    printf("- Logout                : Untuk keluar dari akun Anda\n");
-    printf("- Register              : Untuk membuat akun baru\n");
-    printf("- Help                  : Menampilkan bantuan perintah\n");
-    printf("- Lupa_password         : Untuk reset password akun\n");
-    printf("- Lihat_denah           : Melihat denah rumah sakit\n");
-    printf("- Lihat_ruangan <kode>  : Melihat detail ruangan berdasarkan kode\n");
-    printf("- Tambah_dokter         : Menambahkan dokter baru\n");
-    printf("- Assign_dokter         : Menugaskan dokter ke ruangan\n");
-    printf("- Lihat_semua_antrian   : Melihat antrian pasien\n");
-    printf("- Antrian               : Melihat status antrian Anda\n");
-    printf("- Lihat_user            : Melihat daftar akun user\n");
-    printf("- Lihat_pasien          : Melihat daftar pasien\n");
-    printf("- Lihat_dokter          : Melihat daftar dokter\n");
-    printf("- Cari_user             : Mencari akun user berdasarkan ID\n");
-    printf("- Cari_pasien           : Mencari pasien berdasarkan ID\n");
-    printf("- Cari_dokter           : Mencari dokter berdasarkan ID\n");
-    printf("- Daftar_checkup        : Melakukan pendaftaran check-up\n");
-    printf("- Diagnosis             : Melakukan diagnosis pasien\n");
-    printf("- Ngobatin              : Melakukan proses pengobatan pasien\n");
-    printf("- Minum_obat            : Meminum obat di inventory\n");
-    printf("- Penawar               : Mengeluarkan kembali obat di perut ke inventory\n");
-    printf("- Pulang_dok            : Proses pulang pasien dari rumah sakit\n");
-    printf("- Save                  : Menyimpan data ke folder\n");
-    printf("- Exit                  : Keluar dari aplikasi\n\n");
+    printf("================== Selamat datang di Sistem Informasi Rumah Sakit ==================\n");
+    printf("================ Silakan masukkan perintah berikut sesuai kebutuhan ================\n");
+    printf("- Login                                 : Untuk masuk ke akun Anda\n");
+    printf("- Logout                                : Untuk keluar dari akun Anda\n");
+    printf("- Register                              : Untuk membuat akun baru\n");
+    printf("- Help                                  : Menampilkan bantuan perintah\n");
+    printf("- Lupa_password                         : Untuk reset password akun\n");
+    printf("- Lihat_denah                           : Melihat denah rumah sakit\n");
+    printf("- Lihat_ruangan <kode>                  : Melihat detail ruangan berdasarkan kode\n");
+    printf("- Ubah_denah <rows> <cols>              : Mengubah ukuran denah rumah sakit\n");
+    printf("- Pindah_dokter <kodeAsal> <kodeTujuan> : Memindahkan dokter antar ruangan\n");
+    printf("- Tambah_dokter                         : Menambahkan dokter baru\n");
+    printf("- Assign_dokter                         : Menugaskan dokter ke ruangan\n");
+    printf("- Lihat_semua_antrian                   : Melihat antrian pasien\n");
+    printf("- Antrian                               : Melihat status antrian Anda\n");
+    printf("- Lihat_user                            : Melihat daftar akun user\n");
+    printf("- Lihat_pasien                          : Melihat daftar pasien\n");
+    printf("- Lihat_dokter                          : Melihat daftar dokter\n");
+    printf("- Cari_user                             : Mencari akun user berdasarkan ID\n");
+    printf("- Cari_pasien                           : Mencari pasien berdasarkan ID\n");
+    printf("- Cari_dokter                           : Mencari dokter berdasarkan ID\n");
+    printf("- Daftar_checkup                        : Melakukan pendaftaran check-up\n");
+    printf("- Diagnosis                             : Melakukan diagnosis pasien\n");
+    printf("- Ngobatin                              : Melakukan proses pengobatan pasien\n");
+    printf("- Minum_obat                            : Meminum obat di inventory\n");
+    printf("- Penawar                               : Mengeluarkan kembali obat di perut ke inventory\n");
+    printf("- Pulang_dok                            : Proses pulang pasien dari rumah sakit\n");
+    printf("- Save                                  : Menyimpan data ke folder\n");
+    printf("- Exit                                  : Keluar dari aplikasi\n\n");
 
     // Load data akun, penyakit, obat, obatpenyakit lalu masukkan ke map dan denah
     if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &tabelObat, &obatMap, &tabelObatPenyakit, &obatPenyakitMap, &DPP, &dokterQueueMap))
