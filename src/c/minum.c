@@ -63,7 +63,7 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     {
         printf("%d. %s\n", i + 1, da->data[idx].inventoryObat.data[i].nama);
     }
-    
+
     char input[100];
     printf(">>> Pilih obat untuk diminum: ");
     fgets(input, sizeof(input), stdin);
@@ -73,14 +73,17 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
 
     // Validasi: apakah semua karakter adalah digit
     boolean isAngka = true;
-    for (int i = 0; input[i] != '\0'; i++) {
-        if (!(input[i] >= '0' && input[i] <= '9')) {
+    for (int i = 0; input[i] != '\0'; i++)
+    {
+        if (!(input[i] >= '0' && input[i] <= '9'))
+        {
             isAngka = false;
             break;
         }
     }
 
-    if (!isAngka) {
+    if (!isAngka)
+    {
         printf("Input tidak valid. Masukkan angka.\n");
         return;
     }
@@ -88,7 +91,8 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     int pilihan = atoi(input) - 1;
 
     // Jika pilihan tidak valid
-    if (pilihan < 0 || pilihan >= da->data[idx].inventoryObat.jumlah) {
+    if (pilihan < 0 || pilihan >= da->data[idx].inventoryObat.jumlah)
+    {
         printf("Pilihan tidak valid.\n");
         return;
     }

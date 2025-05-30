@@ -15,21 +15,40 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
     }
 
     Ruangan *ruang_dokter = NULL;
-    for (int i = 0; i < hospital->panjang && ruang_dokter == NULL; i++) {
-        for (int j = 0; j < hospital->lebar && ruang_dokter == NULL; j++) {
+    for (int i = 0; i < hospital->panjang && ruang_dokter == NULL; i++)
+    {
+        for (int j = 0; j < hospital->lebar && ruang_dokter == NULL; j++)
+        {
             Ruangan *ruang = &hospital->grid[i][j];
-            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id) {
+            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id)
+            {
                 ruang_dokter = ruang;
             }
         }
     }
 
-    if (ruang_dokter == NULL || ruang_dokter->jumlahPasien == 0) {
+    if (ruang_dokter == NULL || ruang_dokter->jumlahPasien == 0)
+    {
         printf("Tidak ada pasien di ruangan Anda.\n");
         return;
     }
 
     Akun *pasien = &(ruang_dokter->pasien[0]);
+    extern dataAkun tabelAkun;
+    Akun *real_pasien = NULL;
+    for (int i = 0; i < tabelAkun.jumlah; i++)
+    {
+        if (tabelAkun.data[i].Id == pasien->Id)
+        {
+            real_pasien = &tabelAkun.data[i];
+            break;
+        }
+    }
+    if (real_pasien == NULL)
+    {
+        printf("Data pasien tidak ditemukan di database utama.\n");
+        return;
+    }
 
     char capPasienUsername[50];
     strcpy(capPasienUsername, pasien->Username);
@@ -71,7 +90,7 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
                 Obat *obat = mapGetObat(mapObat, relasi->obat.id);
                 if (obat != NULL)
                 {
-                    insertLastObat(&pasien->inventoryObat, *obat);
+                    insertLastObat(&real_pasien->inventoryObat, *obat); // Tambahkan ke inventory pasien asli
                     char capObatNama[100];
                     strcpy(capObatNama, obat->nama);
                     capitalizeCommand(capObatNama);

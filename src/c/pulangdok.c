@@ -14,7 +14,10 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         return;
     }
 
-    if (strcmp(CurrentUser->RiwayatPenyakit, "") == 0 || strcmp(CurrentUser->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0)
+    // Cek diagnosis pada dataAkun utama
+    if (strlen(CurrentUser->RiwayatPenyakit) == 0 ||
+        strcmp(CurrentUser->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0 ||
+        strcmp(CurrentUser->RiwayatPenyakit, "Tidak ada diagnosis (file penyakit.csv tidak ditemukan)") == 0)
     {
         printf("Kamu belum menerima diagnosis apapun dari dokter, jangan buru-buru pulang!\n");
         return;
@@ -75,7 +78,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         jumlahDiminum++;
     }
 
-    // Dapatkan urutan obat yang benar berdasarkan penyakit pasien
+    // Urutan obat berdasarkan penyakit pasien
     Obat urutanBenar[MaxEl];
     int jumlahUrutanBenar = 0;
     GetUrutanObatByPenyakitFromMap(da->data[idxPasien].RiwayatPenyakit, mapObatPenyakit, mapObat, dataPenyakit, urutanBenar, &jumlahUrutanBenar);
