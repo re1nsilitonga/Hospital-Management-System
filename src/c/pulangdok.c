@@ -1,7 +1,6 @@
 #include "pulangdok.h"
-#include "diagnosis.h"
 
-void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, dataObatPenyakit *relasiObatPenyakit, dataAkun *da, DoctorQueueMap *doctorQueues) {
+void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, dataAkun *da) {
     if (!isLogin) {
         printf("Silakan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
@@ -17,50 +16,139 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         return;
     }
 
-    if (CurrentUser->inventoryObat.jumlah > 0) {
-        printf("Masih ada obat yang belum kamu habiskan, minum semuanya dulu yukk!\n");
+    int idxPasien = -1;
+    for (int i = 0; i < da->jumlah; i++) {
+        if (da->data[i].Id == CurrentUser->Id) {
+            idxPasien = i;
+            break;
+        }
+    }
+    
+    if (idxPasien == -1) {
+        printf("Data pasien tidak ditemukan!\n");
         return;
     }
 
-    // Ambil urutan obat yang seharusnya diminum dari relasiObatPenyakit
-    Obat expected[100];
-    int jumlahExpected = 0;
+    int idxPerut = -1;
+    for (int i = 0; i < DaPerutPasien->jumlah; i++) {
+        if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id) {
+            idxPerut = i;
+            break;
+        }
+    }
+    
+    if (idxPerut == -1) {
+        printf("Data perut pasien kosong!\n");
+        printf("Kemungkinan besar kamu belum minum obat apapun.\n");
+        return;
+    }
 
-    for (int k = 0; k < relasiObatPenyakit->jumlah; k++) {
-        if (strcmp(relasiObatPenyakit->data[k].penyakit.NamaPenyakit, CurrentUser->RiwayatPenyakit) == 0) {
-            int pos = relasiObatPenyakit->data[k].urutan_minum - 1;
-            expected[pos] = relasiObatPenyakit->data[k].obat;
-            if (jumlahExpected < relasiObatPenyakit->data[k].urutan_minum) {
-                jumlahExpected = relasiObatPenyakit->data[k].urutan_minum;
+    Obat urutanDiminum[MaxEl]; 
+    int jumlahDiminum = 0;
+
+    Stack stackSementara;
+    CreateEmpty(&stackSementara);
+    
+    while (!IsEmpty(DaPerutPasien->data[idxPerut].Perut)) {
+        Obat temp;
+        Pop(&(DaPerutPasien->data[idxPerut].Perut), &temp);
+        Push(&stackSementara, temp);
+    }
+
+    while (!IsEmpty(stackSementara)) {
+        Obat temp;
+        Pop(&stackSementara, &temp);
+        Push(&(DaPerutPasien->data[idxPerut].Perut), temp);
+        urutanDiminum[jumlahDiminum] = temp;
+        jumlahDiminum++;
+    }
+
+    // Dapatkan urutan obat yang benar berdasarkan penyakit pasien
+    Obat urutanBenar[MaxEl];
+    int jumlahUrutanBenar = 0;
+    GetUrutanObatByPenyakitFromMap(da->data[idxPasien].RiwayatPenyakit, mapObatPenyakit, mapObat, dataPenyakit, urutanBenar, &jumlahUrutanBenar);
+    
+    if (jumlahDiminum == 0) {
+        printf("Kamu belum minum obat apapun!\n");
+        return;
+    }
+
+    boolean semuaObatDiminum = true;
+    char obatBelumDiminum[1000] = "";
+    int obatDiperlukanDitemukan[MaxEl]; 
+    
+    for (int i = 0; i < jumlahUrutanBenar; i++) {
+        boolean obatDitemukan = false;
+        obatDiperlukanDitemukan[i] = -1; // -1 berarti belum ditemukan
+
+        for (int j = 0; j < jumlahDiminum; j++) {
+            if (urutanDiminum[j].id == urutanBenar[i].id) {
+                obatDitemukan = true;
+                obatDiperlukanDitemukan[i] = j;
+                break;
             }
+        }
+        
+        if (!obatDitemukan) {
+            semuaObatDiminum = false;
+            if (strlen(obatBelumDiminum) > 0) {
+                strcat(obatBelumDiminum, ", ");
+            }
+            strcat(obatBelumDiminum, urutanBenar[i].nama);
         }
     }
 
-    // Ambil stack perut dari DataPerutPasien
-    Stack *perut = NULL;
-    for (int p = 0; p < DaPerutPasien->jumlah; p++) {
-        if (DaPerutPasien->data[p].IdPasien == CurrentUser->Id) {
-            perut = &(DaPerutPasien->data[p].Perut);
+    if (!semuaObatDiminum) {
+        printf("Masih ada obat yang belum kamu habiskan: %s\n", obatBelumDiminum);
+        printf("Minum semuanya dulu yukk!\n");
+        return;
+    }
+
+    boolean urutanBenarFlag = true;
+    int posisiSalahObat = -1;
+
+    for (int i = 1; i < jumlahUrutanBenar; i++) {
+        int posisiSebelumnya = obatDiperlukanDitemukan[i-1];
+        int posisiSekarang = obatDiperlukanDitemukan[i];
+        
+        if (posisiSekarang < posisiSebelumnya) {
+            urutanBenarFlag = false;
+            posisiSalahObat = i;
             break;
         }
     }
 
-    if (perut == NULL) {
-        printf("Data perut pasien tidak ditemukan.\n");
+    if (!urutanBenarFlag) {
+        printf("Maaf, tapi kamu masih belum bisa pulang!\n");
+        printf("Urutan peminuman obat yang diharapkan:\n");
+
+        for (int i = 0; i < jumlahUrutanBenar; i++) {
+            printf("%s", urutanBenar[i].nama);
+            if (i < jumlahUrutanBenar - 1) {
+                printf(" -> ");
+            }
+        }
+        printf("\n");
+        
+        printf("Urutan obat yang kamu minum :\n");
+
+        for (int i = 0; i < jumlahUrutanBenar; i++) {
+            int posisi = obatDiperlukanDitemukan[i];
+            if (i == posisiSalahObat) {
+                printf("**%s** (posisi ke-%d)", urutanBenar[i].nama, posisi+1);
+            } else {
+                printf("%s (posisi ke-%d)", urutanBenar[i].nama, posisi+1);
+            }
+            if (i < jumlahUrutanBenar - 1) {
+                printf(" -> ");
+            }
+        }
+        printf("\n");
+        
+        printf("Silahkan kunjungi dokter untuk meminta penawar yang sesuai!\n");
         return;
     }
 
-    if (Top(*perut) + 1 != jumlahExpected) {
-        goto urutan_salah;
-    }
-
-    for (int i = 0; i < jumlahExpected; i++) {
-        if (strcmp(perut->data[i].nama, expected[i].nama) != 0) {
-            goto urutan_salah;
-        }
-    }
-
-    // Pasien boleh pulang
     printf("Selamat! Kamu sudah dinyatakan sembuh oleh dokter. Silahkan pulang dan semoga sehat selalu!\n");
 
     // Reset akun pasien
@@ -77,7 +165,8 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     CurrentUser->Trombosit = -1;
     CurrentUser->inventoryObat.jumlah = 0;
 
-    for (int i = 0; i < hospital->panjang; i++) {
+    // Hapus pasien dari antrian
+     for (int i = 0; i < hospital->panjang; i++) {
         for (int j = 0; j < hospital->lebar; j++) {
             Ruangan *ruang = &hospital->grid[i][j];
             if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id) {
@@ -109,24 +198,52 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         }
     }
 
-    return;
 
-urutan_salah:
-    printf("Dokter sedang memeriksa keadaanmu...\n");
-    printf("Maaf, tapi kamu masih belum bisa pulang!\n");
+void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, Obat *urutanObat, int *jumlahUrutan) {
+    ObatPenyakit obatSementara[MaxEl];
+    int jumlahSementara = 0;
 
-    printf("Urutan peminuman obat yang diharapkan:\n");
-    for (int i = 0; i < jumlahExpected; i++) {
-        printf("%s", expected[i].nama);
-        if (i != jumlahExpected - 1) printf(" -> ");
+    int idPenyakitPasien = -1;
+    for (int i = 0; i < dataPenyakit->jumlah; i++) {
+        if (strcmp(dataPenyakit->data[i].NamaPenyakit, namaPenyakit) == 0) {
+            idPenyakitPasien = dataPenyakit->data[i].Id;
+            break;
+        }
+    }
+    
+    if (idPenyakitPasien == -1) {
+        *jumlahUrutan = 0;
+        return;
     }
 
-    printf("\nUrutan obat yang kamu minum:\n");
-    for (int i = 0; i <= Top(*perut); i++) {
-        printf("%s", perut->data[i].nama);
-        if (i != Top(*perut)) printf(" -> ");
+    for (int i = 0; i < mapObatPenyakit->capacity; i++) {
+        if (mapObatPenyakit->data[i].occupied) {
+            ObatPenyakit *relasi = mapObatPenyakit->data[i].value;
+
+            if (relasi->penyakit.Id == idPenyakitPasien) {
+                Obat *obatLengkap = mapGetObat(mapObat, relasi->obat.id);
+                if (obatLengkap != NULL) {
+                    obatSementara[jumlahSementara].obat = *obatLengkap;
+                    obatSementara[jumlahSementara].penyakit = relasi->penyakit;
+                    obatSementara[jumlahSementara].urutan_minum = relasi->urutan_minum;
+                    jumlahSementara++;
+                }
+            }
+        }
     }
 
-    printf("\nSilahkan kunjungi dokter untuk meminta penawar yang sesuai!\n");
-    return;
+    for (int i = 0; i < jumlahSementara - 1; i++) {
+        for (int j = 0; j < jumlahSementara - i - 1; j++) {
+            if (obatSementara[j].urutan_minum > obatSementara[j + 1].urutan_minum) {
+                ObatPenyakit temp = obatSementara[j];
+                obatSementara[j] = obatSementara[j + 1];
+                obatSementara[j + 1] = temp;
+            }
+        }
+    }
+
+    *jumlahUrutan = jumlahSementara;
+    for (int i = 0; i < jumlahSementara; i++) {
+        urutanObat[i] = obatSementara[i].obat;
+    }
 }
