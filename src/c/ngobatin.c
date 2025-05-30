@@ -6,7 +6,7 @@
 #include "obat.h"
 #include "queue.h"
 
-void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit)
+void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, Denah *hospital)
 {
     if (!stringEquals(CurrentUser->Role, "dokter"))
     {
@@ -14,35 +14,28 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
         return;
     }
 
-    int doctorId = CurrentUser->Id;
-    LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueues->doctorQueues), doctorId);
+    Ruangan *ruang_dokter = NULL;
+    for (int i = 0; i < hospital->panjang && ruang_dokter == NULL; i++) {
+        for (int j = 0; j < hospital->lebar && ruang_dokter == NULL; j++) {
+            Ruangan *ruang = &hospital->grid[i][j];
+            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id) {
+                ruang_dokter = ruang;
+            }
+        }
+    }
 
-    if (doctorQueue == NULL || isLinkedListQueueEmpty(doctorQueue))
-    {
-        printf("Antrian pasien Anda kosong.\n");
+    if (ruang_dokter == NULL || ruang_dokter->jumlahPasien == 0) {
+        printf("Tidak ada pasien di ruangan Anda.\n");
         return;
     }
 
-    Akun *pasien = peekLinkedListQueue(doctorQueue); // Ganti dari dequeue ke peek
-
-    if (pasien == NULL)
-    {
-        printf("Gagal mengambil pasien dari antrian.\n");
-        return;
-    }
+    Akun *pasien = &(ruang_dokter->pasien[0]);
 
     char capPasienUsername[50];
     strcpy(capPasienUsername, pasien->Username);
     capitalizeCommand(capPasienUsername);
 
     if (!isDiagnosis(pasien))
-    {
-        printf("Pasien %s belum memiliki diagnosis yang valid.\n", capPasienUsername);
-        return;
-    }
-
-    if (strlen(pasien->RiwayatPenyakit) == 0 ||
-        stringEquals(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok"))
     {
         printf("Pasien %s belum memiliki diagnosis yang valid.\n", capPasienUsername);
         return;
@@ -97,7 +90,4 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
     {
         printf("Pemberian obat selesai.\n");
     }
-
-    dequeueLinkedListQueue(doctorQueue);
-    printf("Pasien %s telah dikeluarkan dari antrian.\n", capPasienUsername);
 }
