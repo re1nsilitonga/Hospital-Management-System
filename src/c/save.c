@@ -214,8 +214,8 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
             Pop(&entry->Perut, &topObat);
             fprintf(f, " %d", topObat.id);
         }
-
-        fprintf(f, "\n");
+        if(i < dataPerut.jumlah - 1)
+            fprintf(f, "\n");
     }
 
     fclose(f);
