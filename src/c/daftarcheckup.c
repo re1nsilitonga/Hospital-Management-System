@@ -353,46 +353,34 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
             }
         }
     }
-    if (ruang_dokter != NULL && ruang_dokter->antrian.length >= ruang_dokter->antrian.kapasitas) {
-        printf("Antrian pada dokter %s di ruangan %s sudah penuh!\n", selectedDoctor->Username, ruang_dokter->kode);
-        return;
+    if (ruang_dokter != NULL) {
+        if (ruang_dokter->jumlahPasien < hospital->kapasitasRuang) {
+            ruang_dokter->pasien[ruang_dokter->jumlahPasien++] = *pasien;
+            printf("\nPendaftaran check-up berhasil! Anda langsung masuk ke ruangan %s.\n", ruang_dokter->kode);
+            return;
+        }
+        if (ruang_dokter->antrian.length >= ruang_dokter->antrian.kapasitas) {
+            printf("Antrian pada dokter %s di ruangan %s sudah penuh!\n", selectedDoctor->Username, ruang_dokter->kode);
+            return;
+        }
     }
     enqueueLinkedListQueue(doctorQueue, pasien);
 
-    found = false;
-    copyString(room_final, "Tidak Diketahui");
-
-    for (int r = 0; r < hospital->panjang && !found; r++)
-    {
-        for (int c = 0; c < hospital->lebar && !found; c++)
-        {
-            Ruangan *ruang = &hospital->grid[r][c];
-            if (ruang->dokter != NULL && ruang->dokter->Id == selectedDoctor->Id)
-            {
-                copyString(room_final, ruang->kode);
-
-                int pos = ruang->antrian.length;
-                if (pos < MAX_ANTRIAN)
-                {
-                    ruang->antrian.pasien[pos] = pasien;
-                    ruang->antrian.length++;
-                }
-                else
-                {
-                    printf("Antrian pada ruangan %s sudah penuh!\n", ruang->kode);
-                }
-
-                found = true;
-            }
+    int posisi = 1;
+    NodeQueue *current = doctorQueue->head;
+    while (current != NULL) {
+        if (current->pasien->Id == pasien->Id) {
+            break;
         }
+        posisi++;
+        current = current->next;
     }
-
     printf("\nPendaftaran check-up berhasil!\n");
     char capDokterUsername[50];
     strcpy(capDokterUsername, selectedDoctor->Username);
     capitalizeCommand(capDokterUsername);
     printf("Anda terdaftar pada antrian Dr. %s di ruangan %s.\n", capDokterUsername, room_final);
-    printf("Posisi antrian Anda: %d\n", doctorQueue->length);
+    printf("Posisi antrian Anda: %d\n", posisi);
 }
 
 void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm)
