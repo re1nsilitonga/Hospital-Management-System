@@ -417,10 +417,15 @@ void help(Akun *akun, boolean *isLogin)
     else // Sudah login
     {
         printf("=========== HELP ===========\n\n");
+        char capUsername[100];
+        strcpy(capUsername, akun->Username);
+        capitalizeCommand(capUsername);
+
         // Validasi role
         if (strcmp(akun->Role, "dokter") == 0) // Role dokter
         {
-            printf("Halo Dokter %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
+            printf("Halo Dokter %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan.\n", capUsername);
+            printf("Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n");
             printf("LUPA_PASSWORD        : Untuk reset password akun\n");
             printf("LIHAT_DENAH          : Melihat denah rumah sakit\n");
             printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");
@@ -430,7 +435,8 @@ void help(Akun *akun, boolean *isLogin)
         }
         else if (strcmp(akun->Role, "manager") == 0) // Role manager
         {
-            printf("Halo Manager %s. Kenapa kamu memanggil command HELP? Kan kamu manager, tapi yasudahlah kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
+            printf("Halo Manager %s. Kenapa kamu memanggil command HELP? Kan kamu manager, tapi yasudahlah kamu pasti sedang kebingungan.\n", capUsername);
+            printf("Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n");
             printf("LUPA_PASSWORD                         : Untuk reset password akun\n");
             printf("LIHAT_DENAH                           : Melihat denah rumah sakit\n");
             printf("LIHAT_RUANGAN <kode>                  : Melihat detail ruangan berdasarkan kode\n");
@@ -445,10 +451,11 @@ void help(Akun *akun, boolean *isLogin)
         }
         else // Role pasien
         {
-            printf("Selamat datang, %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
+            printf("Selamat datang, %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan.\n", capUsername);
+            printf("Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n");
             printf("LUPA_PASSWORD        : Untuk reset password akun\n");
             printf("LIHAT_DENAH          : Melihat denah rumah sakit\n");
-            printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");    
+            printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");
             printf("ANTRIAN              : Melihat status antrian Anda\n");
             printf("DAFTAR_CHECKUP       : Melakukan pendaftaran check-up\n");
             printf("MINUM_OBAT           : Meminum obat di inventory\n");
