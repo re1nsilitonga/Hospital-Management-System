@@ -9,11 +9,11 @@
 #include "stack.h"
 #include "map.h"
 #include "queue.h"
-#include "minum.h" 
+#include "dataperut.h"
+#include "diagnosis.h"
 #include "denah.h"
-#include "daftarcheckup.h"
 
-
-void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, dataObatPenyakit *relasiObatPenyakit, dataAkun *da, DoctorQueueMap *doctorQueues);
+void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, Obat *urutanObat, int *jumlahUrutan);
+void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, dataAkun *da); 
 
 #endif
