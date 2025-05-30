@@ -1,7 +1,7 @@
 #include "pulangdok.h"
 #include "diagnosis.h"
 
-void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, dataObatPenyakit *relasiObatPenyakit, dataAkun *da) {
+void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, dataObatPenyakit *relasiObatPenyakit, dataAkun *da, DoctorQueueMap *doctorQueues) {
     if (!isLogin) {
         printf("Silakan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
@@ -76,6 +76,39 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     CurrentUser->KadarKolesterol = -1;
     CurrentUser->Trombosit = -1;
     CurrentUser->inventoryObat.jumlah = 0;
+
+    for (int i = 0; i < hospital->panjang; i++) {
+        for (int j = 0; j < hospital->lebar; j++) {
+            Ruangan *ruang = &hospital->grid[i][j];
+            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id) {
+                for (int k = 0; k < ruang->jumlahPasien; k++) {
+                    if (ruang->pasien[k].Id == CurrentUser->Id) {
+                        for (int l = k; l < ruang->jumlahPasien - 1; l++) {
+                            ruang->pasien[l] = ruang->pasien[l + 1];
+                        }
+                        ruang->jumlahPasien--;
+                        break;
+                    }
+                }
+                if (ruang->antrian.length > 0) {
+                    Akun *nextPasien = ruang->antrian.pasien[0];
+                    // Geser antrian ke kiri
+                    for (int m = 0; m < ruang->antrian.length - 1; m++) {
+                        ruang->antrian.pasien[m] = ruang->antrian.pasien[m + 1];
+                    }
+                    ruang->antrian.length--;
+                    ruang->pasien[ruang->jumlahPasien++] = *nextPasien;
+                }
+                // Dequeue dari antrian diagnosis dokter
+                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id);
+                if (doctorQueue != NULL) {
+                    dequeueLinkedListQueue(doctorQueue);
+                }
+                break;
+            }
+        }
+    }
+
     return;
 
 urutan_salah:
