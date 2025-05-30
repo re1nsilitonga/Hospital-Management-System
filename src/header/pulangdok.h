@@ -11,7 +11,9 @@
 #include "queue.h"
 #include "minum.h" 
 #include "denah.h"
+#include "daftarcheckup.h"
 
-void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, dataObatPenyakit *relasiObatPenyakit, dataAkun *da);
+
+void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, dataObatPenyakit *relasiObatPenyakit, dataAkun *da, DoctorQueueMap *doctorQueues);
 
 #endif
