@@ -10,6 +10,7 @@
 #include "stack.h"
 #include "map.h"
 #include "queue.h"
+#include "linkedlist.h"
 #include "denah.h"
 #include "dataperut.h"
 #include "diagnosis.h"
