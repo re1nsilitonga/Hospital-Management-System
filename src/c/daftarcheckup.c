@@ -288,12 +288,21 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
                     char room_temp[12];
                     strcpy(room_temp, hospital->grid[r][c].kode);
 
-                    printf("%d. Dr. %s - Spesialisasi %s - Ruangan %s (Antrian: %d orang)\n",
-                        doctor_count,
-                        capDokterUsername,
-                        spec_temp,
-                        room_temp,
-                        antrian_di_luar);
+                    if (antrian_di_luar >= hospital->grid[r][c].antrian.kapasitas) {
+                        printf("%d. Dr. %s - Spesialisasi %s - Ruangan %s (Antrian: %d orang (penuh))\n",
+                            doctor_count,
+                            capDokterUsername,
+                            spec_temp,
+                            room_temp,
+                            antrian_di_luar);
+                    } else {
+                        printf("%d. Dr. %s - Spesialisasi %s - Ruangan %s (Antrian: %d orang)\n",
+                            doctor_count,
+                            capDokterUsername,
+                            spec_temp,
+                            room_temp,
+                            antrian_di_luar);
+                    }
                     foundDoctor = true;
                 }
             }
