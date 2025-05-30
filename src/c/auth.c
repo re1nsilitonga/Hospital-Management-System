@@ -421,6 +421,7 @@ void help(Akun *akun, boolean *isLogin)
         if (strcmp(akun->Role, "dokter") == 0) // Role dokter
         {
             printf("Halo Dokter %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
+            printf("LUPA_PASSWORD        : Untuk reset password akun\n");
             printf("LIHAT_DENAH          : Melihat denah rumah sakit\n");
             printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");
             printf("DIAGNOSIS            : Melakukan diagnosis pasien\n");
@@ -430,6 +431,7 @@ void help(Akun *akun, boolean *isLogin)
         else if (strcmp(akun->Role, "manager") == 0) // Role manager
         {
             printf("Halo Manager %s. Kenapa kamu memanggil command HELP? Kan kamu manager, tapi yasudahlah kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
+            printf("LUPA_PASSWORD                         : Untuk reset password akun\n");
             printf("LIHAT_DENAH                           : Melihat denah rumah sakit\n");
             printf("LIHAT_RUANGAN <kode>                  : Melihat detail ruangan berdasarkan kode\n");
             printf("UBAH_DENAH <rows> <cols>              : Mengubah ukuran denah rumah sakit\n");
@@ -444,6 +446,7 @@ void help(Akun *akun, boolean *isLogin)
         else // Role pasien
         {
             printf("Selamat datang, %s. Kamu memanggil command HELP. Kamu pasti sedang kebingungan. Berikut adalah hal-hal yang dapat kamu lakukan sekarang:\n\n", akun->Username);
+            printf("LUPA_PASSWORD        : Untuk reset password akun\n");
             printf("LIHAT_DENAH          : Melihat denah rumah sakit\n");
             printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");    
             printf("ANTRIAN              : Melihat status antrian Anda\n");
