@@ -6,6 +6,7 @@
 #include "boolean.h"
 #include "user.h"
 #include "obat.h"
+#include "penyakit.h"
 #include "stack.h"
 #include "map.h"
 #include "queue.h"
