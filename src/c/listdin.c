@@ -249,3 +249,23 @@ void dealocateTablePerutPasien(DataPerutPasien *DPP)
     DPP->jumlah = 0;
     DPP->kapasitas = 0;
 }
+
+void insertLastPerutPasien(DataPerutPasien *DPP, int idPasien, Obat obatPertama)
+{
+    if (DPP->jumlah == DPP->kapasitas)
+    {
+        int newCap = DPP->kapasitas > 0 ? DPP->kapasitas * 2 : 8;
+        PerutPasien *newData = realloc(DPP->data, newCap * sizeof(PerutPasien));
+        if (newData == NULL)
+        {
+            printf("Gagal alokasi memori untuk data perut pasien.\n");
+            return;
+        }
+        DPP->data = newData;
+        DPP->kapasitas = newCap;
+    }
+    DPP->data[DPP->jumlah].IdPasien = idPasien;
+    CreateEmpty(&(DPP->data[DPP->jumlah].Perut));
+    Push(&(DPP->data[DPP->jumlah].Perut), obatPertama);
+    DPP->jumlah++;
+}

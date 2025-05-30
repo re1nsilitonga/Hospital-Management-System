@@ -30,5 +30,6 @@ void insertLastListAkun(Akun **akun, Akun akunBaru, int *jumlah, int *kapasitas)
 
 void createTablePerutPasien(DataPerutPasien *DPP, int kapasitas);
 void dealocateTablePerutPasien(DataPerutPasien *DPP);
+void insertLastPerutPasien(DataPerutPasien *DPP, int idPasien, Obat obatPertama);
 
 #endif

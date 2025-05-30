@@ -98,7 +98,6 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
     }
 
     // Pilihan valid
-    InitPerut(da, DaPerutPasien);
     Obat obatDipilih = da->data[idx].inventoryObat.data[pilihan];
     boolean found = false;
     for (int i = 0; i < DaPerutPasien->jumlah; i++)
@@ -110,11 +109,11 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
             break;
         }
     }
-
+    // Jika belum ada entri perut untuk pasien ini, tambahkan satu entri baru
     if (!found)
     {
-        printf("Data perut pasien tidak ditemukan.\n");
-        return;
+        insertLastPerutPasien(DaPerutPasien, CurrentUser->Id, obatDipilih);
+        found = true;
     }
 
     // Hapus obat dari inventory
