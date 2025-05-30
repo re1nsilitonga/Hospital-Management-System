@@ -1,6 +1,6 @@
 #include "pulangdok.h"
 
-void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, dataAkun *da) {
+void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, dataAkun *da, MapLinkedListQueue *mapDoctorQueue) {
     if (!isLogin) {
         printf("Silakan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
@@ -189,7 +189,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
                     ruang->pasien[ruang->jumlahPasien++] = *nextPasien;
                 }
                 // Dequeue dari antrian diagnosis dokter
-                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueue->doctorQueues), ruang->dokter->Id);
+                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(mapDoctorQueue, ruang->dokter->Id);
                 if (doctorQueue != NULL) {
                     dequeueLinkedListQueue(doctorQueue);
                 }
