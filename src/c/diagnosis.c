@@ -131,24 +131,23 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
         return;
     }
 
-    int doctorId = CurrentUser->Id;
-    LinkedListQueue *doctorQueue = (LinkedListQueue *)mapGetLinkedListQueue(&(doctorQueues->doctorQueues), doctorId);
-
-    if (doctorQueue == NULL) {
-        printf("Anda belum di-assign ke ruangan manapun.\n");
-        return;
-    }
-    if (isLinkedListQueueEmpty(doctorQueue)) {
-        printf("Antrian pasien Anda kosong.\n");
-        return;
+    Ruangan *ruang_dokter = NULL;
+    for (int i = 0; i < hospital->panjang && ruang_dokter == NULL; i++) {
+        for (int j = 0; j < hospital->lebar && ruang_dokter == NULL; j++) {
+            Ruangan *ruang = &hospital->grid[i][j];
+            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id) {
+                ruang_dokter = ruang;
+            }
+        }
     }
 
-    Akun *pasienToDiagnose = peekLinkedListQueue(doctorQueue);
-    if (pasienToDiagnose == NULL)
-    {
-        printf("Gagal mengambil pasien dari antrian.\n");
+    if (ruang_dokter == NULL || ruang_dokter->jumlahPasien == 0) {
+        printf("Tidak ada pasien di ruangan Anda.\n");
         return;
     }
+
+    // Ambil pasien pertama di ruangan
+    Akun *pasienToDiagnose = &(ruang_dokter->pasien[0]);
 
     char capPasienUsername[50];
     strcpy(capPasienUsername, pasienToDiagnose->Username);
