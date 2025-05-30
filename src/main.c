@@ -371,11 +371,11 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Ngobatin") == 0)
         {
-            ngobatin(&akun, &dokterQueueMap, &obatPenyakitMap, &obatMap, &tabelPenyakit);
+            ngobatin(&akun, &dokterQueueMap, &obatPenyakitMap, &obatMap, &tabelPenyakit, &hospital);
         }
         else if (strcmp(input, "Pulang_dok") == 0)
         {
-            PulangDok(&akun, isLogin, &hospital, &DPP, &tabelObatPenyakit, &tabelAkun);
+            PulangDok(&akun, isLogin, &hospital, &DPP, &tabelObatPenyakit, &tabelAkun, &dokterQueueMap);
         }
         else if (strcmp(input, "Minum_obat") == 0)
         {
