@@ -189,7 +189,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
                     ruang->pasien[ruang->jumlahPasien++] = *nextPasien;
                 }
                 // Dequeue dari antrian diagnosis dokter
-                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueues->doctorQueues), ruang->dokter->Id);
+                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(&(doctorQueue->doctorQueues), ruang->dokter->Id);
                 if (doctorQueue != NULL) {
                     dequeueLinkedListQueue(doctorQueue);
                 }
@@ -197,7 +197,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
             }
         }
     }
-
+}
 
 void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, Obat *urutanObat, int *jumlahUrutan) {
     ObatPenyakit obatSementara[MaxEl];
