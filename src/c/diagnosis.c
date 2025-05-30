@@ -132,16 +132,20 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
     }
 
     Ruangan *ruang_dokter = NULL;
-    for (int i = 0; i < hospital->panjang && ruang_dokter == NULL; i++) {
-        for (int j = 0; j < hospital->lebar && ruang_dokter == NULL; j++) {
+    for (int i = 0; i < hospital->panjang && ruang_dokter == NULL; i++)
+    {
+        for (int j = 0; j < hospital->lebar && ruang_dokter == NULL; j++)
+        {
             Ruangan *ruang = &hospital->grid[i][j];
-            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id) {
+            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id)
+            {
                 ruang_dokter = ruang;
             }
         }
     }
 
-    if (ruang_dokter == NULL || ruang_dokter->jumlahPasien == 0) {
+    if (ruang_dokter == NULL || ruang_dokter->jumlahPasien == 0)
+    {
         printf("Tidak ada pasien di ruangan Anda.\n");
         return;
     }
@@ -153,7 +157,8 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
     strcpy(capPasienUsername, pasienToDiagnose->Username);
     capitalizeCommand(capPasienUsername);
 
-    if (isDiagnosis(pasienToDiagnose)) {
+    if (isDiagnosis(pasienToDiagnose))
+    {
         printf("Pasien %s sudah pernah didiagnosis.\n", capPasienUsername);
         return;
     }
@@ -187,8 +192,15 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
             pasienToDiagnose->KadarKolesterol >= p->KadarKolesterolMin && pasienToDiagnose->KadarKolesterol <= p->KadarKolesterolMax &&
             pasienToDiagnose->Trombosit >= p->TrombositMin && pasienToDiagnose->Trombosit <= p->TrombositMax)
         {
-
             copyString(pasienToDiagnose->RiwayatPenyakit, p->NamaPenyakit);
+            for (int i = 0; i < da->jumlah; i++)
+            {
+                if (da->data[i].Id == pasienToDiagnose->Id)
+                {
+                    strcpy(da->data[i].RiwayatPenyakit, p->NamaPenyakit);
+                }
+            }
+
             char capPenyakit[100];
             strcpy(capPenyakit, p->NamaPenyakit);
             capitalizeCommand(capPenyakit);
