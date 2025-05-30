@@ -31,28 +31,27 @@ void LIHAT_DENAH(Denah *hospital, boolean isLogin)
         return;
     }
 
-    // Hitung lebar total grid termasuk spacing kiri (3 karakter untuk label + 1 border)
-    int grid_width = 4 + (hospital->lebar * 6) - 1; // 4 untuk "   ║" + (6 per kolom) - 1 border terakhir
-    int title_len = strlen("DENAH RUMAH SAKIT NIMONS");
-    int header_width = grid_width > title_len + 4 ? grid_width : title_len + 4;
-    int padding = (header_width - title_len) / 2;
+    int lebar_grid = 4 + (hospital->lebar * 6) - 1; // 4 untuk border kiri dan kanan, 6 untuk setiap sel (3 spasi + 3 karakter)
+    int panjang_judul = strlen("DENAH RUMAH SAKIT NIMONS");
+    int lebar_judul = lebar_grid > panjang_judul + 4 ? lebar_grid : panjang_judul + 4;
+    int spasi = (lebar_judul - panjang_judul) / 2;
 
     printf("\n");
     printf("╔");
-    for (int i = 0; i < header_width; i++)
+    for (int i = 0; i < lebar_judul; i++)
         printf("═");
     printf("╗\n");
 
     printf("║");
-    for (int i = 0; i < padding; i++)
+    for (int i = 0; i < spasi; i++)
         printf(" ");
     printf("DENAH RUMAH SAKIT NIMONS");
-    for (int i = 0; i < header_width - padding - title_len; i++)
+    for (int i = 0; i < lebar_judul - spasi - panjang_judul; i++)
         printf(" ");
     printf("║\n");
 
     printf("╚");
-    for (int i = 0; i < header_width; i++)
+    for (int i = 0; i < lebar_judul; i++)
         printf("═");
     printf("╝\n\n");
 
@@ -60,11 +59,14 @@ void LIHAT_DENAH(Denah *hospital, boolean isLogin)
     printf("     ");
     for (int j = 0; j < hospital->lebar; j++)
     {
-        printf("   %d   ", j + 1);
+        int num = j + 1;
+        if (num < 10)
+            printf("  %d   ", num);
+        else
+            printf(" %d   ", num);
     }
     printf("\n");
 
-    // Grid dengan border ganda
     printf("   ╔");
     for (int j = 0; j < hospital->lebar; j++)
     {
@@ -295,7 +297,11 @@ void PINDAH_DOKTER(Denah *hospital, const char *kodeAsal, const char *kodeTujuan
 
     tujuan->dokter = asal->dokter;
     asal->dokter = NULL;
-    printf("%s berhasil dipindahkan dari ruangan %s ke ruangan %s.\n", tujuan->dokter->Username, kodeAsal, kodeTujuan);
+    char dokterUsername[20];
+    strncpy(dokterUsername, tujuan->dokter->Username, sizeof(dokterUsername) - 1);
+    dokterUsername[sizeof(dokterUsername) - 1] = '\0';
+    capitalizeCommand(dokterUsername);
+    printf("Dr. %s berhasil dipindahkan dari ruangan %s ke ruangan %s.\n", dokterUsername, kodeAsal, kodeTujuan);
 }
 
 void UBAH_DENAH(Denah *hospital, int newRows, int newCols, boolean isLogin, Akun *CurrentUser)
