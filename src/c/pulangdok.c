@@ -14,6 +14,8 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         return;
     }
 
+    printf("Dokter sedang memeriksa keadaanmu...\n\n");
+
     // Cek diagnosis pada dataAkun utama
     if (strlen(CurrentUser->RiwayatPenyakit) == 0 ||
         strcmp(CurrentUser->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0 ||
@@ -89,6 +91,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         return;
     }
 
+    // Cek apakah semua obat sudah diminum
     boolean semuaObatDiminum = true;
     char obatBelumDiminum[1000] = "";
     int obatDiperlukanDitemukan[MaxEl];
@@ -121,69 +124,52 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
 
     if (!semuaObatDiminum)
     {
-        printf("Masih ada obat yang belum kamu habiskan: %s\n", obatBelumDiminum);
-        printf("Minum semuanya dulu yukk!\n");
+        printf("Masih ada obat yang belum kamu habiskan, minum semuanya dulu yukk!\n");
         return;
     }
 
+    // Cek urutan
     boolean urutanBenarFlag = true;
-    int posisiSalahObat = -1;
-
     for (int i = 1; i < jumlahUrutanBenar; i++)
     {
         int posisiSebelumnya = obatDiperlukanDitemukan[i - 1];
         int posisiSekarang = obatDiperlukanDitemukan[i];
-
         if (posisiSekarang < posisiSebelumnya)
         {
             urutanBenarFlag = false;
-            posisiSalahObat = i;
             break;
         }
     }
 
     if (!urutanBenarFlag)
     {
-        printf("Maaf, tapi kamu masih belum bisa pulang!\n");
+        printf("Maaf, tapi kamu masih belum bisa pulang!\n\n");
         printf("Urutan peminuman obat yang diharapkan:\n");
-
         for (int i = 0; i < jumlahUrutanBenar; i++)
         {
             printf("%s", urutanBenar[i].nama);
             if (i < jumlahUrutanBenar - 1)
-            {
                 printf(" -> ");
-            }
         }
-        printf("\n");
-
-        printf("Urutan obat yang kamu minum :\n");
-
+        printf("\n\nUrutan obat yang kamu minum:\n");
         for (int i = 0; i < jumlahUrutanBenar; i++)
         {
             int posisi = obatDiperlukanDitemukan[i];
-            if (i == posisiSalahObat)
-            {
-                printf("**%s** (posisi ke-%d)", urutanBenar[i].nama, posisi + 1);
-            }
+            if (posisi >= 0 && posisi < jumlahDiminum)
+                printf("%s", urutanDiminum[posisi].nama);
             else
-            {
-                printf("%s (posisi ke-%d)", urutanBenar[i].nama, posisi + 1);
-            }
+                printf("-");
             if (i < jumlahUrutanBenar - 1)
-            {
                 printf(" -> ");
-            }
         }
-        printf("\n");
-
-        printf("Silahkan kunjungi dokter untuk meminta penawar yang sesuai!\n");
+        printf("\n\nSilahkan kunjungi dokter untuk meminta penawar yang sesuai !\n");
         return;
     }
 
-    printf("Selamat! Kamu sudah dinyatakan sembuh oleh dokter. Silahkan pulang dan semoga sehat selalu!\n");
+    // Semua valid, reset data pasien
+    printf("Selamat! Kamu sudah dinyatakan sembuh oleh dokter. Silahkan pulang dan semoga sehat selalu!\n\n");
 
-    // Reset akun pasien
+    // Reset data pada CurrentUser dan pada dataAkun utama
     copyString(CurrentUser->RiwayatPenyakit, "");
     CurrentUser->SuhuTubuh = -1;
     CurrentUser->TekananDarahSistolik = -1;
@@ -197,44 +183,65 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     CurrentUser->Trombosit = -1;
     CurrentUser->inventoryObat.jumlah = 0;
 
-    // Hapus pasien dari antrian
+    // Reset juga pada dataAkun utama
+    da->data[idxPasien].SuhuTubuh = -1;
+    da->data[idxPasien].TekananDarahSistolik = -1;
+    da->data[idxPasien].TekananDarahDiastolik = -1;
+    da->data[idxPasien].DetakJantung = -1;
+    da->data[idxPasien].SaturasiOksigen = -1;
+    da->data[idxPasien].KadarGulaDarah = -1;
+    da->data[idxPasien].BeratBadan = -1;
+    da->data[idxPasien].TinggiBadan = -1;
+    da->data[idxPasien].KadarKolesterol = -1;
+    da->data[idxPasien].Trombosit = -1;
+    da->data[idxPasien].inventoryObat.jumlah = 0;
+    copyString(da->data[idxPasien].RiwayatPenyakit, "");
+
+    // Hapus pasien dari ruangan/antrian
     for (int i = 0; i < hospital->panjang; i++)
     {
         for (int j = 0; j < hospital->lebar; j++)
         {
             Ruangan *ruang = &hospital->grid[i][j];
-            if (ruang->dokter != NULL && ruang->dokter->Id == CurrentUser->Id)
+            // Hapus dari ruangan
+            for (int k = 0; k < ruang->jumlahPasien; k++)
             {
-                for (int k = 0; k < ruang->jumlahPasien; k++)
+                if (ruang->pasien[k].Id == CurrentUser->Id)
                 {
-                    if (ruang->pasien[k].Id == CurrentUser->Id)
+                    for (int l = k; l < ruang->jumlahPasien - 1; l++)
                     {
-                        for (int l = k; l < ruang->jumlahPasien - 1; l++)
-                        {
-                            ruang->pasien[l] = ruang->pasien[l + 1];
-                        }
-                        ruang->jumlahPasien--;
-                        break;
+                        ruang->pasien[l] = ruang->pasien[l + 1];
                     }
+                    ruang->jumlahPasien--;
+                    break;
                 }
-                if (ruang->antrian.length > 0)
+            }
+            // Hapus dari antrian
+            for (int k = 0; k < ruang->antrian.length; k++)
+            {
+                if (ruang->antrian.pasien[k]->Id == CurrentUser->Id)
                 {
-                    Akun *nextPasien = ruang->antrian.pasien[0];
-                    // Geser antrian ke kiri
-                    for (int m = 0; m < ruang->antrian.length - 1; m++)
+                    for (int l = k; l < ruang->antrian.length - 1; l++)
                     {
-                        ruang->antrian.pasien[m] = ruang->antrian.pasien[m + 1];
+                        ruang->antrian.pasien[l] = ruang->antrian.pasien[l + 1];
                     }
                     ruang->antrian.length--;
-                    ruang->pasien[ruang->jumlahPasien++] = *nextPasien;
+                    break;
                 }
-                // Dequeue dari antrian diagnosis dokter
-                LinkedListQueue *doctorQueue = mapGetLinkedListQueue(mapDoctorQueue, ruang->dokter->Id);
-                if (doctorQueue != NULL)
+            }
+            // Setelah penghapusan, isi slot kosong dengan pasien dari antrian (FIFO)
+            while (ruang->jumlahPasien < hospital->kapasitasRuang && ruang->antrian.length > 0)
+            {
+                // Ambil pasien terdepan dari antrian
+                Akun *nextPasien = ruang->antrian.pasien[0];
+                // Geser antrian ke kiri
+                for (int l = 0; l < ruang->antrian.length - 1; l++)
                 {
-                    dequeueLinkedListQueue(doctorQueue);
+                    ruang->antrian.pasien[l] = ruang->antrian.pasien[l + 1];
                 }
-                break;
+                ruang->antrian.length--;
+                // Masukkan ke ruangan
+                ruang->pasien[ruang->jumlahPasien++] = *nextPasien;
             }
         }
     }
