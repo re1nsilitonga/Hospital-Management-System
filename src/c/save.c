@@ -142,8 +142,6 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
         for (int j = 0; j < denah.lebar; j++)
         {
             Ruangan r = denah.grid[i][j];
-            snprintf(linebuf, sizeof(linebuf), "[DEBUG] Ruangan[%d][%d]: dokter=%p, dokterId=%d, jumlahPasien=%d", i, j, (void *)r.dokter, r.dokter ? r.dokter->Id : -1, r.jumlahPasien);
-            // ...skip debug print to file...
 
             if (r.dokter == NULL || r.dokter->Id == 0)
             {
@@ -244,7 +242,8 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
             continue;
         int pos = 0;
         pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, "%d", entry->IdPasien);
-        // Salin isi stack tanpa mengubahnya
+
+        // Ambil isi stack ke array, urutan dari top ke bottom
         Stack tempStack;
         CreateEmpty(&tempStack);
         Obat tempArr[100];
@@ -256,13 +255,22 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
             tempArr[count++] = topObat;
             Push(&tempStack, topObat);
         }
+        // Kembalikan stack ke semula
         for (int j = count - 1; j >= 0; j--)
         {
             Push(&entry->Perut, tempArr[j]);
         }
-        for (int j = count - 1; j >= 0; j--)
+
+        // Format: idPasien Top sisanya
+        if (count > 0)
         {
-            pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", tempArr[j].id);
+            // Top
+            pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", tempArr[0].id);
+            // Sisanya (dari atas ke bawah, kecuali top)
+            for (int j = 1; j < count; j++)
+            {
+                pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", tempArr[j].id);
+            }
         }
         lines[lineCount++] = strdup(linebuf);
     }
@@ -272,7 +280,6 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
     if (!f)
     {
         perror("Gagal membuka config.txt");
-        // Free all lines
         for (int i = 0; i < lineCount; i++)
             free(lines[i]);
         return;
@@ -284,7 +291,7 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
             fputc('\n', f);
         free(lines[i]);
     }
-    fclose(f); // <-- PENTING! Pastikan fclose dipanggil
+    fclose(f);
 }
 
 void CopyFile(const char *srcPath, const char *destPath)
