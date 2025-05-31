@@ -288,8 +288,9 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     pos++;
             }
 
-            // Perbaikan: push dari bawah ke atas (0 ke count-1)
-            for (int i = 0; i < count; i++)
+            // Push dari belakang ke depan (count-1 ke 0)
+            // Sehingga stack: yang paling kiri di file (2) jadi top (obat terakhir diminum)
+            for (int i = count - 1; i >= 0; i--)
             {
                 Obat obat;
                 int found = 0;
