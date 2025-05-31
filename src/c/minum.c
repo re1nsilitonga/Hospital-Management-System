@@ -137,8 +137,6 @@ void Penawar(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasien,
         return;
     }
 
-    // Jika pengguna adalah pasien
-    InitPerut(da, DaPerutPasien);
     Obat ObatBuang;
     boolean found = false;
     for (int i = 0; i < DaPerutPasien->jumlah; i++)

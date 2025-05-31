@@ -56,15 +56,19 @@ void SaveUser(const char *folderName, dataAkun akunData)
         return;
     }
 
-    // Tulis header
+    // Tulis header (tidak perlu newline di akhir)
     fprintf(f, "id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;"
                "tekanan_darah_diastolik;detak_jantung;saturasi_oksigen;kadar_gula_darah;"
-               "berat_badan;tinggi_badan;kadar_kolesterol;kadar_kolesterol_ldl;trombosit\n");
+               "berat_badan;tinggi_badan;kadar_kolesterol;trombosit\n");
 
-    // Tulis data
+    int count = 0;
     for (int i = 0; i < akunData.jumlah; i++)
     {
         Akun a = akunData.data[i];
+        if (a.Id == 0)
+            continue;
+        if (count > 0)
+            fprintf(f, "\n");
         fprintf(f, "%d;%s;%s;%s;%s;", a.Id, a.Username, a.Password, a.Role, a.RiwayatPenyakit);
 
         if (a.SuhuTubuh >= 0)
@@ -105,8 +109,9 @@ void SaveUser(const char *folderName, dataAkun akunData)
             fprintf(f, ";");
         if (a.Trombosit >= 0)
             fprintf(f, "%d", a.Trombosit);
-
-        fprintf(f, "\n");
+        else
+            fprintf(f, ";");
+        count++;
     }
 
     fclose(f);
@@ -119,57 +124,56 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
     char filePath[256];
     snprintf(filePath, sizeof(filePath), "%s/config.txt", folderName);
 
-    FILE *f = fopen(filePath, "w");
-    if (!f)
-    {
-        perror("Gagal membuka config.txt");
-        return;
-    }
+    // Gunakan buffer string untuk menampung semua baris, lalu tulis ke file tanpa newline di akhir
+    char *lines[4096];
+    int lineCount = 0;
+    char linebuf[1024];
 
     // Baris 1: Ukuran denah
-    fprintf(f, "%d %d\n", denah.panjang, denah.lebar);
+    snprintf(linebuf, sizeof(linebuf), "%d %d", denah.panjang, denah.lebar);
+    lines[lineCount++] = strdup(linebuf);
 
     // Baris 2: Kapasitas ruangan dan antrian
-    fprintf(f, "%d %d\n", denah.kapasitasRuang, ((denah.panjang == 0 && denah.lebar == 0) ? 0 : denah.grid[0][0].antrian.kapasitas));
+    snprintf(linebuf, sizeof(linebuf), "%d %d", denah.kapasitasRuang, ((denah.panjang == 0 && denah.lebar == 0) ? 0 : denah.grid[0][0].antrian.kapasitas));
+    lines[lineCount++] = strdup(linebuf);
 
     for (int i = 0; i < denah.panjang; i++)
     {
         for (int j = 0; j < denah.lebar; j++)
         {
             Ruangan r = denah.grid[i][j];
+            snprintf(linebuf, sizeof(linebuf), "[DEBUG] Ruangan[%d][%d]: dokter=%p, dokterId=%d, jumlahPasien=%d", i, j, (void *)r.dokter, r.dokter ? r.dokter->Id : -1, r.jumlahPasien);
+            // ...skip debug print to file...
 
-            // Jika tidak ada dokter, tulis "0"
             if (r.dokter == NULL || r.dokter->Id == 0)
             {
-                fprintf(f, "0\n");
+                snprintf(linebuf, sizeof(linebuf), "0");
+                lines[lineCount++] = strdup(linebuf);
                 continue;
             }
 
-            // Tulis ID dokter
-            fprintf(f, "%d", r.dokter->Id);
+            int pos = 0;
+            pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, "%d", r.dokter->Id);
 
-            // Tulis pasien dalam ruangan
             for (int k = 0; k < r.jumlahPasien; k++)
             {
-                fprintf(f, " %d", r.pasien[k].Id);
+                pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", r.pasien[k].Id);
             }
 
-            // Cek antrian pasien
             if (r.antrian.length == 0 && r.jumlahPasien == 0)
             {
-                fprintf(f, " 0");
+                pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " 0");
             }
             else if (r.antrian.length > 0)
             {
-                // Ada antrian, tulis semua ID pasien antrian
                 int idx = r.antrian.head;
                 for (int k = 0; k < r.antrian.length; k++)
                 {
-                    fprintf(f, " %d", r.antrian.pasien[idx]->Id);
+                    pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", r.antrian.pasien[idx]->Id);
                     idx = (idx + 1) % r.antrian.kapasitas;
                 }
             }
-            fprintf(f, "\n");
+            lines[lineCount++] = strdup(linebuf);
         }
     }
 
@@ -183,42 +187,104 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
             jumlah_pasien_inventory++;
         }
     }
+    snprintf(linebuf, sizeof(linebuf), "%d", jumlah_pasien_inventory);
+    lines[lineCount++] = strdup(linebuf);
 
-    fprintf(f, "%d\n", jumlah_pasien_inventory);
-
-    // Tulis pasien id dan list obat id dalam inventory
     for (int i = 0; i < akunData.jumlah; i++)
     {
         Akun *pasien = &akunData.data[i];
         if (pasien->inventoryObat.jumlah > 0)
         {
-            fprintf(f, "%d", pasien->Id);
+            int pos = 0;
+            pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, "%d", pasien->Id);
             for (int j = 0; j < pasien->inventoryObat.jumlah; j++)
             {
-                fprintf(f, " %d", pasien->inventoryObat.data[j].id);
+                pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", pasien->inventoryObat.data[j].id);
             }
-            fprintf(f, "\n");
+            lines[lineCount++] = strdup(linebuf);
         }
     }
 
-    fprintf(f, "%d\n", dataPerut.jumlah);  // Jumlah pasien yang punya isi perut
+    // Hitung jumlah pasien dengan perut tidak kosong dan id valid
+    int jumlah_perut_terisi = 0;
+    for (int i = 0; i < dataPerut.jumlah; i++)
+    {
+        if (IsEmpty(dataPerut.data[i].Perut))
+            continue;
+        int found = 0;
+        for (int j = 0; j < akunData.jumlah; j++)
+        {
+            if (akunData.data[j].Id == dataPerut.data[i].IdPasien && strcmp(akunData.data[j].Role, "pasien") == 0)
+            {
+                found = 1;
+                break;
+            }
+        }
+        if (found)
+            jumlah_perut_terisi++;
+    }
+    snprintf(linebuf, sizeof(linebuf), "%d", jumlah_perut_terisi);
+    lines[lineCount++] = strdup(linebuf);
 
     for (int i = 0; i < dataPerut.jumlah; i++)
     {
         PerutPasien *entry = &dataPerut.data[i];
-        fprintf(f, "%d", entry->IdPasien);
-
+        if (IsEmpty(entry->Perut))
+            continue;
+        int found = 0;
+        for (int j = 0; j < akunData.jumlah; j++)
+        {
+            if (akunData.data[j].Id == entry->IdPasien && strcmp(akunData.data[j].Role, "pasien") == 0)
+            {
+                found = 1;
+                break;
+            }
+        }
+        if (!found)
+            continue;
+        int pos = 0;
+        pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, "%d", entry->IdPasien);
+        // Salin isi stack tanpa mengubahnya
+        Stack tempStack;
+        CreateEmpty(&tempStack);
+        Obat tempArr[100];
+        int count = 0;
         while (!IsEmpty(entry->Perut))
         {
             Obat topObat;
             Pop(&entry->Perut, &topObat);
-            fprintf(f, " %d", topObat.id);
+            tempArr[count++] = topObat;
+            Push(&tempStack, topObat);
         }
-        if(i < dataPerut.jumlah - 1)
-            fprintf(f, "\n");
+        for (int j = count - 1; j >= 0; j--)
+        {
+            Push(&entry->Perut, tempArr[j]);
+        }
+        for (int j = count - 1; j >= 0; j--)
+        {
+            pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", tempArr[j].id);
+        }
+        lines[lineCount++] = strdup(linebuf);
     }
 
-    fclose(f);
+    // Tulis ke file tanpa newline di akhir
+    FILE *f = fopen(filePath, "w");
+    if (!f)
+    {
+        perror("Gagal membuka config.txt");
+        // Free all lines
+        for (int i = 0; i < lineCount; i++)
+            free(lines[i]);
+        return;
+    }
+    for (int i = 0; i < lineCount; i++)
+    {
+        fputs(lines[i], f);
+        if (i < lineCount - 1)
+            fputc('\n', f);
+        free(lines[i]);
+    }
+    fclose(f); // <-- PENTING! Pastikan fclose dipanggil
 }
 
 void CopyFile(const char *srcPath, const char *destPath)

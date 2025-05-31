@@ -288,18 +288,21 @@ void read_config(const char *filename, Denah *hospital, MapAkun *map, dataObat *
                     pos++;
             }
 
-            for (int i = count - 1; i >= 0; i--)
+            // Perbaikan: push dari bawah ke atas (0 ke count-1)
+            for (int i = 0; i < count; i++)
             {
                 Obat obat;
+                int found = 0;
                 for (int j = 0; j < data_obat->jumlah; j++)
                 {
                     if (data_obat->data[j].id == list_obat_id[i])
                     {
                         obat = data_obat->data[j];
+                        found = 1;
                         break;
                     }
                 }
-                if (&obat != NULL)
+                if (found)
                 {
                     Push(&entry->Perut, obat);
                 }

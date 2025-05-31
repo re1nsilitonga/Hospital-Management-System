@@ -140,31 +140,35 @@ int main(int argc, char *argv[])
 
     // Template message sistem hospital setelah ASCII art
     printf("\n");
-    printf("================== Selamat datang di Sistem Informasi Rumah Sakit ==================\n");
-    printf("================ Silakan masukkan perintah berikut sesuai kebutuhan ================\n");
-    printf("- Login                                 : Untuk masuk ke akun Anda\n");
-    printf("- Logout                                : Untuk keluar dari akun Anda\n");
-    printf("- Register                              : Untuk membuat akun baru\n");
-    printf("- Help                                  : Menampilkan bantuan perintah\n");
-    printf("- Lupa_password                         : Untuk reset password akun\n");
-    printf("- Lihat_denah                           : Melihat denah rumah sakit\n");
-    printf("- Lihat_ruangan <kode>                  : Melihat detail ruangan berdasarkan kode\n");
-    printf("- Ubah_denah <rows> <cols>              : Mengubah ukuran denah rumah sakit\n");
-    printf("- Pindah_dokter <kodeAsal> <kodeTujuan> : Memindahkan dokter antar ruangan\n");
-    printf("- Tambah_dokter                         : Menambahkan dokter baru\n");
-    printf("- Assign_dokter                         : Menugaskan dokter ke ruangan\n");
-    printf("- Lihat_semua_antrian                   : Melihat antrian pasien\n");
-    printf("- Antrian                               : Melihat status antrian Anda\n");
-    printf("- Lihat_user                            : Melihat daftar akun user\n");
-    printf("- Cari_user                             : Mencari akun user berdasarkan ID\n");
-    printf("- Daftar_checkup                        : Melakukan pendaftaran check-up\n");
-    printf("- Diagnosis                             : Melakukan diagnosis pasien\n");
-    printf("- Ngobatin                              : Melakukan proses pengobatan pasien\n");
-    printf("- Minum_obat                            : Meminum obat di inventory\n");
-    printf("- Penawar                               : Mengeluarkan kembali obat di perut ke inventory\n");
-    printf("- Pulang_dok                            : Proses pulang pasien dari rumah sakit\n");
-    printf("- Save                                  : Menyimpan data ke folder\n");
-    printf("- Exit                                  : Keluar dari aplikasi\n\n");
+    printf("=====================================================================================\n");
+    printf("                     Selamat Datang di Sistem Informasi Rumah Sakit                 \n");
+    printf("=====================================================================================\n");
+    printf(" Silakan masukkan perintah berikut sesuai kebutuhan:\n");
+    printf(" -----------------------------------------------------------------------------------\n");
+    printf(" - Login                                 : Untuk masuk ke akun Anda\n");
+    printf(" - Logout                                : Untuk keluar dari akun Anda\n");
+    printf(" - Register                              : Untuk membuat akun baru\n");
+    printf(" - Help                                  : Menampilkan bantuan perintah\n");
+    printf(" - Lupa_password                         : Untuk reset password akun\n");
+    printf(" - Lihat_denah                           : Melihat denah rumah sakit\n");
+    printf(" - Lihat_ruangan <kode>                  : Melihat detail ruangan berdasarkan kode\n");
+    printf(" - Ubah_denah <rows> <cols>              : Mengubah ukuran denah rumah sakit\n");
+    printf(" - Pindah_dokter <kodeAsal> <kodeTujuan> : Memindahkan dokter antar ruangan\n");
+    printf(" - Tambah_dokter                         : Menambahkan dokter baru\n");
+    printf(" - Assign_dokter                         : Menugaskan dokter ke ruangan\n");
+    printf(" - Lihat_semua_antrian                   : Melihat antrian pasien\n");
+    printf(" - Antrian                               : Melihat status antrian Anda\n");
+    printf(" - Lihat_user                            : Melihat daftar akun user\n");
+    printf(" - Cari_user                             : Mencari akun user berdasarkan ID\n");
+    printf(" - Daftar_checkup                        : Melakukan pendaftaran check-up\n");
+    printf(" - Diagnosis                             : Melakukan diagnosis pasien\n");
+    printf(" - Ngobatin                              : Melakukan proses pengobatan pasien\n");
+    printf(" - Minum_obat                            : Meminum obat di inventory\n");
+    printf(" - Penawar                               : Mengeluarkan kembali obat di perut ke inventory\n");
+    printf(" - Pulang_dok                            : Proses pulang pasien dari rumah sakit\n");
+    printf(" - Save                                  : Menyimpan data ke folder\n");
+    printf(" - Exit                                  : Keluar dari aplikasi\n");
+    printf("=====================================================================================\n\n");
 
     // Load data akun, penyakit, obat, obatpenyakit lalu masukkan ke map dan denah
     if (!loadData(&tabelAkun, folder, &akunMap, &hospital, &tabelPenyakit, &penyakitMap, &tabelObat, &obatMap, &tabelObatPenyakit, &obatPenyakitMap, &DPP, &dokterQueueMap))
@@ -178,8 +182,7 @@ int main(int argc, char *argv[])
     }
 
     boolean isLogin = false;
-    Akun akun;
-    initAkun(&akun);
+    Akun *akun = NULL; // Ubah jadi pointer
 
     // Menu utama
     for (;;)
@@ -195,11 +198,52 @@ int main(int argc, char *argv[])
 
         if (strcmp(input, "Login") == 0)
         {
-            login(&tabelAkun, &akun, &isLogin);
+            // Proses login, dapatkan pointer ke dataAkun.data[i]
+            char inputUsername[50], inputPassword[50];
+            printf("=== Login ===\n");
+            printf("Username: ");
+            scanf("%s", inputUsername);
+            stripNewline(inputUsername);
+            printf("Password: ");
+            scanf("%s", inputPassword);
+            while (getchar() != '\n' && !feof(stdin))
+                ;
+
+            int found = 0;
+            for (int i = 0; i < tabelAkun.jumlah; i++)
+            {
+                if (strcmp(tabelAkun.data[i].Username, inputUsername) == 0)
+                {
+                    found = 1;
+                    if (strcmp(tabelAkun.data[i].Password, inputPassword) == 0)
+                    {
+                        isLogin = true;
+                        akun = &tabelAkun.data[i];
+                        char capUsername[50];
+                        strcpy(capUsername, akun->Username);
+                        capitalizeCommand(capUsername);
+                        printf("Login berhasil! Halo, %s (%s)!\n", capUsername, akun->Role);
+                    }
+                    else
+                    {
+                        char capUsername[50];
+                        strcpy(capUsername, tabelAkun.data[i].Username);
+                        capitalizeCommand(capUsername);
+                        printf("Password salah untuk pengguna %s!\n", capUsername);
+                    }
+                    break;
+                }
+            }
+            if (!found)
+            {
+                printf("Username tidak ditemukan!\n");
+            }
         }
         else if (strcmp(input, "Logout") == 0)
         {
-            logout(&akun, &isLogin);
+            akun = NULL;
+            isLogin = false;
+            printf("Logout berhasil! Sampai jumpa!\n");
         }
         else if (strcmp(input, "Register") == 0)
         {
@@ -207,11 +251,11 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Help") == 0)
         {
-            help(&akun, &isLogin);
+            help(akun, &isLogin);
         }
         else if (strcmp(input, "Lupa_password") == 0)
         {
-            forgotPassword(&tabelAkun, &akun, &isLogin);
+            forgotPassword(&tabelAkun, akun, &isLogin);
         }
         else if (strcmp(input, "Lihat_denah") == 0)
         {
@@ -275,7 +319,7 @@ int main(int argc, char *argv[])
 
             if (newRows > 0 && newCols > 0)
             {
-                UBAH_DENAH(&hospital, newRows, newCols, isLogin, &akun);
+                UBAH_DENAH(&hospital, newRows, newCols, isLogin, akun);
             }
             else
             {
@@ -320,7 +364,7 @@ int main(int argc, char *argv[])
 
             if (kodeAsal[0] != '\0' && kodeTujuan[0] != '\0')
             {
-                PINDAH_DOKTER(&hospital, kodeAsal, kodeTujuan, isLogin, &akun);
+                PINDAH_DOKTER(&hospital, kodeAsal, kodeTujuan, isLogin, akun);
             }
             else
             {
@@ -329,11 +373,11 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Tambah_dokter") == 0)
         {
-            TambahDokter(&tabelAkun, &akunMap, &akun, isLogin);
+            TambahDokter(&tabelAkun, &akunMap, akun, isLogin);
         }
         else if (strcmp(input, "Assign_dokter") == 0)
         {
-            AssignDokter(&hospital, &tabelAkun, &akun, isLogin);
+            AssignDokter(&hospital, &tabelAkun, akun, isLogin);
         }
         else if (strcmp(input, "Cari_user") == 0)
         {
@@ -344,58 +388,58 @@ int main(int argc, char *argv[])
                 insertLastAkun(&tempDataAkun, tabelAkun.data[i]);
             }
             sortID(&tempDataAkun, true);
-            cariUser(&tempDataAkun, &akun, isLogin);
+            cariUser(&tempDataAkun, akun, isLogin);
         }
         else if (strcmp(input, "Cari_pasien") == 0)
         {
-            cariPasien(&tabelAkun, &akun, isLogin);
+            cariPasien(&tabelAkun, akun, isLogin);
         }
         else if (strcmp(input, "Cari_dokter") == 0)
         {
-            cariDokter(&tabelAkun, &akun, isLogin);
+            cariDokter(&tabelAkun, akun, isLogin);
         }
         else if (strcmp(input, "Lihat_semua_antrian") == 0)
         {
-            LIHAT_ANTRIAN(&hospital, &akun, isLogin);
+            LIHAT_ANTRIAN(&hospital, akun, isLogin);
         }
         else if (strcmp(input, "Antrian") == 0)
         {
-            antrianSaya(&hospital, &akun, isLogin);
+            antrianSaya(&hospital, akun, isLogin);
         }
         else if (strcmp(input, "Lihat_user") == 0)
         {
-            LihatUser(&tabelAkun, &akun, isLogin);
+            LihatUser(&tabelAkun, akun, isLogin);
         }
         else if (strcmp(input, "Lihat_pasien") == 0)
         {
-            LihatPasien(&tabelAkun, &akun, isLogin);
+            LihatPasien(&tabelAkun, akun, isLogin);
         }
         else if (strcmp(input, "Lihat_dokter") == 0)
         {
-            LihatDokter(&tabelAkun, &akun, isLogin);
+            LihatDokter(&tabelAkun, akun, isLogin);
         }
         else if (strcmp(input, "Diagnosis") == 0)
         {
-            diagnosis(&tabelAkun, &tabelPenyakit, &akunMap, &akun, &hospital, &dokterQueueMap);
+            diagnosis(&tabelAkun, &tabelPenyakit, &akunMap, akun, &hospital, &dokterQueueMap);
         }
         else if (strcmp(input, "Ngobatin") == 0)
         {
-            ngobatin(&akun, &dokterQueueMap, &obatPenyakitMap, &obatMap, &tabelPenyakit, &hospital);
+            ngobatin(akun, &dokterQueueMap, &obatPenyakitMap, &obatMap, &tabelPenyakit, &hospital);
         }
         else if (strcmp(input, "Pulang_dok") == 0)
         {
-            PulangDok(&akun, isLogin, &hospital, &DPP, &obatPenyakitMap, &obatMap, &tabelPenyakit, &tabelAkun, &linkedListQueueMap);
+            PulangDok(akun, isLogin, &hospital, &DPP, &obatPenyakitMap, &obatMap, &tabelPenyakit, &tabelAkun, &linkedListQueueMap);
         }
         else if (strcmp(input, "Minum_obat") == 0)
         {
-            MinumObat(&akun, isLogin, &DPP, &tabelAkun);
+            MinumObat(akun, isLogin, &DPP, &tabelAkun);
         }
         else if (strcmp(input, "Daftar_checkup") == 0)
         {
             Akun *real_pasien = NULL;
             for (int i = 0; i < tabelAkun.jumlah; i++)
             {
-                if (tabelAkun.data[i].Id == akun.Id)
+                if (tabelAkun.data[i].Id == akun->Id)
                 {
                     real_pasien = &tabelAkun.data[i];
                     break;
@@ -412,7 +456,7 @@ int main(int argc, char *argv[])
         }
         else if (strcmp(input, "Penawar") == 0)
         {
-            Penawar(&akun, isLogin, &DPP, &tabelAkun);
+            Penawar(akun, isLogin, &DPP, &tabelAkun);
         }
         else if (strcmp(input, "Exit") == 0)
         {
