@@ -54,59 +54,123 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
     strcpy(capPasienUsername, pasien->Username);
     capitalizeCommand(capPasienUsername);
 
-    if (!isDiagnosis(pasien))
+    // Cari semua obat yang harus diberikan untuk penyakit ini
+    int idPenyakitPasien = -1;
+    for (int k = 0; k < dataPenyakit->jumlah; k++)
     {
-        printf("Pasien %s belum memiliki diagnosis yang valid.\n", capPasienUsername);
+        if (strcmp(dataPenyakit->data[k].NamaPenyakit, pasien->RiwayatPenyakit) == 0)
+        {
+            idPenyakitPasien = dataPenyakit->data[k].Id;
+            break;
+        }
+    }
+
+    // Cari semua obat yang harus diberikan untuk penyakit ini
+    idPenyakitPasien = -1;
+    for (int k = 0; k < dataPenyakit->jumlah; k++)
+    {
+        if (strcmp(dataPenyakit->data[k].NamaPenyakit, pasien->RiwayatPenyakit) == 0)
+        {
+            idPenyakitPasien = dataPenyakit->data[k].Id;
+            break;
+        }
+    }
+
+    // Cek apakah pasien sudah pernah diberikan obat untuk diagnosis ini
+    boolean sudahDiberiObat = false;
+    for (int i = 0; i < real_pasien->inventoryObat.jumlah; i++)
+    {
+        for (int j = 0; j < mapObatPenyakit->capacity; j++)
+        {
+            if (mapObatPenyakit->data[j].occupied)
+            {
+                ObatPenyakit *relasi = mapObatPenyakit->data[j].value;
+                if (relasi->penyakit.Id == idPenyakitPasien &&
+                    real_pasien->inventoryObat.data[i].id == relasi->obat.id)
+                {
+                    sudahDiberiObat = true;
+                    break;
+                }
+            }
+        }
+        if (sudahDiberiObat)
+            break;
+    }
+
+    if (sudahDiberiObat)
+    {
+        printf("Pasien %s sudah pernah diberikan obat.\n", capPasienUsername);
         return;
     }
 
-    char capDiagnosis[100];
-    strcpy(capDiagnosis, pasien->RiwayatPenyakit);
-    capitalizeCommand(capDiagnosis);
+    // KASUS: Pasien tidak memiliki penyakit dan belum di diagnosis
+    if (strlen(pasien->RiwayatPenyakit) == 0 || strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0)
+    {
+        printf("Pasien belum di diagnosis!\n");
+        return;
+    }
 
-    printf("Memberikan obat kepada pasien %s dengan diagnosis: %s\n", capPasienUsername, capDiagnosis);
+    // KASUS: Pasien tidak memiliki penyakit (sudah di-diagnosis, tapi hasilnya "Tidak ada diagnosis (file penyakit.csv tidak ditemukan)")
+    if (strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis (file penyakit.csv tidak ditemukan)") == 0)
+    {
+        printf("Pasien tidak memiliki penyakit!\n");
+        return;
+    }
 
-    boolean found = false;
+    // KASUS: Pasien memiliki penyakit
+    printf("%s terdiagnosa penyakit %s\n", capPasienUsername, pasien->RiwayatPenyakit);
+
+    // Kumpulkan semua obat yang harus diberikan (urutkan berdasarkan urutan_minum)
+    typedef struct
+    {
+        Obat obat;
+        int urutan_minum;
+    } ObatUrut;
+    ObatUrut daftarObat[32];
+    int jumlahObat = 0;
 
     for (int i = 0; i < mapObatPenyakit->capacity; i++)
     {
         if (mapObatPenyakit->data[i].occupied)
         {
             ObatPenyakit *relasi = mapObatPenyakit->data[i].value;
-            int idPenyakitPasien = -1;
-            for (int j = 0; j < dataPenyakit->jumlah; j++)
-            {
-                char capNamaPenyakit[100];
-                strcpy(capNamaPenyakit, dataPenyakit->data[j].NamaPenyakit);
-                capitalizeCommand(capNamaPenyakit);
-                if (stringEquals(capNamaPenyakit, capDiagnosis))
-                {
-                    idPenyakitPasien = dataPenyakit->data[j].Id;
-                    break;
-                }
-            }
             if (relasi->penyakit.Id == idPenyakitPasien)
             {
                 Obat *obat = mapGetObat(mapObat, relasi->obat.id);
                 if (obat != NULL)
                 {
-                    insertLastObat(&real_pasien->inventoryObat, *obat); // Tambahkan ke inventory pasien asli
-                    char capObatNama[100];
-                    strcpy(capObatNama, obat->nama);
-                    capitalizeCommand(capObatNama);
-                    printf("Obat %s diberikan.\n", capObatNama);
-                    found = true;
+                    daftarObat[jumlahObat].obat = *obat;
+                    daftarObat[jumlahObat].urutan_minum = relasi->urutan_minum;
+                    jumlahObat++;
                 }
             }
         }
     }
 
-    if (!found)
+    // Urutkan berdasarkan urutan_minum
+    for (int i = 0; i < jumlahObat - 1; i++)
     {
-        printf("Tidak ditemukan obat yang sesuai untuk penyakit %s.\n", capDiagnosis);
+        for (int j = 0; j < jumlahObat - i - 1; j++)
+        {
+            if (daftarObat[j].urutan_minum > daftarObat[j + 1].urutan_minum)
+            {
+                ObatUrut temp = daftarObat[j];
+                daftarObat[j] = daftarObat[j + 1];
+                daftarObat[j + 1] = temp;
+            }
+        }
     }
-    else
+
+    if (jumlahObat == 0)
     {
-        printf("Pemberian obat selesai.\n");
+        printf("Tidak ditemukan obat yang sesuai untuk penyakit %s.\n", pasien->RiwayatPenyakit);
+        return;
+    }
+
+    printf("Obat yang diberikan:\n");
+    for (int i = 0; i < jumlahObat; i++)
+    {
+        insertLastObat(&real_pasien->inventoryObat, daftarObat[i].obat);
+        printf("%d. %s\n", i + 1, daftarObat[i].obat.nama);
     }
 }
