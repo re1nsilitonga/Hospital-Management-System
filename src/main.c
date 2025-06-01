@@ -158,6 +158,8 @@ int main(int argc, char *argv[])
     printf(" - Assign_dokter                         : Menugaskan dokter ke ruangan\n");
     printf(" - Lihat_semua_antrian                   : Melihat antrian pasien\n");
     printf(" - Antrian                               : Melihat status antrian Anda\n");
+    printf(" - Cancel_antrian                        : Membatalkan antrian check-up\n");
+    printf(" - Skip_antrian                          : Maju ke depan antrian check-up\n");
     printf(" - Lihat_user                            : Melihat daftar akun user\n");
     printf(" - Cari_user                             : Mencari akun user berdasarkan ID\n");
     printf(" - Daftar_checkup                        : Melakukan pendaftaran check-up\n");
