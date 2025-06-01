@@ -263,7 +263,6 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     CurrentUser->Trombosit = -1;
     CurrentUser->inventoryObat.jumlah = 0;
 
-    // Reset juga pada dataAkun utama
     da->data[idxPasien].SuhuTubuh = -1;
     da->data[idxPasien].TekananDarahSistolik = -1;
     da->data[idxPasien].TekananDarahDiastolik = -1;
@@ -276,6 +275,31 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     da->data[idxPasien].Trombosit = -1;
     da->data[idxPasien].inventoryObat.jumlah = 0;
     copyString(da->data[idxPasien].RiwayatPenyakit, "");
+
+    // Reset data perut pasien (hapus stack perut dan entry perut pasien)
+    int idxPerutHapus = -1;
+    for (int i = 0; i < DaPerutPasien->jumlah; i++)
+    {
+        if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id)
+        {
+            idxPerutHapus = i;
+            break;
+        }
+    }
+    if (idxPerutHapus != -1)
+    {
+        // Hapus stack perut
+        CreateEmpty(&(DaPerutPasien->data[idxPerutHapus].Perut));
+        // Hapus entry perut pasien dari array
+        for (int j = idxPerutHapus; j < DaPerutPasien->jumlah - 1; j++)
+        {
+            DaPerutPasien->data[j] = DaPerutPasien->data[j + 1];
+        }
+        DaPerutPasien->jumlah--;
+    }
+
+    // Reset data akun: hanya id, username, password, role yang dipertahankan
+    // (sudah dilakukan di atas, field lain sudah -1 atau kosong)
 
     // Hapus pasien dari ruangan/antrian
     for (int i = 0; i < hospital->panjang; i++)

@@ -168,9 +168,28 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
     }
 
     printf("Obat yang diberikan:\n");
+    int obatDiberikan = 0;
     for (int i = 0; i < jumlahObat; i++)
     {
-        insertLastObat(&real_pasien->inventoryObat, daftarObat[i].obat);
-        printf("%d. %s\n", i + 1, daftarObat[i].obat.nama);
+        // Cek apakah obat sudah ada di inventory pasien
+        boolean sudahAda = false;
+        for (int j = 0; j < real_pasien->inventoryObat.jumlah; j++)
+        {
+            if (real_pasien->inventoryObat.data[j].id == daftarObat[i].obat.id)
+            {
+                sudahAda = true;
+                break;
+            }
+        }
+        if (!sudahAda)
+        {
+            insertLastObat(&real_pasien->inventoryObat, daftarObat[i].obat);
+            printf("%d. %s\n", obatDiberikan + 1, daftarObat[i].obat.nama);
+            obatDiberikan++;
+        }
+    }
+    if (obatDiberikan == 0)
+    {
+        printf("Semua obat sudah ada di inventory pasien.\n");
     }
 }
