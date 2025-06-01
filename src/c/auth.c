@@ -1,6 +1,15 @@
+/*
+ * auth.c
+ *
+ * Implementasi fungsi-fungsi otentikasi dan manajemen akun user pada sistem rumah sakit.
+ *
+ * Penulis: Tim IF1210 Tubes 2025
+ * Copyright (c) 2025 IF1210 K01
+ */
+
 #include "auth.h"
 
-// Mengubah char terakhir dari suatu baris yang adalah '\n' menjadi '\0'
+// Menghapus karakter newline di akhir string input.
 void stripNewline(char *input)
 {
     size_t len = strlen(input);
@@ -10,17 +19,22 @@ void stripNewline(char *input)
     }
 }
 
-// Mengabaikan char '\n'
+// Mengabaikan karakter '\n' pada input buffer.
 void flushInput()
 {
     while (getchar() != '\n' && !feof(stdin))
         ;
 }
 
-// Prosedur melakukan login
+/*
+ * login
+ * -----
+ * Melakukan proses login user dengan validasi username dan password.
+ * Jika berhasil, data user aktif akan diisi.
+ */
 void login(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
 {
-    // Pengecekan variabel isLogin sebagai indikator login pengguna
+    // Sudah login atau belum
     if (*isLogin)
     {
         printf("Tidak bisa login karena anda sudah login!\n");
@@ -43,11 +57,11 @@ void login(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
     for (int i = 0; i < da->jumlah; i++)
     {
         // validasi input username terhadap username terdaftar
-        if (strcmp(da->data[i].Username, inputUsername) == 0) // Username sesuai
+        if (strcmp(da->data[i].Username, inputUsername) == 0)
         {
             usernameFound = true;
-            // Username sesuai maka lanjut validasi password
-            if (strcmp(da->data[i].Password, inputPassword) == 0) // Password sesuai
+            // Jika sername sesuai maka lanjut validasi password
+            if (strcmp(da->data[i].Password, inputPassword) == 0)
             {
                 *isLogin = 1;
                 *CurrentUser =
@@ -59,7 +73,7 @@ void login(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
                        capUsername, CurrentUser->Role);
                 return;
             }
-            else // Password tidak sesuai
+            else
             {
                 char capUsername[50];
                 strcpy(capUsername, da->data[i].Username);
@@ -71,17 +85,21 @@ void login(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
         }
     }
 
-    if (!usernameFound) // Username tidak sesuai
+    if (!usernameFound)
     {
         printf("Username tidak ditemukan!\n");
     }
 }
 
-// Prosedur log out
+/*
+ * logout
+ * ----__
+ * Melakukan proses logout user aktif.
+ */
 void logout(Akun *CurrentUser, boolean *isLogin)
 {
     // Validasi apakah pengguna sudah log in
-    if (*isLogin == false) // Pengguna belum log in
+    if (*isLogin == false)
     {
         printf("Anda belom login!\n");
         return;
@@ -94,7 +112,11 @@ void logout(Akun *CurrentUser, boolean *isLogin)
     printf("Logout berhasil! Sampai jumpa!\n");
 }
 
-// Prosedur menambahkan account ke akhir array
+/*
+ * registerAccount
+ * --------------
+ * Menambahkan akun baru ke data akun dan map akun.
+ */
 void registerAccount(dataAkun *da, MapAkun *akunMap, Akun *akun)
 {
     insertLastAkun(da, *akun);
@@ -104,8 +126,7 @@ void registerAccount(dataAkun *da, MapAkun *akunMap, Akun *akun)
 // Fungsi mengubah char kapital menjadi char kecil
 char toLower(char c)
 {
-    // Berdasarkan ASCII
-    if (c >= 'A' && c <= 'Z') // Jika ada kapital
+    if (c >= 'A' && c <= 'Z')
     {
         return c + ('a' - 'A');
     }
@@ -127,12 +148,16 @@ int containsNumber(const char *str)
     for (int i = 0; str[i] != '\0'; ++i)
     {
         if (str[i] >= '0' && str[i] <= '9')
-            return 1; // Jika ada angka
+            return 1;
     }
-    return 0; // Jika tidak ada angka
+    return 0;
 }
 
-// Prosedur register akun untuk pasien
+/*
+ * regist
+ * ----__
+ * Melakukan proses registrasi akun baru untuk pasien.
+ */
 void regist(dataAkun *da, MapAkun *akunMap, boolean isLogin)
 {
     // Jika pengguna sudah login maka tidak bisa register
@@ -205,7 +230,11 @@ void regist(dataAkun *da, MapAkun *akunMap, boolean isLogin)
     freeSet(&st);
 }
 
-// Prosedur penambahan akun dokter (hanya bisa diakses manager)
+/*
+ * TambahDokter
+ * ------------
+ * Menambahkan akun dokter baru (hanya dapat diakses oleh manager).
+ */
 void TambahDokter(dataAkun *da, MapAkun *akunMap, Akun *CurrentUser, boolean isLogin)
 {
     // Jika pengguna belum login maka tidak bisa akses
@@ -316,7 +345,7 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
         if (strcmp(da->data[i].Username, username) == 0 && strcmp(da->data[i].Role, "dokter") == 0)
         {
             ID = da->data[i].Id;
-            isDokterValid = true; // Tepat maka jadi true
+            isDokterValid = true;
             break;
         }
     }
@@ -346,8 +375,8 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
         for (int j = 0; j < hospital->lebar; j++)
         {
             if (hospital->grid[i][j].dokter != NULL && strcmp(hospital->grid[i][j].dokter->Username, username) == 0)
-            {                                                    // Jika username dokter input dapat ditemukan
-                sprintf(CurrentRuangan, "%c%d", 'A' + i, j + 1); // Maka sudah di assign di ruangan bersangkutan
+            {
+                sprintf(CurrentRuangan, "%c%d", 'A' + i, j + 1);
                 dokterSudahDiassign = true;
                 break;
             }
@@ -360,8 +389,8 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
     boolean ruanganSudahTerisi = ((hospital->grid[baris][kolom].dokter != NULL) && (strlen(hospital->grid[baris][kolom].dokter->Username) > 0)); // Ada dokter
     char *CurrentDokter = (hospital->grid[baris][kolom].dokter != NULL) ? hospital->grid[baris][kolom].dokter->Username : "(kosong)";
 
-    if (dokterSudahDiassign && ruanganSudahTerisi)
-    { // Dokter input sudah diassign dan ruangan input sudah ada dokter lain
+    if (dokterSudahDiassign && ruanganSudahTerisi) // Dokter input sudah diassign dan ruangan input sudah ada dokter lain
+    {
         char capUsername[100], capCurrentDokter[100];
         strcpy(capUsername, username);
         strcpy(capCurrentDokter, CurrentDokter);
@@ -370,15 +399,15 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
         printf("Dokter %s sudah menempati ruangan %s!\n", capUsername, CurrentRuangan);
         printf("Ruangan %s juga sudah ditempati dokter %s!\n", ruangan, capCurrentDokter);
     }
-    else if (dokterSudahDiassign)
-    { // Dokter input sudah diassign tapi ruangan input kosong
+    else if (dokterSudahDiassign) // Dokter input sudah diassign tapi ruangan input kosong
+    {
         char capUsername[100];
         strcpy(capUsername, username);
         capitalizeCommand(capUsername);
         printf("Dokter %s sudah diassign ke ruangan %s!\n", capUsername, CurrentRuangan);
     }
-    else if (ruanganSudahTerisi)
-    { // Ruangan input terisi tapi dokter input belum diassign
+    else if (ruanganSudahTerisi) // Ruangan input terisi tapi dokter input belum diassign
+    {
         char capCurrentDokter[100], capUsername[100];
         strcpy(capCurrentDokter, CurrentDokter);
         strcpy(capUsername, username);
@@ -387,8 +416,8 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
         printf("Dokter %s sudah menempati ruangan %s!\n", capCurrentDokter, ruangan);
         printf("Silakan cari ruangan lain untuk dokter %s.\n", capUsername);
     }
-    else
-    { // Ruangan input kosong dan dokter input belum diassign
+    else // Ruangan input kosong dan dokter input belum diassign
+    {
         if (hospital->grid[baris][kolom].dokter == NULL)
         {
             hospital->grid[baris][kolom].dokter = malloc(sizeof(Akun));
@@ -403,7 +432,11 @@ void AssignDokter(Denah *hospital, dataAkun *da, Akun *CurrentUser, boolean isLo
     }
 }
 
-// Prosedur menampilkan daftar command yang dapat diakses pengguna berdasarkan role
+/*
+ * help
+ * ----
+ * Menampilkan daftar command yang dapat diakses user sesuai role.
+ */
 void help(Akun *akun, boolean *isLogin)
 {
     // Validasi isLogin
@@ -431,6 +464,8 @@ void help(Akun *akun, boolean *isLogin)
             printf("LIHAT_RUANGAN <kode> : Melihat detail ruangan berdasarkan kode\n");
             printf("DIAGNOSIS            : Melakukan diagnosis pasien\n");
             printf("NGOBATIN             : Melakukan proses pengobatan pasien\n");
+            printf("SAVE                 : Menyimpan data ke folder\n");
+            printf("EXIT                 : Keluar dari aplikasi\n");
             printf("LOGOUT               : Keluar dari akun yang sedang digunakan\n");
         }
         else if (strcmp(akun->Role, "manager") == 0) // Role manager
@@ -447,6 +482,8 @@ void help(Akun *akun, boolean *isLogin)
             printf("LIHAT_SEMUA_ANTRIAN                   : Melihat antrian pasien\n");
             printf("LIHAT_USER                            : Melihat daftar akun user\n");
             printf("CARI_USER                             : Mencari akun user berdasarkan ID\n");
+            printf("SAVE                                  : Menyimpan data ke folder\n");
+            printf("EXIT                                  : Keluar dari aplikasi\n");
             printf("LOGOUT                                : Keluar dari akun yang sedang digunakan\n");
         }
         else // Role pasien
@@ -461,6 +498,10 @@ void help(Akun *akun, boolean *isLogin)
             printf("MINUM_OBAT           : Meminum obat di inventory\n");
             printf("PENAWAR              : Mengeluarkan kembali obat di perut ke inventory\n");
             printf("PULANG_DOK           : Proses pulang pasien dari rumah sakit\n");
+            printf("CANCEL_ANTRIAN       : Membatalkan antrian check-up\n");
+            printf("SKIP_ANTRIAN         : Maju ke depan antrian check-up\n");
+            printf("SAVE                 : Menyimpan data ke folder\n");
+            printf("EXIT                 : Keluar dari aplikasi\n");
             printf("LOGOUT               : Keluar dari akun yang sedang digunakan\n");
         }
     }
@@ -469,6 +510,11 @@ void help(Akun *akun, boolean *isLogin)
     printf("Jangan lupa untuk memasukkan input yang valid\n");
 }
 
+/*
+ * forgotPassword
+ * --------------
+ * Proses reset password dengan validasi kode unik.
+ */
 void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
 {
     if (*isLogin)
@@ -486,7 +532,7 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
     scanf("%99s", username);
     flushInput();
 
-    // Generate kode unik using Run-Length Encoding
+    // Generate kode unik pake Run-Length Encoding
     int len = strlen(username);
     int index = 0;
     for (int i = 0; i < len; i++)
@@ -533,24 +579,23 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
         return;
     }
 
-    // Find user in database
+    // Cari username di dataAkun
     for (int i = 0; i < da->jumlah; i++)
     {
         if (strcmp(da->data[i].Username, username) == 0)
         {
-            // Determine user role for proper greeting
-            const char *rolePrefix;
+            const char *roleDia;
             if (strcmp(da->data[i].Role, "dokter") == 0)
             {
-                rolePrefix = "Dokter";
+                roleDia = "Dokter";
             }
             else if (strcmp(da->data[i].Role, "manager") == 0)
             {
-                rolePrefix = "Manager";
+                roleDia = "Manager";
             }
             else
             {
-                rolePrefix = "Pasien";
+                roleDia = "Pasien";
             }
 
             char capUsername[100];
@@ -558,9 +603,8 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
             capitalizeCommand(capUsername);
 
             printf("\nHalo %s %s, silakan daftarkan ulang password anda!\n",
-                   rolePrefix, capUsername);
+                   roleDia, capUsername);
 
-            // Get new password
             printf("Password Baru: ");
             scanf("%99s", password);
             flushInput();

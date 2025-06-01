@@ -118,9 +118,9 @@ boolean isDiagnosis(Akun *pasien)
     if (pasien == NULL)
         return false;
 
+    // Diagnosis valid jika RiwayatPenyakit tidak kosong dan bukan "Tidak ada diagnosis yang cocok"
     return strlen(pasien->RiwayatPenyakit) > 0 &&
-           strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") != 0 &&
-           strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis (file penyakit.csv tidak ditemukan)") != 0;
+           strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") != 0;
 }
 
 void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues)
@@ -213,6 +213,6 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
     if (!found_diagnosis)
     {
         copyString(pasienToDiagnose->RiwayatPenyakit, "Tidak ada diagnosis yang cocok");
-        printf("%s tidak terdiagnosis penyakit yang cocok dengan data yang ada.\n", capPasienUsername);
+        printf("%s tidak terdiagnosa penyakit apapun.\n", capPasienUsername);
     }
 }

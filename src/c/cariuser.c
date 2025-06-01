@@ -26,7 +26,7 @@ int binarySearchID(dataAkun *da, int targetId)
             high = mid - 1;
         }
     }
-    return -1; // Not found
+    return -1;
 }
 
 void printCariUserTableHeading()
@@ -112,7 +112,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
     // Jika pengguna sudah log in maka perlu validasi role
     if (strcmp(CurrentUser->Role, "manager") != 0)
-    { // Bukan manager
+    {
         printf("Menu ini hanya dapat diakses oleh manager!\n");
         return;
     }
@@ -126,7 +126,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
     fgets(pilihanInput, sizeof(pilihanInput), stdin);
     stripNewline(pilihanInput);
 
-    // Validate input to ensure it's a digit '1' or '2'
+    // Validasi input
     if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2'))
     {
         pilihan = atoi(pilihanInput);
@@ -224,7 +224,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
     fgets(pilihanInput, sizeof(pilihanInput), stdin);
     stripNewline(pilihanInput);
 
-    // Validate input to ensure it's a digit '1' or '2' or '3'
+    // Validasi input
     if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2' || pilihanInput[0] == '3'))
     {
         pilihan = atoi(pilihanInput);
@@ -319,7 +319,6 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
             strcpy(capitalizeRiwayatPenyakit, da->data[i].RiwayatPenyakit);
             capitalizeCommand(capitalizeRiwayatPenyakit);
 
-            // Pencarian harus sama persis (bukan substring)
             if (strcmp(da->data[i].Role, "pasien") == 0 && strcmp(capitalizeRiwayatPenyakit, capitalizeTargetPenyakit) == 0)
             {
                 insertLastAkun(&foundPasien, da->data[i]);
@@ -415,7 +414,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
     // Jika pengguna sudah log in maka perlu validasi role
     if (strcmp(CurrentUser->Role, "manager") != 0)
-    { // Bukan manager
+    {
         printf("Menu ini hanya dapat diakses oleh manager!\n");
         return;
     }
@@ -429,7 +428,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
     fgets(pilihanInput, sizeof(pilihanInput), stdin);
     stripNewline(pilihanInput);
 
-    // Validate input to ensure it's a digit '1' or '2' or '3'
+    // Validasi input
     if (strlen(pilihanInput) == 1 && (pilihanInput[0] == '1' || pilihanInput[0] == '2'))
     {
         pilihan = atoi(pilihanInput);

@@ -1,5 +1,21 @@
+/*
+ * pasien.c
+ *
+ * Implementasi fitur-fitur pasien untuk sistem rumah sakit, termasuk
+ * pengecekan status antrian, skip antrian, dan cancel antrian.
+ *
+ * Penulis: Tim IF1210 Tubes 2025
+ * Copyright (c) 2025 IF1210 K01
+ */
+
 #include "pasien.h"
 
+/*
+ * antrianSaya
+ * -----------
+ * Menampilkan status antrian pasien, baik jika sedang berada di ruangan dokter
+ * maupun jika sedang mengantri pada salah satu dokter.
+ */
 void antrianSaya(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
     printf("\n");
@@ -61,6 +77,12 @@ void antrianSaya(Denah *hospital, Akun *CurrentUser, boolean isLogin)
     return;
 }
 
+/*
+ * skipAntrian
+ * -----------
+ * Memindahkan pasien ke posisi terdepan antrian pada ruangan dokter jika pasien
+ * sedang mengantri dan belum berada di posisi terdepan.
+ */
 void skipAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
     if (!isLogin)
@@ -108,6 +130,11 @@ void skipAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin)
     printf("Skip antrian gagal! Anda tidak sedang terdaftar dalam antrian manapun!\n");
 }
 
+/*
+ * cancelAntrian
+ * -------------
+ * Menghapus pasien dari antrian dokter jika pasien sedang mengantri.
+ */
 void cancelAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
     if (!isLogin)
