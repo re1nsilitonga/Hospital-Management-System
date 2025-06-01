@@ -366,6 +366,18 @@ int main(int argc, char *argv[])
         {
             antrianSaya(&hospital, &akun, isLogin);
         }
+        else if (strcmp(input, "Skip_antrian") == 0)
+        {
+            skipAntrian(&hospital, &akun, isLogin);
+        }
+        else if (strcmp(input, "Cancel_antrian") == 0)
+        {
+            cancelAntrian(&hospital, &akun, isLogin);
+        }
+        else if (strcmp(input, "Lihat_antrian") == 0)
+        {
+            LIHAT_ANTRIAN(&hospital, &akun, isLogin);
+        }
         else if (strcmp(input, "Lihat_user") == 0)
         {
             LihatUser(&tabelAkun, &akun, isLogin);
