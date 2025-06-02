@@ -1,32 +1,16 @@
-/*
- * pasien.c
- *
- * Implementasi fitur-fitur pasien untuk sistem rumah sakit, termasuk
- * pengecekan status antrian, skip antrian, dan cancel antrian.
- *
- * Penulis: Tim IF1210 Tubes 2025
- * Copyright (c) 2025 IF1210 K01
- */
-
 #include "pasien.h"
 
-/*
- * antrianSaya
- * -----------
- * Menampilkan status antrian pasien, baik jika sedang berada di ruangan dokter
- * maupun jika sedang mengantri pada salah satu dokter.
- */
 void antrianSaya(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
     printf("\n");
-    // Jika pengguna belum login, maka tidak bisa akses
+    // Validasi apakah pengguna sudah login
     if (!(isLogin))
     {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
     }
 
-    // Jika pengguna sudah login, maka perlu validasi role
+    // Validasi apakah pengguna adalah pasien
     if (strcmp(CurrentUser->Role, "pasien") != 0)
     { // Bukan pasien
         printf("Menu ini hanya dapat diakses oleh pasien!\n");
@@ -77,25 +61,23 @@ void antrianSaya(Denah *hospital, Akun *CurrentUser, boolean isLogin)
     return;
 }
 
-/*
- * skipAntrian
- * -----------
- * Memindahkan pasien ke posisi terdepan antrian pada ruangan dokter jika pasien
- * sedang mengantri dan belum berada di posisi terdepan.
- */
 void skipAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
+    // Validasi apakah pengguna sudah login
     if (!isLogin)
     {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
     }
+
+    // Validasi apakah pengguna adalah pasien
     if (strcmp(CurrentUser->Role, "pasien") != 0)
     {
         printf("Menu ini hanya dapat diakses oleh pasien!\n");
         return;
     }
 
+    // Proses
     for (int i = 0; i < hospital->panjang; i++)
     {
         for (int j = 0; j < hospital->lebar; j++)
@@ -130,24 +112,23 @@ void skipAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin)
     printf("Skip antrian gagal! Anda tidak sedang terdaftar dalam antrian manapun!\n");
 }
 
-/*
- * cancelAntrian
- * -------------
- * Menghapus pasien dari antrian dokter jika pasien sedang mengantri.
- */
 void cancelAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
+    // Validasi apakah pengguna sudah login
     if (!isLogin)
     {
         printf("Silahkan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
     }
+
+    // Validasi apakah pengguna adalah pasien
     if (strcmp(CurrentUser->Role, "pasien") != 0)
     {
         printf("Menu ini hanya dapat diakses oleh pasien!\n");
         return;
     }
 
+    // Proses pembatalan antrian
     for (int i = 0; i < hospital->panjang; i++)
     {
         for (int j = 0; j < hospital->lebar; j++)

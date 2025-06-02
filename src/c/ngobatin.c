@@ -61,12 +61,6 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
         return;
     }
 
-    if (strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0)
-    {
-        printf("Pasien sudah dalam keadaan sehat!\n");
-        return;
-    }
-
     // Cari semua obat yang harus diberikan untuk penyakit ini
     int idPenyakitPasien = -1;
     for (int k = 0; k < dataPenyakit->jumlah; k++)
@@ -117,6 +111,7 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
 
     int obatDiberikan = 0;
     char daftarNamaObat[32][100];
+    boolean semuaObatSudahAda = true;
     for (int i = 0; i < jumlahObat; i++)
     {
         // Cek apakah obat sudah ada di inventory pasien
@@ -131,21 +126,34 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
         }
         if (!sudahAda)
         {
-            insertLastObat(&real_pasien->inventoryObat, daftarObat[i].obat);
-            strcpy(daftarNamaObat[obatDiberikan], daftarObat[i].obat.nama);
-            obatDiberikan++;
+            semuaObatSudahAda = false;
+            Obat *obatLengkap = NULL;
+            for (int k = 0; k < mapObat->capacity; k++)
+            {
+                if (mapObat->data[k].occupied && mapObat->data[k].value->id == daftarObat[i].obat.id)
+                {
+                    obatLengkap = mapObat->data[k].value;
+                    break;
+                }
+            }
+            if (obatLengkap != NULL)
+            {
+                insertLastObat(&real_pasien->inventoryObat, *obatLengkap);
+                strcpy(daftarNamaObat[obatDiberikan], obatLengkap->nama);
+                obatDiberikan++;
+            }
         }
     }
-    if (obatDiberikan > 0)
+    if (semuaObatSudahAda)
+    {
+        printf("Semua obat sudah ada di inventory pasien.\n");
+    }
+    else if (obatDiberikan > 0)
     {
         printf("Obat yang diberikan:\n");
         for (int i = 0; i < obatDiberikan; i++)
         {
             printf("%d. %s\n", i + 1, daftarNamaObat[i]);
         }
-    }
-    else
-    {
-        printf("Semua obat sudah ada di inventory pasien.\n");
     }
 }
