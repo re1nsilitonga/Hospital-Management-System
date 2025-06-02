@@ -3,6 +3,7 @@
 #include <string.h>
 #include <stdlib.h>
 
+// Fungsi mencari ID user menggunakan binary search
 int binarySearchID(dataAkun *da, int targetId)
 {
     int low = 0;
@@ -29,12 +30,14 @@ int binarySearchID(dataAkun *da, int targetId)
     return -1;
 }
 
+// Print header untuk tabel cari user
 void printCariUserTableHeading()
 {
     printf("ID | Nama       | Role    | Penyakit\n");
     printf("---|------------|---------|----------\n");
 }
 
+// Print detail akun user yang ditemukan
 void printCariUserAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
@@ -50,12 +53,14 @@ void printCariUserAkunDetails(const Akun *akun)
     }
 }
 
+// Print header untuk tabel cari pasien
 void printCariPasienTableHeading()
 {
     printf("ID | Nama       | Penyakit\n");
     printf("---|------------|----------\n");
 }
 
+// Print detail akun user yang ditemukan untuk pasien
 void printCariPasienAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
@@ -70,12 +75,14 @@ void printCariPasienAkunDetails(const Akun *akun)
     }
 }
 
+// Print header untuk tabel cari dokter
 void printCariDokterTableHeading()
 {
     printf("ID | Nama       \n");
     printf("---|------------\n");
 }
 
+// Print detail akun user yang ditemukan untuk dokter
 void printCariDokterAkunDetails(const Akun *akun)
 {
     if (akun != NULL)
@@ -89,16 +96,17 @@ void printCariDokterAkunDetails(const Akun *akun)
     }
 }
 
+// Fungsi mencari username user menggunakan sequential search
 int sequentialSearchName(dataAkun *da, const char *targetUsername)
 {
     for (int i = 0; i < da->jumlah; i++)
     {
         if (strcmp(da->data[i].Username, targetUsername) == 0)
         {
-            return i; // Found, returns the index
+            return i; // Jika ditemukan, kembalikan indeks
         }
     }
-    return -1; // Not found
+    return -1; // Kasus tidak ditemukan
 }
 
 void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
@@ -110,7 +118,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         return;
     }
 
-    // Jika pengguna sudah log in maka perlu validasi role
+    // Jika pengguna sudah log in maka perlu validasi role manager
     if (strcmp(CurrentUser->Role, "manager") != 0)
     {
         printf("Menu ini hanya dapat diakses oleh manager!\n");
@@ -137,6 +145,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         return;
     }
 
+    // Jika pilihan 1 maka mencari berdasarkan ID
     if (pilihan == 1)
     {
         int targetID;
@@ -145,6 +154,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         fgets(idInput, sizeof(idInput), stdin);
         stripNewline(idInput);
 
+        // Validasi apakah input ID adalah angka
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
@@ -169,6 +179,7 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
         int index = binarySearchID(&daTemp, targetID);
 
+        // Jika ditemukan, tampilkan detail akun
         if (index != -1)
         {
             // Cari index asli di da berdasarkan ID
@@ -186,12 +197,13 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
             if (idxAsli != -1)
                 printCariUserAkunDetails(&da->data[idxAsli]);
         }
-        else
+        else // Jika tidak ditemukan, tampilkan pesan
         {
             printf("Tidak ditermukan pengguna dengan ID %d\n", targetID);
         }
     }
 
+    // Jika pilihan 2 maka mencari berdasarkan nama
     else if (pilihan == 2)
     {
         char targetUsername[50];
@@ -199,20 +211,24 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         fgets(targetUsername, sizeof(targetUsername), stdin);
         stripNewline(targetUsername);
 
+        // Mencari indeks akun berdasarkan nama menggunakan sequential search
         int index = sequentialSearchName(da, targetUsername);
 
+        // Jika ditemukan, tampilkan detail akun
         if (index != -1)
         {
             printf("Menampilkan pengguna dengan nama %s...\n", targetUsername);
             printCariUserTableHeading();
             printCariUserAkunDetails(&da->data[index]);
         }
-        else
+        else // Jika tidak ditemukan, tampilkan pesan
         {
             printf("Tidak ditemukan pengguna dengan nama %s!\n", targetUsername);
         }
     }
 }
+
+// Fungsi untuk mencari pasien berdasarkan ID, nama, atau penyakit
 void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 {
     // Jika pengguna belum login maka tidak bisa akses
@@ -250,6 +266,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         return;
     }
 
+    // Jika pilihan 1 maka mencari berdasarkan ID
     if (pilihan == 1)
     {
         int targetID;
@@ -258,6 +275,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         fgets(idInput, sizeof(idInput), stdin);
         stripNewline(idInput);
 
+        // Validasi apakah input ID adalah angka
         boolean isNumeric = true;
         for (int i = 0; i < strlen(idInput); i++)
         {
@@ -305,12 +323,13 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
                 printf("Tidak ditemukan pasien dengan ID %d\n", targetID);
             }
         }
-        else
+        else // Jika tidak ditemukan atau bukan pasien, tampilkan pesan
         {
             printf("Tidak ditemukan pasien dengan ID %d\n", targetID);
         }
     }
 
+    // Jika pilihan 2 maka mencari berdasarkan nama
     else if (pilihan == 2)
     {
         char targetUsername[50];
@@ -318,6 +337,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         fgets(targetUsername, sizeof(targetUsername), stdin);
         stripNewline(targetUsername);
 
+        // Mencari indeks akun berdasarkan nama menggunakan sequential search
         int index = sequentialSearchName(da, targetUsername);
 
         if (index != -1 && strcmp(da->data[index].Role, "pasien") == 0)
@@ -332,6 +352,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         }
     }
 
+    // Jika pilihan 3 maka mencari berdasarkan penyakit
     else if (pilihan == 3)
     {
         char targetPenyakit[100];
@@ -362,6 +383,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
             }
         }
 
+        // Jika tidak ditemukan pasien dengan penyakit yang dimaksud
         if (!foundAny)
         {
             printf("Tidak ditemukan pasien dengan riwayat penyakit %s.\n", targetPenyakit);
@@ -369,6 +391,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
             return;
         }
 
+        // Jika ditemukan, diberikan opsi untuk mengurutkan hasil pencarian
         char pilihanUrut[10];
         int urutBerdasarkan;
         printf("Urutkan berdasarkan?\n");
@@ -378,6 +401,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         fgets(pilihanUrut, sizeof(pilihanUrut), stdin);
         stripNewline(pilihanUrut);
 
+        // Validasi input
         if (strlen(pilihanUrut) == 1 && (pilihanUrut[0] == '1' || pilihanUrut[0] == '2'))
         {
             urutBerdasarkan = atoi(pilihanUrut);
@@ -392,6 +416,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         char pilihanSort[10];
         int pilihanCara;
 
+        // Menentukan cara pengurutan berdasarkan pilihan urutBerdasarkan
         printf("Urutan sort %s?\n", urutBerdasarkan == 1 ? "ID" : "Nama");
         printf("1. ASC (A-Z)\n");
         printf("2. DESC (Z-A)\n");
@@ -399,6 +424,7 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         fgets(pilihanSort, sizeof(pilihanSort), stdin);
         stripNewline(pilihanSort);
 
+        // Validasi input pilihanSort
         if (strlen(pilihanSort) == 1 && (pilihanSort[0] == '1' || pilihanSort[0] == '2'))
         {
             pilihanCara = atoi(pilihanSort);
@@ -455,6 +481,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         return;
     }
 
+    // Menerima input pengguna untuk memilih cara pencarian
     char pilihanInput[10];
     int pilihan;
     printf("Cari berdasarkan?\n");
@@ -475,6 +502,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         return;
     }
 
+    // Jika pilihan 1 maka mencari berdasarkan ID
     if (pilihan == 1)
     {
         int targetID;
@@ -507,6 +535,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
         int foundIndex = binarySearchID(&daTemp, targetID);
 
+
         if (foundIndex != -1)
         {
             // Cari index asli di da berdasarkan ID dan role dokter
@@ -536,6 +565,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         }
     }
 
+    // Jika pilihan 2 maka mencari berdasarkan nama
     else if (pilihan == 2)
     {
         char targetUsername[50];
@@ -543,6 +573,7 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         fgets(targetUsername, sizeof(targetUsername), stdin);
         stripNewline(targetUsername);
 
+        // Mencari indeks akun berdasarkan nama menggunakan sequential search
         int index = sequentialSearchName(da, targetUsername);
 
         if (index != -1 && strcmp(da->data[index].Role, "dokter") == 0)

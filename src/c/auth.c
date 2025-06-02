@@ -1,12 +1,3 @@
-/*
- * auth.c
- *
- * Implementasi fungsi-fungsi otentikasi dan manajemen akun user pada sistem rumah sakit.
- *
- * Penulis: Tim IF1210 Tubes 2025
- * Copyright (c) 2025 IF1210 K01
- */
-
 #include "auth.h"
 
 // Menghapus karakter newline di akhir string input.
@@ -78,13 +69,14 @@ void login(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
                 char capUsername[50];
                 strcpy(capUsername, da->data[i].Username);
                 capitalizeCommand(capUsername);
+                // Jika password tidak sesuai maka berikan pesan kesalahan
                 printf("Password salah untuk pengguna %s!\n",
                        capUsername);
                 return;
             }
         }
     }
-
+    // Jika user tidak ditemukan berikan pesan
     if (!usernameFound)
     {
         printf("Username tidak ditemukan!\n");
@@ -104,7 +96,7 @@ void logout(Akun *CurrentUser, boolean *isLogin)
         printf("Anda belom login!\n");
         return;
     }
-    // Pengguna sudah log in
+    // Pengguna sudah log in maka proses logout dan set CurrentUser ke akun kosong
     memset(CurrentUser, 0, sizeof(Akun));
 
     *isLogin = false;
@@ -166,7 +158,7 @@ void regist(dataAkun *da, MapAkun *akunMap, boolean isLogin)
         printf("Anda tidak bisa melakukan registrasi karena sudah login! Silahkan log out terlebih dahulu.\n");
         return;
     }
-    // Pengguana belum login maka membaca input pengguna
+    // Pengguna belum login maka membaca input pengguna
     char username[100], password[100];
     printf("Username: ");
     scanf("%s", username);
@@ -527,12 +519,12 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
     char username[100], password[100], kodeUnik[200], kodeUnikInput[200];
     boolean usernameFound = false;
 
-    // Get username input
+    // Membaca input pengguna
     printf("Username: ");
     scanf("%99s", username);
     flushInput();
 
-    // Generate kode unik pake Run-Length Encoding
+    // Generate kode unik menggunakan Run-Length Encoding
     int len = strlen(username);
     int index = 0;
     for (int i = 0; i < len; i++)
@@ -551,7 +543,7 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
     }
     kodeUnik[index] = '\0';
 
-    // Check if username exists first
+    // Cek apakah username sudah terdaftar
     for (int i = 0; i < da->jumlah; i++)
     {
         if (strcmp(da->data[i].Username, username) == 0)
@@ -561,18 +553,19 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
         }
     }
 
+    // Jika belum terdaftar, tampilkan pesan usernamen tidak terdaftar
     if (!usernameFound)
     {
         printf("Username tidak terdaftar!\n");
         return;
     }
 
-    // Get kode unik input
+    // Membaca kode unik dari pengguna
     printf("Masukkan Kode Unik: ");
     scanf("%199s", kodeUnikInput);
     flushInput();
 
-    // Verify kode unik
+    // Verifikasi kode unik
     if (strcmp(kodeUnik, kodeUnikInput) != 0)
     {
         printf("Kode unik salah!\n");
@@ -609,9 +602,10 @@ void forgotPassword(dataAkun *da, Akun *CurrentUser, boolean *isLogin)
             scanf("%99s", password);
             flushInput();
 
-            // Update password
+            // Update password untuk akun yang ditemukan
             strcpy(da->data[i].Password, password);
             return;
         }
     }
 }
+

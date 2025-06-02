@@ -5,6 +5,7 @@
 #include "auth.h"
 #include "daftarcheckup.h"
 
+// Fungsi untuk membandingkan dua string
 int stringEquals(const char *a, const char *b)
 {
     int i = 0;
@@ -18,6 +19,7 @@ int stringEquals(const char *a, const char *b)
     return 1;
 }
 
+// Fungsi untuk meng-copy string dari src ke dest
 void copyString(char *dest, const char *src)
 {
     int i = 0;
@@ -28,6 +30,7 @@ void copyString(char *dest, const char *src)
     dest[i] = '\0';
 }
 
+// Fungsi untuk melakukan parsing string menjadi float
 float parse_float(char *s)
 {
     float res = 0.0f;
@@ -78,6 +81,7 @@ float parse_float(char *s)
     return res * sign;
 }
 
+// Fungsi untuk melakukan parsing string menjadi integer
 int parse_int(char *s)
 {
     int res = 0;
@@ -113,6 +117,7 @@ int parse_int(char *s)
     return res * sign;
 }
 
+// Fungsi untuk mengecek apakah pasien sudah memiliki diagnosis
 boolean isDiagnosis(Akun *pasien)
 {
     if (pasien == NULL)
@@ -123,14 +128,17 @@ boolean isDiagnosis(Akun *pasien)
            strcmp(pasien->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") != 0;
 }
 
+// Fungsi untuk mendiagnosis pasien
 void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUser, Denah *hospital, DoctorQueueMap *doctorQueues)
 {
+    // Validasi apakah current user adalah dokter
     if (!stringEquals(CurrentUser->Role, "dokter"))
     {
         printf("Akses ditolak! Fitur ini hanya untuk dokter.\n");
         return;
     }
 
+    // Mencari ruangan dokter berdasarkan ID dokter yang sedang login
     Ruangan *ruang_dokter = NULL;
     for (int i = 0; i < hospital->panjang && ruang_dokter == NULL; i++)
     {
@@ -144,6 +152,7 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
         }
     }
 
+    // Jika tidak dokter tidak ditemukan di ruangan manapun atau tidak ada pasien di ruangan maka tampilkan pesan
     if (ruang_dokter == NULL || ruang_dokter->jumlahPasien == 0)
     {
         printf("Tidak ada pasien di ruangan Anda.\n");
@@ -157,6 +166,7 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
     strcpy(capPasienUsername, pasienToDiagnose->Username);
     capitalizeCommand(capPasienUsername);
 
+    // Validasi apakah pasien sudah pernah didiagnosis
     if (isDiagnosis(pasienToDiagnose))
     {
         printf("Pasien %s sudah pernah didiagnosis.\n", capPasienUsername);
@@ -183,6 +193,7 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
 
     boolean found_diagnosis = false;
 
+    // Mendiagnosis pasien berdasarkan data penyakit yang ada
     for (int i = 0; i < dp->jumlah; i++)
     {
         Penyakit *p = &dp->data[i];
@@ -216,6 +227,7 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
         }
     }
 
+    // Jika tidak ditemukan diagnosis yang cocok maka berikan pesan
     if (!found_diagnosis)
     {
         copyString(pasienToDiagnose->RiwayatPenyakit, "Tidak ada diagnosis yang cocok");

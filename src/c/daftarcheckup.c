@@ -12,6 +12,7 @@ extern void copyString(char *dest, const char *src);
 extern float parse_float(char *s);
 extern int parse_int(char *s);
 
+// Fungsi untuk mengembalikan akun dokter berdasarkan ID
 Akun *findDoctorById(int idDokter, dataAkun *da)
 {
     int i;
@@ -25,6 +26,7 @@ Akun *findDoctorById(int idDokter, dataAkun *da)
     return NULL;
 }
 
+// Fungsi untuk membaca input string dari pengguna secara manual
 void readLineManual(char *buffer, int maxLen)
 {
     int i = 0;
@@ -47,6 +49,7 @@ void readLineManual(char *buffer, int maxLen)
     }
 }
 
+// Fungsi untuk membaca input float dari pengguna secara manual
 float readFloatInputManual()
 {
     char buffer[50];
@@ -54,6 +57,7 @@ float readFloatInputManual()
     return parse_float(buffer);
 }
 
+// Fungsi untuk membaca input integer dari pengguna secara manual
 int readIntegerInputManual()
 {
     char buffer[20];
@@ -61,6 +65,7 @@ int readIntegerInputManual()
     return parse_int(buffer);
 }
 
+// Fungsi untuk memeriksa apakah pasien sudah berada di ruangan manapun
 boolean isPatientInAnyRoom(Akun *pasien, Denah *hospital)
 {
     for (int i = 0; i < hospital->panjang; i++)
@@ -80,6 +85,7 @@ boolean isPatientInAnyRoom(Akun *pasien, Denah *hospital)
     return false;
 }
 
+// Fungsi untuk memeriksa apakah pasien sudah terdaftar dalam antrian check-up
 boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm)
 {
     int i;
@@ -105,13 +111,16 @@ boolean isPatientAlreadyInQueue(Akun *pasien, DoctorQueueMap *dqm)
     return false;
 }
 
+// Fungsi untuk membuat DoctorQueueMap
 void createDoctorQueueMap(DoctorQueueMap *dqm)
 {
     createMapLinkedListQueue(&(dqm->doctorQueues));
 }
 
+// Fungsi untuk melakukan check-up registration
 void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
 {
+    // Validasi apakah role pengguna adalah pasien dan belum berada di ruangan manapun dan belum terdaftar dalam antrian check-up
     if (!stringEquals(pasien->Role, "pasien"))
     {
         printf("Akses ditolak! Fitur ini hanya untuk pasien.\n");
@@ -129,6 +138,8 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
         return;
     }
 
+
+    // Inisialisasi data check-up pasien
     printf("Silakan masukkan data check-up Anda:\n");
     do
     {
@@ -140,6 +151,7 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
         }
     } while (pasien->SuhuTubuh <= 0);
 
+    // Parse semua atribut pasien yang diperlukan
     do
     {
         printf("Tekanan Darah (sistol/diastol, contoh 120 80): ");
@@ -253,6 +265,7 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
     int doctor_queue_length[100];   // simpan panjang antrian saat ini
     char doctor_room_code[100][12]; // simpan kode ruangan dokter
 
+    // Menelusuri seluruh ruangan untuk mencari dokter yang tersedia
     for (int r = 0; r < hospital->panjang; r++)
     {
         for (int c = 0; c < hospital->lebar; c++)
@@ -316,12 +329,14 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
         }
     }
 
+    // Jika tidak ada dokter yang tersedia, tampilkan pesan
     if (!foundDoctor)
     {
         printf("Tidak ada dokter yang tersedia saat ini.\n");
         return;
     }
 
+    // Berikan pilihan kepada pasien untuk memilih dokter
     int choice;
     do
     {
@@ -422,8 +437,10 @@ void checkUpRegistration(Akun *pasien, DoctorQueueMap *dqm, Denah *hospital)
     }
 }
 
+// Fungsi untuk menampilkan antrian check-up pasien
 void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm)
 {
+    // Validasi apakah role pengguna adalah pasien
     if (!stringEquals(CurrentUser->Role, "pasien"))
     {
         printf("Akses ditolak! Fitur ini hanya untuk pasien.\n");
@@ -433,6 +450,7 @@ void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm)
     printf("--- Antrian Anda ---\n");
     boolean foundInQueue = false;
 
+    // Menelusuri seluruh antrian dokter untuk mencari pasien
     int i;
     for (i = 0; i < dqm->doctorQueues.capacity; i++)
     {
@@ -479,6 +497,7 @@ void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm)
         }
     }
 
+    // Jika tidak ditemukan dalam antrian, tampilkan pesan
     if (!foundInQueue)
     {
         printf("Anda tidak sedang dalam antrian check-up manapun.\n");
@@ -486,6 +505,7 @@ void displayPatientQueue(Akun *CurrentUser, DoctorQueueMap *dqm)
     printf("--------------------\n");
 }
 
+// Fungsi untuk membebaskan memori yang digunakan oleh DoctorQueueMap
 void freeDoctorQueueMap(DoctorQueueMap *dqm)
 {
     int i;

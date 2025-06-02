@@ -111,6 +111,7 @@ void LIHAT_DENAH(Denah *hospital, boolean isLogin)
     printf("╝\n\n");
 }
 
+// Fungsi untuk mencari ruangan berdasarkan kode
 Ruangan *cariRuangan(Denah *hospital, const char *kode)
 {
     for (int i = 0; i < hospital->panjang; i++)
@@ -136,13 +137,15 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
         return;
     }
 
+    // Mencari ruangan berdasarkan kode
     Ruangan *ruangan = cariRuangan(hospital, kode);
-    if (!ruangan)
+    if (!ruangan) // Jika ruangan tidak ditemukan berikan pesan
     {
         printf("Ruangan dengan kode %s tidak ditemukan!\n", kode);
         return;
     }
 
+    // Menampilkan detail ruangan
     printf("------------- Detail Ruangan %s -------------\n", ruangan->kode);
 
     if (ruangan->dokter != NULL)
@@ -178,6 +181,7 @@ void LIHAT_RUANGAN(Denah *hospital, const char *kode, boolean isLogin)
     printf("---------------------------------------------\n");
 }
 
+// Fungsi untuk membuat grid denah rumah sakit
 void createGrid(int nRows, int nCols, Ruangan ***grid)
 {
     *grid = malloc(nRows * sizeof(Ruangan *));
@@ -187,6 +191,7 @@ void createGrid(int nRows, int nCols, Ruangan ***grid)
     }
 }
 
+// Fungsi untuk melakukan update grid denah rumah sakit
 void updateGrid(Denah *hospital, int newRows, int newCols)
 {
     int oldRows = hospital->panjang;
@@ -261,6 +266,7 @@ void updateGrid(Denah *hospital, int newRows, int newCols)
     hospital->lebar = newCols;
 }
 
+// Fungsi untuk memindahkan dokter dari satu ruangan ke ruangan lain
 void PINDAH_DOKTER(Denah *hospital, const char *kodeAsal, const char *kodeTujuan, boolean isLogin, Akun *CurrentUser)
 {
     // Jika pengguna belum login maka tidak bisa akses
@@ -304,6 +310,7 @@ void PINDAH_DOKTER(Denah *hospital, const char *kodeAsal, const char *kodeTujuan
     printf("Dr. %s berhasil dipindahkan dari ruangan %s ke ruangan %s.\n", dokterUsername, kodeAsal, kodeTujuan);
 }
 
+// Fungsi untuk mengubah ukuran denah rumah sakit
 void UBAH_DENAH(Denah *hospital, int newRows, int newCols, boolean isLogin, Akun *CurrentUser)
 {
     // Jika pengguna belum login maka tidak bisa akses
@@ -352,6 +359,7 @@ void UBAH_DENAH(Denah *hospital, int newRows, int newCols, boolean isLogin, Akun
     printf("Denah rumah sakit berhasil diubah menjadi %d baris dan %d kolom.\n", newRows, newCols);
 }
 
+// Fungsi untuk melihat antrian pasien di setiap ruangan
 void LIHAT_ANTRIAN(Denah *hospital, Akun *CurrentUser, boolean isLogin)
 {
     // Jika pengguna belum login maka tidak bisa akses
