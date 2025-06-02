@@ -33,8 +33,8 @@ int binarySearchID(dataAkun *da, int targetId)
 // Print header untuk tabel cari user
 void printCariUserTableHeading()
 {
-    printf("ID | Nama       | Role    | Penyakit\n");
-    printf("---|------------|---------|----------\n");
+    printf("%-4s| %-10s | %-7s | %s\n", "ID", "Nama", "Role", "Penyakit");
+    printf("----|------------|---------|----------\n");
 }
 
 // Print detail akun user yang ditemukan
@@ -45,7 +45,7 @@ void printCariUserAkunDetails(const Akun *akun)
         char capUsername[50];
         strcpy(capUsername, akun->Username);
         capitalizeCommand(capUsername);
-        printf("%-2d | %-10s | %-7s | %s\n",
+        printf("%-4d| %-10s | %-7s | %s\n",
                akun->Id,
                capUsername,
                akun->Role,
@@ -56,8 +56,8 @@ void printCariUserAkunDetails(const Akun *akun)
 // Print header untuk tabel cari pasien
 void printCariPasienTableHeading()
 {
-    printf("ID | Nama       | Penyakit\n");
-    printf("---|------------|----------\n");
+    printf("%-4s| %-10s | %s\n", "ID", "Nama", "Penyakit");
+    printf("----|------------|----------\n");
 }
 
 // Print detail akun user yang ditemukan untuk pasien
@@ -68,7 +68,7 @@ void printCariPasienAkunDetails(const Akun *akun)
         char capUsername[50];
         strcpy(capUsername, akun->Username);
         capitalizeCommand(capUsername);
-        printf("%-2d | %-10s | %-8s\n",
+        printf("%-4d| %-10s | %-8s\n",
                akun->Id,
                capUsername,
                akun->RiwayatPenyakit);
@@ -78,8 +78,8 @@ void printCariPasienAkunDetails(const Akun *akun)
 // Print header untuk tabel cari dokter
 void printCariDokterTableHeading()
 {
-    printf("ID | Nama       \n");
-    printf("---|------------\n");
+    printf("%-4s| %-10s\n", "ID", "Nama");
+    printf("----|------------\n");
 }
 
 // Print detail akun user yang ditemukan untuk dokter
@@ -90,7 +90,7 @@ void printCariDokterAkunDetails(const Akun *akun)
         char capUsername[50];
         strcpy(capUsername, akun->Username);
         capitalizeCommand(capUsername);
-        printf("%-2d | %-10s\n",
+        printf("%-4d| %-10s\n",
                akun->Id,
                capUsername);
     }
@@ -534,7 +534,6 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
         sortID(&daTemp, true);
 
         int foundIndex = binarySearchID(&daTemp, targetID);
-
 
         if (foundIndex != -1)
         {
