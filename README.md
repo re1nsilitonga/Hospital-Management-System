@@ -38,6 +38,8 @@ Lihat Ruangan Tidak Kosong: Menampilkan rincian seluruh ruangan yang tidak koson
 
 Tambah Dokter: Penambahan dokter baru dan melakukan assign ke ruangan (hanya untuk manajer).
 
+Ubah Denah: Memanipulasi ukuran denah rumah sakit
+
 🩺 Fitur Dokter
 Diagnosis: Pengecekan penyakit pasien (hanya untuk dokter).
 
@@ -49,6 +51,10 @@ Validasi Pulang: Validasi apakah pasien sudah siap untuk pulang (hanya untuk pas
 Daftar Check-Up: Mendaftar untuk pemeriksaan (hanya untuk pasien).
 
 Status Antrian: Menampilkan status antrian (hanya untuk pasien yang sudah melakukan pendaftaran).
+
+Skip Antrian: Membuat seorang pasien menjadi antrian terdepan
+
+Cancel Antrian: Keluar dari antrian
 
 Minum Obat: Meminum obat (hanya untuk pasien).
 
@@ -85,11 +91,10 @@ Setiap fitur dalam sistem ini diimplementasikan dengan kombinasi ADT yang sesuai
 🛠️ Cara Menjalankan Program
 1. Pastikan Anda memiliki compiler C (seperti GCC) terinstal.
 
-2. Klon repositori ini ke terminal (disarankan WSL):
-git clone https://github.com/username/IF1210-Tubes-01-KelompokM.git
+2. Klon repositori ini ke terminal (disarankan WSL)
 
 3. Masuk ke direktori proyek:
-cd if1210-tubes-2025-k01-m
+cd if1210-tubes-2025-k01-m/src
 
 4. Kompilasi program di terminal:
 make
