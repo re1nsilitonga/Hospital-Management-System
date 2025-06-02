@@ -225,6 +225,11 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
             found_diagnosis = true;
             break;
         }
+        for (int i = 0 ; i < da->jumlah ; i++){
+            if (da->data[i].Id == pasienToDiagnose->Id) {
+                strcpy(da->data[i].RiwayatPenyakit, "Sehat");
+            }
+        }
     }
 
     // Jika tidak ditemukan diagnosis yang cocok maka berikan pesan
