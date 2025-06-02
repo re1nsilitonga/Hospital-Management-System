@@ -32,5 +32,7 @@ typedef struct
 } dataObatPenyakit;
 
 void insertLastObat(dataObat *list, Obat obat);
+/* I.S. : list telah dialokasikan dan mungkin berisi sejumlah data obat
+   F.S. : Obat baru ditambahkan di akhir list dataObat; jika kapasitas tidak cukup, list dapat diperbesar */
 
 #endif
