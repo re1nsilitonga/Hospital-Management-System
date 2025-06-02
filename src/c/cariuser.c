@@ -173,15 +173,29 @@ void cariUser(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
         targetID = atoi(idInput);
 
-        // Mencari indeks akun berdasarkan ID menggunakan binary search
-        int index = binarySearchID(da, targetID);
+        // Pastikan data sudah terurut berdasarkan ID sebelum binary search
+        dataAkun daTemp = *da;
+        sortID(&daTemp, true);
+
+        int index = binarySearchID(&daTemp, targetID);
 
         // Jika ditemukan, tampilkan detail akun
         if (index != -1)
         {
+            // Cari index asli di da berdasarkan ID
+            int idxAsli = -1;
+            for (int i = 0; i < da->jumlah; i++)
+            {
+                if (da->data[i].Id == targetID)
+                {
+                    idxAsli = i;
+                    break;
+                }
+            }
             printf("Menampilkan pengguna dengan nomor ID %d...\n", targetID);
             printCariUserTableHeading();
-            printCariUserAkunDetails(&da->data[index]);
+            if (idxAsli != -1)
+                printCariUserAkunDetails(&da->data[idxAsli]);
         }
         else // Jika tidak ditemukan, tampilkan pesan
         {
@@ -280,16 +294,34 @@ void cariPasien(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
         targetID = atoi(idInput);
 
-        // Mencari indeks akun berdasarkan ID menggunakan binary search
-        int foundIndex = binarySearchID(da, targetID);
+        // Pastikan data sudah terurut berdasarkan ID sebelum binary search
+        dataAkun daTemp = *da;
+        sortID(&daTemp, true);
 
-        // Jika ditemukan, tampilkan detail akun
-        // Pastikan akun yang ditemukan adalah pasien
-        if (foundIndex != -1 && strcmp(da->data[foundIndex].Role, "pasien") == 0)
+        int foundIndex = binarySearchID(&daTemp, targetID);
+
+        if (foundIndex != -1)
         {
-            printf("Menampilkan pasien dengan nomor ID %d...\n", targetID);
-            printCariPasienTableHeading();
-            printCariPasienAkunDetails(&da->data[foundIndex]);
+            // Cari index asli di da berdasarkan ID dan role pasien
+            int idxAsli = -1;
+            for (int i = 0; i < da->jumlah; i++)
+            {
+                if (da->data[i].Id == targetID && strcmp(da->data[i].Role, "pasien") == 0)
+                {
+                    idxAsli = i;
+                    break;
+                }
+            }
+            if (idxAsli != -1)
+            {
+                printf("Menampilkan pasien dengan nomor ID %d...\n", targetID);
+                printCariPasienTableHeading();
+                printCariPasienAkunDetails(&da->data[idxAsli]);
+            }
+            else
+            {
+                printf("Tidak ditemukan pasien dengan ID %d\n", targetID);
+            }
         }
         else // Jika tidak ditemukan atau bukan pasien, tampilkan pesan
         {
@@ -497,14 +529,35 @@ void cariDokter(dataAkun *da, Akun *CurrentUser, boolean isLogin)
 
         targetID = atoi(idInput);
 
-        // Mencari indeks akun berdasarkan ID menggunakan binary search
-        int foundIndex = binarySearchID(da, targetID);
+        // Pastikan data sudah terurut berdasarkan ID sebelum binary search
+        dataAkun daTemp = *da;
+        sortID(&daTemp, true);
 
-        if (foundIndex != -1 && strcmp(da->data[foundIndex].Role, "dokter") == 0)
+        int foundIndex = binarySearchID(&daTemp, targetID);
+
+
+        if (foundIndex != -1)
         {
-            printf("Menampilkan dokter dengan nomor ID %d...\n", targetID);
-            printCariDokterTableHeading();
-            printCariDokterAkunDetails(&da->data[foundIndex]);
+            // Cari index asli di da berdasarkan ID dan role dokter
+            int idxAsli = -1;
+            for (int i = 0; i < da->jumlah; i++)
+            {
+                if (da->data[i].Id == targetID && strcmp(da->data[i].Role, "dokter") == 0)
+                {
+                    idxAsli = i;
+                    break;
+                }
+            }
+            if (idxAsli != -1)
+            {
+                printf("Menampilkan dokter dengan nomor ID %d...\n", targetID);
+                printCariDokterTableHeading();
+                printCariDokterAkunDetails(&da->data[idxAsli]);
+            }
+            else
+            {
+                printf("Tidak ditemukan dokter dengan ID %d\n", targetID);
+            }
         }
         else
         {

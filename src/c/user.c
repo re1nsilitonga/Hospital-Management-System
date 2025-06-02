@@ -25,6 +25,7 @@ void initAkun(Akun *a)
     a->KadarKolesterol = -1;
     a->Trombosit = -1;
 
+    // Inisialisasi inventoryObat
     dataObat do_;
     createTableObat(&do_, 1000);
     a->inventoryObat = do_;

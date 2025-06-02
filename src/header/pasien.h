@@ -1,32 +1,18 @@
-/*
- * pasien.h
- *
- * Deklarasi fungsi-fungsi terkait fitur pasien, seperti melihat status antrian,
- * skip antrian, dan cancel antrian pada sistem rumah sakit.
- *
- * Penulis: Tim IF1210 Tubes 2025
- * Copyright (c) 2025 IF1210 K01
- */
-
 #ifndef PASIEN_H
 #define PASIEN_H
-
 #include "user.h"
 #include "denah.h"
 
-/**
- * Menampilkan status antrian pasien saat ini.
- */
 void antrianSaya(Denah *hospital, Akun *CurrentUser, boolean isLogin);
+/* I.S. : User telah login sebagai pasien, hospital berisi antrean pasien di tiap ruangan
+   F.S. : Menampilkan informasi antrean user saat ini di rumah sakit (jika ada) beserta posisinya dalam antrean */
 
-/**
- * Memindahkan pasien ke posisi terdepan antrian jika memungkinkan.
- */
 void skipAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin);
+/* I.S. : User telah login sebagai pasien, hospital berisi antrean pasien di tiap ruangan
+   F.S. : Jika user berada dalam antrean, posisinya ditukar dengan pasien berikutnya (jika ada) dalam antrean tersebut */
 
-/**
- * Membatalkan antrian pasien dari antrian dokter.
- */
 void cancelAntrian(Denah *hospital, Akun *CurrentUser, boolean isLogin);
+/* I.S. : User telah login sebagai pasien, hospital berisi antrean pasien di tiap ruangan
+   F.S. : Jika user berada dalam antrean, maka user dikeluarkan dari antrean tersebut */
 
 #endif

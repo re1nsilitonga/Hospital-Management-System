@@ -56,7 +56,7 @@ void SaveUser(const char *folderName, dataAkun akunData)
         return;
     }
 
-    // Tulis header (tidak perlu newline di akhir)
+    // Tulis header
     fprintf(f, "id;username;password;role;riwayat_penyakit;suhu_tubuh;tekanan_darah_sistolik;"
                "tekanan_darah_diastolik;detak_jantung;saturasi_oksigen;kadar_gula_darah;"
                "berat_badan;tinggi_badan;kadar_kolesterol;trombosit\n");
@@ -129,11 +129,11 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
     int lineCount = 0;
     char linebuf[1024];
 
-    // Baris 1: Ukuran denah
+    // Ukuran denah
     snprintf(linebuf, sizeof(linebuf), "%d %d", denah.panjang, denah.lebar);
     lines[lineCount++] = strdup(linebuf);
 
-    // Baris 2: Kapasitas ruangan dan antrian
+    // Kapasitas ruangan dan antrian
     snprintf(linebuf, sizeof(linebuf), "%d %d", denah.kapasitasRuang, ((denah.panjang == 0 && denah.lebar == 0) ? 0 : denah.grid[0][0].antrian.kapasitas));
     lines[lineCount++] = strdup(linebuf);
 
@@ -261,12 +261,10 @@ void SaveKonfig(const char *folderName, Denah denah, dataAkun akunData, DataPeru
             Push(&entry->Perut, tempArr[j]);
         }
 
-        // Format: idPasien Top sisanya
+        // Format: <idPasien> <Top> <sisanya>
         if (count > 0)
         {
-            // Top
             pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", tempArr[0].id);
-            // Sisanya (dari atas ke bawah, kecuali top)
             for (int j = 1; j < count; j++)
             {
                 pos += snprintf(linebuf + pos, sizeof(linebuf) - pos, " %d", tempArr[j].id);

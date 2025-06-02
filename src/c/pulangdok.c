@@ -2,12 +2,14 @@
 
 void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPasien *DaPerutPasien, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, dataAkun *da, MapLinkedListQueue *mapDoctorQueue)
 {
+    // Validasi apakah pengguna sudah login
     if (!isLogin)
     {
         printf("Silakan log in terlebih dahulu untuk mengakses menu ini.\n");
         return;
     }
 
+    // Validasi apakah pengguna adalah pasien
     if (strcmp(CurrentUser->Role, "pasien") != 0)
     {
         printf("Menu ini hanya dapat diakses oleh pasien!\n");
@@ -25,6 +27,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         return;
     }
 
+    // Cek apakah pasien sudah ada di dataAkun
     int idxPasien = -1;
     for (int i = 0; i < da->jumlah; i++)
     {
@@ -41,6 +44,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         return;
     }
 
+    // Cek apakah pasien sudah ada di dataPerutPasien
     int idxPerut = -1;
     for (int i = 0; i < DaPerutPasien->jumlah; i++)
     {
@@ -58,6 +62,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         return;
     }
 
+    // Ambil semua obat yang ada di perut pasien
     Obat urutanDiminum[MaxEl];
     int jumlahDiminum = 0;
 
@@ -249,7 +254,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
     // Semua valid, reset data pasien
     printf("Selamat! Kamu sudah dinyatakan sembuh oleh dokter. Silahkan pulang dan semoga sehat selalu!\n\n");
 
-    // Reset data pada CurrentUser dan pada dataAkun utama
+    // Reset data akun pasien: hanya id, username, password, role yang dipertahankan
     copyString(CurrentUser->RiwayatPenyakit, "");
     CurrentUser->SuhuTubuh = -1;
     CurrentUser->TekananDarahSistolik = -1;
@@ -297,9 +302,6 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
         }
         DaPerutPasien->jumlah--;
     }
-
-    // Reset data akun: hanya id, username, password, role yang dipertahankan
-    // (sudah dilakukan di atas, field lain sudah -1 atau kosong)
 
     // Hapus pasien dari ruangan/antrian
     for (int i = 0; i < hospital->panjang; i++)
@@ -356,6 +358,7 @@ void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObat
     ObatPenyakit obatSementara[MaxEl];
     int jumlahSementara = 0;
 
+    // Cari ID penyakit berdasarkan namaPenyakit
     int idPenyakitPasien = -1;
     for (int i = 0; i < dataPenyakit->jumlah; i++)
     {
@@ -366,12 +369,14 @@ void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObat
         }
     }
 
+    // Jika penyakit tidak ditemukan, set jumlahUrutan ke 0 dan return
     if (idPenyakitPasien == -1)
     {
         *jumlahUrutan = 0;
         return;
     }
 
+    // Ambil semua obat yang berhubungan dengan penyakit tersebut dari mapObatPenyakit
     for (int i = 0; i < mapObatPenyakit->capacity; i++)
     {
         if (mapObatPenyakit->data[i].occupied)
@@ -392,6 +397,7 @@ void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObat
         }
     }
 
+    // Urutkan obatSementara berdasarkan urutan_minum
     for (int i = 0; i < jumlahSementara - 1; i++)
     {
         for (int j = 0; j < jumlahSementara - i - 1; j++)
@@ -405,6 +411,7 @@ void GetUrutanObatByPenyakitFromMap(char *namaPenyakit, MapObatPenyakit *mapObat
         }
     }
 
+    // Masukkan hasil ke urutanObat
     *jumlahUrutan = jumlahSementara;
     for (int i = 0; i < jumlahSementara; i++)
     {

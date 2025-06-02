@@ -18,19 +18,26 @@ typedef struct
     int head;      // indeks head (elemen pertama)
 } Queue;
 
-// Inisialisasi queue
+
 void createQueue(Queue *q);
+/* I.S. : Queue q belum terinisialisasi
+   F.S. : Queue q terinisialisasi dalam keadaan kosong */
 
-// Menambahkan pasien ke antrian
 void enqueue(Queue *q, Akun *p);
+/* I.S. : Queue q terdefinisi, p menunjuk ke data Akun yang valid
+   F.S. : Data Akun *p ditambahkan ke belakang queue */
 
-// Mengeluarkan pasien dari antrian
 Akun *dequeue(Queue *q);
+/* I.S. : Queue q tidak kosong
+   F.S. : Elemen pertama queue dihapus dan dikembalikan sebagai hasil fungsi */
 
-// Cek apakah antrian kosong
 int isQueueEmpty(Queue *q);
+/* I.S. : Queue q terdefinisi
+   F.S. : Mengembalikan 1 jika queue kosong, 0 jika tidak */
 
-// Bebaskan memori
 void freeQueue(Queue *q);
+void freeQueue(Queue *q);
+/* I.S. : Queue q terdefinisi dan mungkin berisi elemen
+   F.S. : Semua elemen dalam queue dibebaskan dari memori dan queue dikosongkan */
 
 #endif

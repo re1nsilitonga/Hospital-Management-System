@@ -173,7 +173,12 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
         return;
     }
 
-    // Tampilkan informasi pasien yang akan didiagnosis
+    if (strcmp(pasienToDiagnose->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0)
+    {
+        printf("Pasien sudah dalam keadaan sehat!\n");
+        return;
+    }
+
     printf("Mendiagnosa pasien: %s (ID: %d)\n", capPasienUsername, pasienToDiagnose->Id);
     printf("Data Pasien:\n");
     printf("  Suhu Tubuh: %.1f C\n", pasienToDiagnose->SuhuTubuh);
