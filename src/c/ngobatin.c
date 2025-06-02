@@ -6,6 +6,15 @@
 #include "obat.h"
 #include "queue.h"
 
+boolean isSehat(Akun *pasien)
+{
+    if (pasien == NULL)
+        return false;
+
+    // Pasien sehat jika RiwayatPenyakit sehat
+    return strcmp(pasien->RiwayatPenyakit, "Sehat") == 0;
+}
+
 void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *mapObatPenyakit, MapObat *mapObat, dataPenyakit *dataPenyakit, Denah *hospital)
 {
     if (!stringEquals(CurrentUser->Role, "dokter"))
@@ -58,6 +67,12 @@ void ngobatin(Akun *CurrentUser, DoctorQueueMap *doctorQueues, MapObatPenyakit *
     if (!isDiagnosis(pasien))
     {
         printf("Pasien belum didiagnosis.\n");
+        return;
+    }
+
+    if (isSehat(pasien))
+    {
+        printf("Pasien %s sudah dalam keadaan sehat!\n", capPasienUsername);
         return;
     }
 

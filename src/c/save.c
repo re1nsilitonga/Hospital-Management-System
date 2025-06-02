@@ -69,7 +69,17 @@ void SaveUser(const char *folderName, dataAkun akunData)
             continue;
         if (count > 0)
             fprintf(f, "\n");
-        fprintf(f, "%d;%s;%s;%s;%s;", a.Id, a.Username, a.Password, a.Role, a.RiwayatPenyakit);
+        fprintf(f, "%d;%s;%s;%s;", a.Id, a.Username, a.Password, a.Role);
+
+        if (strlen(a.RiwayatPenyakit) > 0 &&
+            strcmp(a.RiwayatPenyakit, "Tidak ada diagnosis yang cocok") != 0 &&
+            strcmp(a.RiwayatPenyakit, "Sehat") != 0)
+            fprintf(f, "%s;", a.RiwayatPenyakit);
+        else
+            fprintf(f, ";");
+        {
+            /* code */
+        }
 
         if (a.SuhuTubuh >= 0)
             fprintf(f, "%.1f;", a.SuhuTubuh);

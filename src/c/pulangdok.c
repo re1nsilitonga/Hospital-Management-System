@@ -18,6 +18,116 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
 
     printf("Dokter sedang memeriksa keadaanmu...\n\n");
 
+    if (!isSehat(CurrentUser))
+    {
+        // Cek apakah pasien sudah ada di dataAkun
+        int idxPasien = -1;
+        for (int i = 0; i < da->jumlah; i++)
+        {
+            if (da->data[i].Id == CurrentUser->Id)
+            {
+                idxPasien = i;
+                break;
+            }
+        }
+
+        if (idxPasien == -1)
+        {
+            printf("Data pasien tidak ditemukan!\n");
+            return;
+        }
+
+        // Cek apakah pasien sudah ada di dataPerutPasien
+        int idxPerut = -1;
+        for (int i = 0; i < DaPerutPasien->jumlah; i++)
+        {
+            if (DaPerutPasien->data[i].IdPasien == CurrentUser->Id)
+            {
+                idxPerut = i;
+                break;
+            }
+        }
+
+        printf("Selamat! Kamu sudah dinyatakan sembuh oleh dokter. Silahkan pulang dan semoga sehat selalu!\n\n");
+        // Reset data pada CurrentUser dan pada dataAkun utama
+        copyString(CurrentUser->RiwayatPenyakit, "");
+        CurrentUser->SuhuTubuh = -1;
+        CurrentUser->TekananDarahSistolik = -1;
+        CurrentUser->TekananDarahDiastolik = -1;
+        CurrentUser->DetakJantung = -1;
+        CurrentUser->SaturasiOksigen = -1;
+        CurrentUser->KadarGulaDarah = -1;
+        CurrentUser->BeratBadan = -1;
+        CurrentUser->TinggiBadan = -1;
+        CurrentUser->KadarKolesterol = -1;
+        CurrentUser->Trombosit = -1;
+        CurrentUser->inventoryObat.jumlah = 0;
+
+        // Reset juga pada dataAkun utama
+        da->data[idxPasien].SuhuTubuh = -1;
+        da->data[idxPasien].TekananDarahSistolik = -1;
+        da->data[idxPasien].TekananDarahDiastolik = -1;
+        da->data[idxPasien].DetakJantung = -1;
+        da->data[idxPasien].SaturasiOksigen = -1;
+        da->data[idxPasien].KadarGulaDarah = -1;
+        da->data[idxPasien].BeratBadan = -1;
+        da->data[idxPasien].TinggiBadan = -1;
+        da->data[idxPasien].KadarKolesterol = -1;
+        da->data[idxPasien].Trombosit = -1;
+        da->data[idxPasien].inventoryObat.jumlah = 0;
+        copyString(da->data[idxPasien].RiwayatPenyakit, "");
+
+        // Hapus pasien dari ruangan/antrian
+        for (int i = 0; i < hospital->panjang; i++)
+        {
+            for (int j = 0; j < hospital->lebar; j++)
+            {
+                Ruangan *ruang = &hospital->grid[i][j];
+                // Hapus dari ruangan
+                for (int k = 0; k < ruang->jumlahPasien; k++)
+                {
+                    if (ruang->pasien[k].Id == CurrentUser->Id)
+                    {
+                        for (int l = k; l < ruang->jumlahPasien - 1; l++)
+                        {
+                            ruang->pasien[l] = ruang->pasien[l + 1];
+                        }
+                        ruang->jumlahPasien--;
+                        break;
+                    }
+                }
+                // Hapus dari antrian
+                for (int k = 0; k < ruang->antrian.length; k++)
+                {
+                    if (ruang->antrian.pasien[k]->Id == CurrentUser->Id)
+                    {
+                        for (int l = k; l < ruang->antrian.length - 1; l++)
+                        {
+                            ruang->antrian.pasien[l] = ruang->antrian.pasien[l + 1];
+                        }
+                        ruang->antrian.length--;
+                        break;
+                    }
+                }
+                // Setelah penghapusan, isi slot kosong dengan pasien dari antrian (FIFO)
+                while (ruang->jumlahPasien < hospital->kapasitasRuang && ruang->antrian.length > 0)
+                {
+                    // Ambil pasien terdepan dari antrian
+                    Akun *nextPasien = ruang->antrian.pasien[0];
+                    // Geser antrian ke kiri
+                    for (int l = 0; l < ruang->antrian.length - 1; l++)
+                    {
+                        ruang->antrian.pasien[l] = ruang->antrian.pasien[l + 1];
+                    }
+                    ruang->antrian.length--;
+                    // Masukkan ke ruangan
+                    ruang->pasien[ruang->jumlahPasien++] = *nextPasien;
+                }
+            }
+        }
+        return;
+    }
+
     // Cek diagnosis pada dataAkun utama
     if (strlen(CurrentUser->RiwayatPenyakit) == 0 ||
         strcmp(CurrentUser->RiwayatPenyakit, "Tidak ada diagnosis yang cocok") == 0 ||

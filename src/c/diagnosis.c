@@ -221,7 +221,7 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
             char capPenyakit[100];
             strcpy(capPenyakit, p->NamaPenyakit);
             capitalizeCommand(capPenyakit);
-            printf("%s terdiagnosa penyakit %s.\n", capPasienUsername, capPenyakit);
+            printf("Pasien %s terdiagnosa penyakit %s.\n", capPasienUsername, capPenyakit);
             found_diagnosis = true;
             break;
         }
@@ -230,7 +230,7 @@ void diagnosis(dataAkun *da, dataPenyakit *dp, MapAkun *akunMap, Akun *CurrentUs
     // Jika tidak ditemukan diagnosis yang cocok maka berikan pesan
     if (!found_diagnosis)
     {
-        copyString(pasienToDiagnose->RiwayatPenyakit, "Tidak ada diagnosis yang cocok");
-        printf("%s tidak terdiagnosa penyakit apapun.\n", capPasienUsername);
+        strcpy(pasienToDiagnose->RiwayatPenyakit, "Sehat");
+        printf("Pasien dinyatakan sehat!\n");
     }
 }
