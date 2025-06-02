@@ -18,7 +18,7 @@ void PulangDok(Akun *CurrentUser, boolean isLogin, Denah *hospital, DataPerutPas
 
     printf("Dokter sedang memeriksa keadaanmu...\n\n");
 
-    if (!isSehat(CurrentUser))
+    if (isSehat(CurrentUser))
     {
         // Cek apakah pasien sudah ada di dataAkun
         int idxPasien = -1;

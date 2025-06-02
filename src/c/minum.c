@@ -51,7 +51,7 @@ void MinumObat(Akun *CurrentUser, boolean isLogin, DataPerutPasien *DaPerutPasie
         }
     }
 
-    if (!isSehat(CurrentUser))
+    if (isSehat(CurrentUser))
     {
         printf("Kamu udah sembuh, tidak perlu minum obat lagi!\n");
         return;
